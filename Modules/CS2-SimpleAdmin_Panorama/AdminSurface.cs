@@ -1,4 +1,8 @@
 using System.Diagnostics;
+using Microsoft.Extensions.Logging;
+using CounterStrikeSharp.API.Modules.Timers;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Core.Attributes;
@@ -32,6 +36,7 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
             Bank,
             PageSize = 6;
         public bool Returning;
+        public HudRow? Inbox;
         public readonly Dictionary<(string Title, string Context), int> SavedPages = [];
         public long Version;
         public bool Compact,
@@ -60,11 +65,12 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
     private readonly Dictionary<int, Timer> notices = [];
     private long revision,
         writes;
-    private readonly InteractionSamples draws = new(),
+    private readonly InteractionSamples setup = new(), bindings = new(), managedPreparation = new(), draws = new(),
         clicks = new();
+    private Timer? preparation;
 
     public string Describe() =>
-        $"{draws.Describe("draw")}\n{clicks.Describe("click")}\nhud native writes={writes} viewers={screens.Count}\n";
+        $"{setup.Describe("setup")}\n{bindings.Describe("bindings")}\n{managedPreparation.Describe("managed-preparation")}\n{draws.Describe("draw")}\n{clicks.Describe("click")}\nhud native writes={writes} viewers={screens.Count}\n";
 
     public void ResetMetrics()
     {
@@ -84,22 +90,72 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
         RegisterListener<Listeners.OnCustomHudClicked>(Click);
         RegisterListener<Listeners.OnClientDisconnect>(CloseSlot);
         RegisterListener<Listeners.OnMapEnd>(Reset);
-        RegisterListener<Listeners.OnMapStart>(_ => Ready = true);
+        RegisterListener<Listeners.OnMapStart>(_ => SchedulePreparation());
         RegisterEventHandler<EventRoundStart>(
             (_, _) =>
             {
-                if (screens.Count != 0 && menu is not { IsValid: true })
+                if (menu is not { IsValid: true } || notice is not { IsValid: true })
+                    PrepareMap();
+                if (Ready && screens.Count != 0)
                     foreach (var screen in screens.Values.ToArray())
                         if (screen.Matches(screen.Player))
                         {
-                            screen.Classes.Clear();
-                            screen.Text.Clear();
-                            Draw(screen);
+                            if (screen.Classes.Count == 0) Draw(screen);
                         }
                 return HookResult.Continue;
             }
         );
-        Ready = true;
+        SchedulePreparation();
+    }
+
+    private void SchedulePreparation()
+    {
+        Ready = false;
+        preparation?.Kill();
+        // A single map-scoped callback, never a polling or per-tick warmup loop.
+        preparation = AddTimer(.25f, () => { preparation = null; PrepareMap(); }, TimerFlags.STOP_ON_MAPCHANGE);
+    }
+
+    private void PrepareMap()
+    {
+        if (menu is { IsValid: true } && notice is { IsValid: true }) { Ready = true; return; }
+        long start = Stopwatch.GetTimestamp(), before = GC.GetAllocatedBytesForCurrentThread();
+        try
+        {
+            if (menu is not { IsValid: true }) menu = Spawn(MenuLayout);
+            if (notice is not { IsValid: true }) notice = Spawn(NoticeLayout);
+            long bindingStart = Stopwatch.GetTimestamp(), bindingBefore = GC.GetAllocatedBytesForCurrentThread();
+            try
+            {
+                // Materialize the schema/FastGenericNew vector wrappers before a player opens.
+                // These are reads of our own hidden entities, with no global or player writes.
+                _ = menu.PlayerLayoutStates.Count;
+                _ = notice.PlayerLayoutStates.Count;
+                _ = menu.PanelIds.Count;
+                _ = menu.ClassNames.Count;
+                _ = menu.DialogVariableNames.Count;
+            }
+            finally { bindings.Add(bindingStart, bindingBefore); }
+            long managedStart = Stopwatch.GetTimestamp(), managedBefore = GC.GetAllocatedBytesForCurrentThread();
+            try
+            {
+                foreach (var name in new[] { "SetDialogVariableStringForPlayer", "SetHasClassForPlayer", "SetInputCaptureEnabled", "IsInputCaptureEnabled" })
+                    if (typeof(NativeAPI).GetMethod(name, BindingFlags.Public | BindingFlags.Static) is { } method)
+                        RuntimeHelpers.PrepareMethod(method.MethodHandle);
+                foreach (var method in typeof(AdminSurface).GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+                    if (!method.ContainsGenericParameters && !method.IsAbstract)
+                        RuntimeHelpers.PrepareMethod(method.MethodHandle);
+            }
+            finally { managedPreparation.Add(managedStart, managedBefore); }
+            foreach (var screen in screens.Values) { screen.Classes.Clear(); screen.Text.Clear(); }
+            Ready = true;
+        }
+        catch (Exception ex)
+        {
+            Ready = false;
+            Logger.LogWarning(ex, "SimpleAdmin hidden HUD preparation failed");
+        }
+        finally { setup.Add(start, before); }
     }
 
     public override void Unload(bool hotReload)
@@ -171,7 +227,8 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
         s.Title = title;
         var summary = home ? rows.FirstOrDefault(r => r.Summary) : null;
         s.Summary = summary == null ? "" : summary.Title + " · " + summary.Detail;
-        s.Rows = summary == null ? rows : rows.Where(r => !r.Summary).ToList();
+        s.Inbox = home ? rows.FirstOrDefault(r => r.Notifications) : null;
+        s.Rows = home ? rows.Where(r => !r.Summary && !r.Notifications).ToList() : rows;
         s.PageSize =
             home ? MaxRows
             : rows.Any(r => r.Detail.Length > 240 || r.Title.Length > 240) ? 2
@@ -216,7 +273,7 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
     private void DrawVisible(Screen s)
     {
         if (menu is not { IsValid: true })
-            menu = Spawn(MenuLayout);
+            throw new InvalidOperationException("HUD layout has not been prepared for this map");
         var p = s.Player;
         if (p.Slot >= menu.PlayerLayoutStates.Count)
             return;
@@ -237,6 +294,9 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
             s.Classes[(id, name)] = on;
         }
         Text("sa_title", s.Title);
+        Class("sa_inbox", "visible", s.Inbox != null);
+        if (s.Inbox is { } inbox)
+            Text("sa_inbox_text", inbox.Title);
         Text("sa_context", s.Context);
         Class("sa_panel", "compact", s.Compact);
         Class("sa_panel", "home", s.Home);
@@ -319,6 +379,9 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
     {
         switch (button)
         {
+            case "sa_inbox":
+                s.Inbox?.Select?.Invoke();
+                return;
             case "sa_close":
                 Close(p.Slot);
                 return;
@@ -367,8 +430,7 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
     {
         if (!Ready || !p.IsValid || p.IsHLTV)
             return;
-        if (notice is not { IsValid: true })
-            notice = Spawn(NoticeLayout);
+        if (notice is not { IsValid: true }) return;
         var slot = p.Slot;
         if (slot >= notice.PlayerLayoutStates.Count)
             return;
@@ -412,6 +474,8 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
     private void Reset()
     {
         Ready = false;
+        preparation?.Kill();
+        preparation = null;
         CloseAll();
         if (menu is { IsValid: true })
             menu.Remove();

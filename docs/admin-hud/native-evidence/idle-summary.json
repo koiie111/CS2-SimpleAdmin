@@ -1,0 +1,94 @@
+{
+  "A": {
+    "samples": [
+      {
+        "sample": 1,
+        "frames": 544,
+        "frame_api_p95_ms": 15.625,
+        "frame_api_p99_ms": 15.625,
+        "tick_interval_p95_ms": 29.8227,
+        "tick_interval_p99_ms": 30.2869,
+        "humans": 0,
+        "cpu_seconds": 0.25,
+        "cpu_wall_seconds": 8.0037961,
+        "private_bytes": 1184219136,
+        "raw_sha256": "21b17f22c91fcfdd92ce6ca4fb7ae07d5443530cecd5870e877d7cdead1f1771"
+      },
+      {
+        "sample": 2,
+        "frames": 544,
+        "frame_api_p95_ms": 15.625,
+        "frame_api_p99_ms": 15.625,
+        "tick_interval_p95_ms": 29.825,
+        "tick_interval_p99_ms": 30.2265,
+        "humans": 0,
+        "cpu_seconds": 0.328125,
+        "cpu_wall_seconds": 8.006915,
+        "private_bytes": 1180192768,
+        "raw_sha256": "2a4f48293253764ef6d6783e45c200feafe115c9cd5b9c4c234eb251e97d9417"
+      },
+      {
+        "sample": 3,
+        "frames": 544,
+        "frame_api_p95_ms": 15.625,
+        "frame_api_p99_ms": 15.625,
+        "tick_interval_p95_ms": 29.8971,
+        "tick_interval_p99_ms": 30.5892,
+        "humans": 0,
+        "cpu_seconds": 0.34375,
+        "cpu_wall_seconds": 8.0112195,
+        "private_bytes": 1179553792,
+        "raw_sha256": "937471b82ff36f92ce89b50d42d42e009ce9b67090697804fc41275cd132d8af"
+      }
+    ],
+    "cpu_seconds_median": 0.328125,
+    "cpu_seconds_min": 0.25,
+    "cpu_seconds_max": 0.34375
+  },
+  "B": {
+    "samples": [
+      {
+        "sample": 1,
+        "frames": 544,
+        "frame_api_p95_ms": 15.625,
+        "frame_api_p99_ms": 15.625,
+        "tick_interval_p95_ms": 29.8839,
+        "tick_interval_p99_ms": 30.4219,
+        "humans": 0,
+        "cpu_seconds": 0.328125,
+        "cpu_wall_seconds": 8.0127614,
+        "private_bytes": 1191100416,
+        "raw_sha256": "7233ea72a070b5fd4fb18c691340e43c0ea95621324d6be0c3c9fb9d71edf1a9"
+      },
+      {
+        "sample": 2,
+        "frames": 544,
+        "frame_api_p95_ms": 15.625,
+        "frame_api_p99_ms": 15.625,
+        "tick_interval_p95_ms": 29.8664,
+        "tick_interval_p99_ms": 30.5685,
+        "humans": 0,
+        "cpu_seconds": 0.328125,
+        "cpu_wall_seconds": 8.0028487,
+        "private_bytes": 1187614720,
+        "raw_sha256": "92022c49dc4d74725b0ce6e4b3f7612860d21671b39e0b55ddceb85c00f18195"
+      },
+      {
+        "sample": 3,
+        "frames": 544,
+        "frame_api_p95_ms": 15.625,
+        "frame_api_p99_ms": 15.625,
+        "tick_interval_p95_ms": 29.7515,
+        "tick_interval_p99_ms": 30.4849,
+        "humans": 0,
+        "cpu_seconds": 0.484375,
+        "cpu_wall_seconds": 8.0119589,
+        "private_bytes": 1148948480,
+        "raw_sha256": "06f71ea75945ffdd5773dfbe30cc4719981ce8504ab70d567983f69d5f574ea0"
+      }
+    ],
+    "cpu_seconds_median": 0.328125,
+    "cpu_seconds_min": 0.328125,
+    "cpu_seconds_max": 0.484375
+  }
+}

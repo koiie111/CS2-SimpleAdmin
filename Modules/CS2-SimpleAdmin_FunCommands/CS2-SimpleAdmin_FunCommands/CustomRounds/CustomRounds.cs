@@ -51,6 +51,10 @@ public partial class CS2_SimpleAdmin_FunCommands : ICustomRoundHud
             ModeDescriptions.GetValueOrDefault(mode.Id) ?? string.Join(", ",mode.Settings.Select(x=>x.Key+" = "+x.Value)),
             mode.WeaponRound)).ToArray();
     }
+    public HudRoundElectorate Electorate() => new(
+        _sharedApi?.GetValidPlayers().Where(IsVoter).Select(p => p.SteamID).Distinct().Count() ?? 0,
+        Math.Max(1, Config.CustomRounds.MinimumPlayers));
+
     public string Schedule(CCSPlayerController player,string id)
     {
         if(_sharedApi?.CuratorRoundAccess(player)!=true || !_roundModes.TryGetValue(id,out var mode)) return "Действие недоступно";
@@ -59,12 +63,13 @@ public partial class CS2_SimpleAdmin_FunCommands : ICustomRoundHud
         _sharedApi.LogCommand(player,"customround direct "+id);
         return RoundName(mode)+" · назначен на следующий раунд";
     }
-    private void OpenVote(CCSPlayerController p,RoundBallot ballot)
+    private bool OpenVote(CCSPlayerController p,RoundBallot ballot)
     {
-        if(!IsVoter(p) || !_intermission || _sharedApi==null) return;
+        if(!IsVoter(p) || !_intermission || _sharedApi==null) return false;
         using var culture=new WithTemporaryCulture(p.GetLanguage());
         var version=_sharedApi.OpenRoundBallot(p,RoundName(ballot.Mode),Localizer["cr_yes"],Localizer["cr_no"],yes=> MenuVote(p,ballot,yes));
         if(version>=0) _openVotes[p.Slot]=(p.SteamID,version);
+        return version>=0;
     }
     private void CloseVotes()
     {
@@ -168,14 +173,15 @@ public partial class CS2_SimpleAdmin_FunCommands : ICustomRoundHud
         }
         if (command.ArgCount == 1 && player != null)
         {
-            if(_sharedApi?.UsesPanoramaHud==true)
-            {
-                OpenVote(player,ballot);
-                return;
-            }
+            if(_sharedApi?.UsesPanoramaHud==true && OpenVote(player,ballot)) return;
+            // Explicit !roundvote remains usable with an unavailable native surface or a legacy viewer.
+            var ownerSteam=player.SteamID;
+            var ownerUser=player.UserId;
+            bool Current(CCSPlayerController voter)=>voter.IsValid&&voter.SteamID==ownerSteam&&voter.UserId==ownerUser;
+
             var menu = new ChatMenu(RoundName(ballot.Mode)) { PostSelectAction = PostSelectAction.Close };
-            menu.AddMenuOption(Localizer["cr_yes"], (voter, _) => MenuVote(voter, ballot, true));
-            menu.AddMenuOption(Localizer["cr_no"], (voter, _) => MenuVote(voter, ballot, false));
+            menu.AddMenuOption(Localizer["cr_yes"], (voter, _) => {if(Current(voter)) MenuVote(voter, ballot, true);});
+            menu.AddMenuOption(Localizer["cr_no"], (voter, _) => {if(Current(voter)) MenuVote(voter, ballot, false);});
             MenuManager.OpenChatMenu(player, menu);
             return;
         }
@@ -197,6 +203,7 @@ public partial class CS2_SimpleAdmin_FunCommands : ICustomRoundHud
     private string CastRoundVote(CCSPlayerController? player, RoundBallot ballot, bool yes)
     {
         if (!ReferenceEquals(ballot, _ballot)) return Localizer["cr_no_vote"];
+        if (_sharedApi?.UsesPanoramaHud==true && !_intermission) return "Голосование откроется после раунда";
         if (!IsVoter(player) || !ballot.Cast(player!.SteamID, yes)) return Localizer["cr_ineligible"];
         return Localizer["cr_recorded", ballot.Yes, ballot.Required];
     }

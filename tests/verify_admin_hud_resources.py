@@ -47,6 +47,7 @@ for asset in manifest["files"]:
 layout = ET.parse(ASSETS / "panorama/layout/custom_game/sa_admin.xml")
 ids = [node.get("id") for node in layout.iter() if node.get("id")]
 assert len(ids) == len(set(ids))
+assert {"sa_inbox", "sa_inbox_text", "sa_close"} <= set(ids)
 for bank in range(2):
     for row in range(8):
         prefix = f"sa_{bank}_{row}"

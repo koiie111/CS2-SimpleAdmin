@@ -155,6 +155,16 @@ internal static class AdminHud
         Prompts[slot] = new(session, version, submit, cancel, timeout);
     }
 
+    // Source's chat transport may surround the entire message with one pair of quotes.
+    // Read the original tail so a quoted RCON argument or a multi-word message survives tokenization.
+    internal static string PrivateChatText(string raw)
+    {
+        var text = raw.Trim();
+        return text.Length >= 2 && text[0] == '"' && text[^1] == '"'
+            ? text[1..^1].Trim()
+            : text;
+    }
+
     public static bool Consume(CCSPlayerController player, CommandInfo info)
     {
         var slot = player.Slot;
@@ -183,7 +193,7 @@ internal static class AdminHud
             || Version(player) != prompt.Version
         )
             return true;
-        var text = info.GetArg(1).Trim();
+        var text = PrivateChatText(info.ArgString);
         if (
             string.IsNullOrEmpty(text)
             || text is "!cancel" or "отмена"
@@ -204,6 +214,7 @@ internal static class AdminHud
 
     internal static void Forget(int slot)
     {
+        Game.GameHud.Forget(slot);
         ClearPrompt(slot);
         Legacy.Remove(slot);
         ChatViews.Remove(slot);
@@ -212,6 +223,7 @@ internal static class AdminHud
 
     internal static void Reset()
     {
+        Game.GameHud.Reset();
         foreach (var prompt in Prompts.Values)
             prompt.Timeout.Kill();
         Prompts.Clear();

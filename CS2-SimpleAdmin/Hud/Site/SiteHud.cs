@@ -43,9 +43,7 @@ internal static class SiteHud
         public long Cursor;
         public bool Toasts = true;
         public bool Initialized;
-        public volatile int Unread;
-        public volatile int ChatUnread;
-        public string WeekSummary = "";
+        public readonly HudSiteHomeData Home = new();
     }
 
     private static readonly ConcurrentDictionary<int, Recipient> Recipients = new();
@@ -161,24 +159,37 @@ internal static class SiteHud
         }
         if (_client.HasPending(player.SteamID.ToString()))
             rows.Add(new("Сверить ожидающее действие", () => Reconcile(player, back)));
+        rows.Add(
+            new(
+                "Уведомления · " + recipient.Home.Unread,
+                () => Notifications(player, back),
+                "Личные события",
+                Icon: "notification",
+                Notifications: true
+            )
+        );
         rows.AddRange([
             new(
                 "Репорты",
                 () => ReportsHome(player, back),
-                "Очередь · мои проверки · решения",
+                (
+                    recipient.Home.Available >= 0
+                        ? $"Доступно: {recipient.Home.Available}"
+                        : "Доступно: обновляется…"
+                ) + " · мои проверки · решения",
                 Icon: "report_server"
             ),
             new(
                 "Команда",
                 () => Team(player, back),
-                $"Чат: {recipient.ChatUnread} · уведомления: {recipient.Unread}",
+                $"Чат: {recipient.Home.ChatUnread} · уведомления: {recipient.Home.Unread}",
                 Icon: "team_team"
             ),
             new(
                 "Прогресс недели",
-                Detail: string.IsNullOrEmpty(recipient.WeekSummary)
+                Detail: string.IsNullOrEmpty(recipient.Home.WeekSummary)
                     ? "Обновляется…"
-                    : recipient.WeekSummary,
+                    : recipient.Home.WeekSummary,
                 Summary: true
             ),
         ]);
@@ -295,7 +306,9 @@ internal static class SiteHud
                 row.Select == null ? null : Guard(row.Select),
                 row.Detail,
                 Icon: row.Icon,
-                Danger: row.Danger
+                Danger: row.Danger,
+                Summary: row.Summary,
+                Notifications: row.Notifications
             )),
             context,
             back == null ? null : Guard(back)
@@ -823,6 +836,8 @@ internal static class SiteHud
     private static void Notifications(CCSPlayerController p, Action back) =>
         Request(p, "notifications.list", null, d =>
         {
+            if (Recipients.TryGetValue(p.Slot, out var owner))
+                owner.Home.ApplyNotifications(d);
             var rows = Items(d, "notifications")
                 .Select(n => new HudRow(
                     Text(n, "title"),
@@ -1084,18 +1099,11 @@ internal static class SiteHud
                                 recipient.Stop.Token
                             )
                             .ConfigureAwait(false);
-                        var stats = data.GetProperty("stats");
-                        var summary =
-                            $"Решений: {Text(stats, "closed_week")} · В работе: {Text(stats, "active_count")}";
                         if (
                             !recipient.Stop.IsCancellationRequested
-                            && stats.EnumerateObject().Any()
-                            && summary != recipient.WeekSummary
+                            && recipient.Home.ApplyStats(data)
                         )
-                        {
-                            recipient.WeekSummary = summary;
                             await RefreshHome(recipient, runtime).ConfigureAwait(false);
-                        }
                     }
                     catch (OperationCanceledException) { }
                     catch (Exception) { }
@@ -1190,6 +1198,7 @@ internal static class SiteHud
                 continueBatch = false;
                 if (Items(data, "players").Any(group => Items(group, "notifications").Any()))
                     Interlocked.Increment(ref _nonemptyBatches);
+                var changedHomes = new HashSet<Recipient>();
                 var cursors = new List<(Recipient Recipient, long Cursor)>();
                 var deliveries = new List<(Recipient, JsonElement)>();
                 foreach (var group in Items(data, "players"))
@@ -1199,8 +1208,8 @@ internal static class SiteHud
                     );
                     if (recipient == null)
                         continue;
-                    recipient.Unread = (int)Id(group, "unread");
-                    recipient.ChatUnread = (int)Id(group, "chat_unread");
+                    if (recipient.Home.ApplyNotifications(group))
+                        changedHomes.Add(recipient);
                     if (recipient.Initialized && recipient.Toasts)
                         foreach (var notice in Items(group, "notifications"))
                             deliveries.Add((recipient, notice));
@@ -1214,6 +1223,8 @@ internal static class SiteHud
                 {
                     foreach (var (recipient, cursor) in cursors)
                         recipient.Cursor = Math.Max(recipient.Cursor, cursor);
+                    foreach (var recipient in changedHomes)
+                        await RefreshHome(recipient, runtime).ConfigureAwait(false);
                     continue;
                 }
                 await runtime
@@ -1226,7 +1237,12 @@ internal static class SiteHud
                         {
                             var recipient = group.Key;
                             var notice = group.Last().Item2;
-                            if (!recipient.Toasts || !Runtime.Sessions.IsCurrent(recipient.Session))
+                            if (
+                                recipient.Stop.IsCancellationRequested
+                                || recipient.SiteRole < 2
+                                || !recipient.Toasts
+                                || !Runtime.Sessions.IsCurrent(recipient.Session)
+                            )
                                 continue;
                             var player = Utilities.GetPlayerFromSlot(recipient.Session.Slot);
                             if (player is { IsValid: true })
@@ -1242,6 +1258,8 @@ internal static class SiteHud
                     .ConfigureAwait(false);
                 foreach (var (recipient, cursor) in cursors)
                     recipient.Cursor = Math.Max(recipient.Cursor, cursor);
+                foreach (var recipient in changedHomes)
+                    await RefreshHome(recipient, runtime).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {

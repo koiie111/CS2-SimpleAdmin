@@ -10,6 +10,31 @@ public class MenuBuilder
     private readonly IStringLocalizer? _localizer;
     private readonly List<MenuOption> _options = [];
     private MenuBuilder? _parentMenu;
+    private Func<CCSPlayerController, bool>? _available;
+
+    private bool CanOpen(CCSPlayerController player) =>
+        (_available?.Invoke(player) ?? true) && (_parentMenu?.CanOpen(player) ?? true);
+
+    internal MenuBuilder Require(Func<CCSPlayerController, bool> available)
+    {
+        _available = available;
+        return this;
+    }
+
+    internal void AddRegisteredSubMenu(string name, Func<CCSPlayerController, MenuBuilder> factory,
+        Func<CCSPlayerController, bool> available)
+    {
+        _options.Add(new MenuOption {
+            Name = name,
+            Available = available,
+            Action = player => {
+                var child = factory(player);
+                child.Require(available);
+                child.SetParent(this);
+                child.OpenMenu(player);
+            }
+        });
+    }
     private Action<CCSPlayerController>? _backAction;
     private Action<CCSPlayerController>? _resetAction;
 
@@ -158,7 +183,7 @@ public class MenuBuilder
     /// <param name="player">The player to open the menu for.</param>
     public void OpenMenu(CCSPlayerController player)
     {
-        if (!player.IsValid) return;
+        if (!player.IsValid || !CanOpen(player)) return;
 
         // Get localized title
         var localizedTitle = GetLocalizedTitle();
@@ -169,6 +194,7 @@ public class MenuBuilder
 
         foreach (var option in _options)
         {
+            if (option.Available?.Invoke(player) == false) continue;
             // Check permissions if required
             if (!string.IsNullOrEmpty(option.Permission))
             {
@@ -184,6 +210,7 @@ public class MenuBuilder
 
             menu.AddMenuOption(localizedName, (menuPlayer, menuOption) =>
             {
+                if (!CanOpen(menuPlayer) || option.Available?.Invoke(menuPlayer) == false) return;
                 if (!string.IsNullOrEmpty(option.Permission) &&
                     !CounterStrikeSharp.API.Modules.Admin.AdminManager.PlayerHasPermissions(menuPlayer, option.Permission)) return;
                 option.Action?.Invoke(menuPlayer);
@@ -231,6 +258,7 @@ public class MenuBuilder
 /// </summary>
 public class MenuOption
 {
+    internal Func<CCSPlayerController, bool>? Available { get; set; }
     public string Name { get; set; } = string.Empty;
     public Action<CCSPlayerController>? Action { get; set; }
     public bool Disabled { get; set; }

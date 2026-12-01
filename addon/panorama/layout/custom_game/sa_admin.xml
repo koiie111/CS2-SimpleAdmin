@@ -2,7 +2,7 @@
   <styles><include src="s2r://panorama/styles/custom_game/sa_admin.vcss_c" /></styles>
   <Panel class="Canvas" hittest="false">
     <Panel id="sa_panel" class="Window" hittest="false">
-      <Panel class="Header" hittest="false"><Panel class="Crest" hittest="false" /><Panel class="HeadCopy" hittest="false"><Label id="sa_context" class="Context" text="{s:text}" hittest="false" /><Label id="sa_title" class="Heading" text="{s:text}" hittest="false" /></Panel><Button id="sa_close" class="Close"><Panel class="Slash" hittest="false"/><Panel class="Backslash" hittest="false"/></Button></Panel>
+      <Panel class="Header" hittest="false"><Panel class="Crest" hittest="false" /><Panel class="HeadCopy" hittest="false"><Label id="sa_context" class="Context" text="{s:text}" hittest="false" /><Label id="sa_title" class="Heading" text="{s:text}" hittest="false" /></Panel><Button id="sa_inbox" class="Nav Inbox"><Label id="sa_inbox_text" text="{s:text}" hittest="false" /></Button><Button id="sa_close" class="Close"><Panel class="Slash" hittest="false"/><Panel class="Backslash" hittest="false"/></Button></Panel>
       <Panel id="sa_0_rows" class="Rows" hittest="false">
         <Panel class="Pair" hittest="false">
           <Button id="sa_0_0" class="Row">

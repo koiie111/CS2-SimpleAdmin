@@ -1,0 +1,14 @@
+[
+  {
+    "Path": "E:\\tmp\\simpleadmin-hud-native-qa-20261201\\run\\game\\csgo\\addons\\counterstrikesharp\\plugins\\CS2-SimpleAdmin\\CS2-SimpleAdmin.dll",
+    "Hash": "4AF371CF0A11FB72DF9AB9B882C83E3C478E7CC77F28C053868F3DF75B55B68C"
+  },
+  {
+    "Path": "E:\\tmp\\simpleadmin-hud-native-qa-20261201\\run\\game\\csgo\\addons\\counterstrikesharp\\plugins\\CS2-SimpleAdmin_FunCommands\\CS2-SimpleAdmin_FunCommands.dll",
+    "Hash": "78ECD06D787AC60D8834D000D996FEDBBAB4E0C439A2128F09ADE7ABB23B60BF"
+  },
+  {
+    "Path": "E:\\tmp\\simpleadmin-hud-native-qa-20261201\\run\\game\\csgo\\addons\\counterstrikesharp\\shared\\CS2-SimpleAdminApi\\CS2-SimpleAdminApi.dll",
+    "Hash": "AB16888C700500FBDAEA7A9A68DEA33D568EFC1D45F2B6462767417C2597E1D4"
+  }
+]

@@ -1,0 +1,80 @@
+SA_NATIVE_DRAW DRIVER LOADED
+SA_NATIVE_DRAW EMPTY
+hud setup: calls=1 p95=354304.0us p99=354304.0us allocated=63560B
+hud bindings: calls=1 p95=789.5us p99=789.5us allocated=4632B
+hud managed-preparation: calls=1 p95=10611.2us p99=10611.2us allocated=5120B
+hud draw: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=0 viewers=0
+SA_NATIVE_DRAW METRICS
+hud setup: calls=1 p95=354304.0us p99=354304.0us allocated=63560B
+hud bindings: calls=1 p95=789.5us p99=789.5us allocated=4632B
+hud managed-preparation: calls=1 p95=10611.2us p99=10611.2us allocated=5120B
+hud draw: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=0 viewers=0
+SA_NATIVE_DRAW FIRST_SHOW scenario=zero-rows total_us=2950.4 allocated=107976
+SA_NATIVE_DRAW RESULT scenario=zero-rows viewers=1 pages=1 accepted=1 rejected=0
+hud setup: calls=1 p95=354304.0us p99=354304.0us allocated=63560B
+hud bindings: calls=1 p95=789.5us p99=789.5us allocated=4632B
+hud managed-preparation: calls=1 p95=10611.2us p99=10611.2us allocated=5120B
+hud draw: calls=1 p95=1456.8us p99=1456.8us allocated=6192B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=24 viewers=1
+SA_NATIVE_DRAW CAPTURE_BEFORE_CLOSE count=1
+SA_NATIVE_DRAW CAPTURE_AFTER_CLOSE count=0
+SA_NATIVE_DRAW AFTER_CLOSE
+hud setup: calls=1 p95=354304.0us p99=354304.0us allocated=63560B
+hud bindings: calls=1 p95=789.5us p99=789.5us allocated=4632B
+hud managed-preparation: calls=1 p95=10611.2us p99=10611.2us allocated=5120B
+hud draw: calls=1 p95=1456.8us p99=1456.8us allocated=6192B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=27 viewers=0
+SA_NATIVE_DRAW FIRST_SHOW scenario=one total_us=591.5 allocated=118200
+SA_NATIVE_DRAW RESULT scenario=one viewers=1 pages=24 accepted=24 rejected=0
+hud setup: calls=1 p95=354304.0us p99=354304.0us allocated=63560B
+hud bindings: calls=1 p95=789.5us p99=789.5us allocated=4632B
+hud managed-preparation: calls=1 p95=10611.2us p99=10611.2us allocated=5120B
+hud draw: calls=24 p95=136.9us p99=317.1us allocated=52888B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=675 viewers=1
+SA_NATIVE_DRAW CAPTURE_BEFORE_CLOSE count=1
+SA_NATIVE_DRAW CAPTURE_AFTER_CLOSE count=0
+SA_NATIVE_DRAW AFTER_CLOSE
+hud setup: calls=1 p95=354304.0us p99=354304.0us allocated=63560B
+hud bindings: calls=1 p95=789.5us p99=789.5us allocated=4632B
+hud managed-preparation: calls=1 p95=10611.2us p99=10611.2us allocated=5120B
+hud draw: calls=24 p95=136.9us p99=317.1us allocated=52888B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=678 viewers=0
+SA_NATIVE_DRAW FIRST_SHOW scenario=eight total_us=186.4 allocated=117792
+SA_NATIVE_DRAW RESULT scenario=eight viewers=8 pages=24 accepted=192 rejected=0
+hud setup: calls=1 p95=354304.0us p99=354304.0us allocated=63560B
+hud bindings: calls=1 p95=789.5us p99=789.5us allocated=4632B
+hud managed-preparation: calls=1 p95=10611.2us p99=10611.2us allocated=5120B
+hud draw: calls=192 p95=62.5us p99=104.3us allocated=419840B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=5400 viewers=8
+SA_NATIVE_DRAW CAPTURE_BEFORE_CLOSE count=8
+SA_NATIVE_DRAW CAPTURE_AFTER_CLOSE count=0
+SA_NATIVE_DRAW AFTER_CLOSE
+hud setup: calls=1 p95=354304.0us p99=354304.0us allocated=63560B
+hud bindings: calls=1 p95=789.5us p99=789.5us allocated=4632B
+hud managed-preparation: calls=1 p95=10611.2us p99=10611.2us allocated=5120B
+hud draw: calls=192 p95=62.5us p99=104.3us allocated=419840B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=5424 viewers=0
+SA_NATIVE_DRAW CLOSED
+hud setup: calls=1 p95=354304.0us p99=354304.0us allocated=63560B
+hud bindings: calls=1 p95=789.5us p99=789.5us allocated=4632B
+hud managed-preparation: calls=1 p95=10611.2us p99=10611.2us allocated=5120B
+hud draw: calls=192 p95=62.5us p99=104.3us allocated=419840B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=5424 viewers=0
+SA_NATIVE_DRAW METRICS
+hud setup: calls=1 p95=354304.0us p99=354304.0us allocated=63560B
+hud bindings: calls=1 p95=789.5us p99=789.5us allocated=4632B
+hud managed-preparation: calls=1 p95=10611.2us p99=10611.2us allocated=5120B
+hud draw: calls=192 p95=62.5us p99=104.3us allocated=419840B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=5424 viewers=0

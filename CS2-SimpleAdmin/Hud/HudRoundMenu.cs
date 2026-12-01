@@ -21,6 +21,7 @@ internal static class HudRoundMenu
         {
             if (!Allowed())
                 return;
+            var voters = provider.Electorate();
             void Confirm(bool direct)
             {
                 if (!Allowed())
@@ -60,7 +61,13 @@ internal static class HudRoundMenu
                             ? "Закуп обеих команд будет заменён"
                             : "Оружие игроков сохраняется"
                     ),
-                    new HudRow("Предложить голосование", () => Confirm(false)),
+                    new HudRow(
+                        "Предложить голосование",
+                        voters.Eligible >= voters.Minimum ? () => Confirm(false) : null,
+                        voters.Eligible >= voters.Minimum
+                            ? $"Нужно голосов за: {voters.Majority} из {voters.Eligible}"
+                            : $"Игроков: {voters.Eligible}. Для голосования нужно не меньше {voters.Minimum}."
+                    ),
                     new HudRow("Назначить без голосования", () => Confirm(true)),
                 ],
                 "Кастомный раунд",

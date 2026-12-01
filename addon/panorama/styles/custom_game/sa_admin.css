@@ -47,3 +47,6 @@ Label { font-family: Stratum2, Arial; font-size: 19px; color: #edf2eb; }
 
 .Summary { visibility: collapse; width: 100%; margin-top: 6px; padding: 8px 12px; background-color: #273026; color: #dcf8a0; border-radius: 6px; }
 .Summary.visible { visibility: visible; }
+
+.Inbox { margin-right: 8px; height: 38px; }
+.Inbox Label { vertical-align: center; color: #dcf8a0; font-size: 16px; }

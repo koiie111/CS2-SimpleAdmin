@@ -1,0 +1,47 @@
+SA_NATIVE_DRAW DRIVER LOADED
+SA_NATIVE_DRAW EMPTY
+hud draw: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=0 viewers=0
+SA_NATIVE_DRAW METRICS
+hud draw: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=0 viewers=0
+SA_NATIVE_DRAW RESULT scenario=zero-rows viewers=1 pages=1 accepted=1 rejected=0
+hud draw: calls=1 p95=332686.7us p99=332686.7us allocated=56296B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=23 viewers=1
+SA_NATIVE_DRAW CAPTURE_BEFORE_CLOSE count=1
+SA_NATIVE_DRAW CAPTURE_AFTER_CLOSE count=0
+SA_NATIVE_DRAW AFTER_CLOSE
+hud draw: calls=1 p95=332686.7us p99=332686.7us allocated=56296B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=26 viewers=0
+SA_NATIVE_DRAW RESULT scenario=one viewers=1 pages=24 accepted=24 rejected=0
+hud draw: calls=24 p95=156.2us p99=222.2us allocated=85288B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=704 viewers=1
+SA_NATIVE_DRAW CAPTURE_BEFORE_CLOSE count=1
+SA_NATIVE_DRAW CAPTURE_AFTER_CLOSE count=0
+SA_NATIVE_DRAW AFTER_CLOSE
+hud draw: calls=24 p95=156.2us p99=222.2us allocated=85288B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=707 viewers=0
+SA_NATIVE_DRAW RESULT scenario=eight viewers=8 pages=24 accepted=192 rejected=0
+hud draw: calls=192 p95=65.2us p99=100.8us allocated=556672B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=5632 viewers=8
+SA_NATIVE_DRAW CAPTURE_BEFORE_CLOSE count=8
+SA_NATIVE_DRAW CAPTURE_AFTER_CLOSE count=0
+SA_NATIVE_DRAW AFTER_CLOSE
+hud draw: calls=192 p95=65.2us p99=100.8us allocated=556672B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=5656 viewers=0
+SA_NATIVE_DRAW CLOSED
+hud draw: calls=192 p95=65.2us p99=100.8us allocated=556672B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=5656 viewers=0
+SA_NATIVE_DRAW METRICS
+hud draw: calls=192 p95=65.2us p99=100.8us allocated=556672B
+hud click: calls=0 p95=0.0us p99=0.0us allocated=0B
+hud native writes=5656 viewers=0

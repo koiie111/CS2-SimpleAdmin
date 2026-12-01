@@ -1,0 +1,13 @@
+{
+  "baseline": {
+    "CS2-SimpleAdmin.dll": "3f3a7a6520c4a08c7b7aa88501a1cd4557537d113eacce94595e3b860e58c6ed",
+    "CS2-SimpleAdminApi.dll": "019ea6b3a14887bcdf2a933ecf17d1fc5fd33ec08f4d244969ab39b36d14da29",
+    "CS2-SimpleAdmin_FunCommands.dll": "9295b1c75b237a753fdaab8ad6154a56d1bc8755ec53c1a4f0deb8b3e4a3f236"
+  },
+  "candidate": {
+    "CS2-SimpleAdmin.dll": "8745eb05f327319067fcb36e6fc8c7d22e463d23d904c5a653fcb16b3232a401",
+    "CS2-SimpleAdminApi.dll": "6cc6589e429dfaa5e1a141e4e4920ba1cce6df65c624dc747647a883e5f58d0e",
+    "CS2-SimpleAdmin_FunCommands.dll": "cc7a870c98d2cd1e3e33eab3ffd73968309811ab4221c2a000bc2e0bd73017f3",
+    "CS2-SimpleAdmin_Panorama.dll": "23f2f0d9bc306a3cf9847fe0e57f4cd3ce760a70c9d1d3216ba349269e9eeff1"
+  }
+}

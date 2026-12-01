@@ -8,7 +8,8 @@ public sealed record HudRow(
     string Detail = "",
     bool Danger = false,
     string Icon = "",
-    bool Summary = false
+    bool Summary = false,
+    bool Notifications = false
 );
 
 /// <summary>Optional native provider. All calls and callbacks are confined to the game thread.</summary>

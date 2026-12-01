@@ -264,4 +264,133 @@ public class HudGamePolicyTests
             )
         );
     }
+
+    [Fact]
+    public void PlayerListUsesNamedTeamsAndReadableInitialsFallback()
+    {
+        Assert.Equal("CT", GameHud.TeamLabel(3));
+        Assert.Equal("T", GameHud.TeamLabel(2));
+        Assert.Equal("Наблюдатель", GameHud.TeamLabel(1));
+        Assert.Equal("ВП", GameHud.PlayerInitials("Вася Пупкин"));
+        Assert.Equal("NO", GameHud.PlayerInitials("Nord"));
+        Assert.Equal("?", GameHud.PlayerInitials("!!!"));
+    }
+
+    [Theory]
+    [InlineData("say \"hello world\"")]
+    [InlineData("mp_teamname_1 \"Команда с пробелами\"")]
+    [InlineData("status")]
+    [InlineData("say   \"spaces  stay here\"")]
+    public void RconPreservesTheExactArgStringExecutedByExistingHandler(string command)
+    {
+        var line = HudRconText.Build("css_rcon", command);
+        Assert.Equal("css_rcon " + command, line);
+        // CommandInfo.ArgString is the argument tail of the dispatched command.
+        Assert.Equal(command, line!["css_rcon ".Length..]);
+    }
+
+    [Theory]
+    [InlineData("say \"ok\";css_ban @all 0")]
+    [InlineData("say \"ok\"\ncss_rcon quit")]
+    [InlineData("status\rcss_rcon quit")]
+    [InlineData("say \"unclosed")]
+    [InlineData("say \"escaped\\\" quote\"")]
+    [InlineData("status\u2028css_rcon quit")]
+    public void RconRejectsCommandChainsLineSeparatorsAndAmbiguousQuoting(string command) =>
+        Assert.Null(HudRconText.Build("css_rcon", command));
+
+    [Fact]
+    public void ReleaseKeepsExactSteamIdAndOptionalReasonAsOneArgument()
+    {
+        const ulong steam = 76561198000000999;
+        Assert.Equal(new[] { steam.ToString() }, GameHud.ReleaseArguments(steam, null));
+        Assert.Equal(new[] { steam.ToString() }, GameHud.ReleaseArguments(steam, "   "));
+        Assert.Equal(
+            new[] { steam.ToString(), "Ошибка администратора" },
+            GameHud.ReleaseArguments(steam, " Ошибка администратора ")
+        );
+        Assert.Equal(
+            "css_unban \"76561198000000999\" \"Ошибка администратора\"",
+            HudCommandText.Build(
+                "css_unban",
+                GameHud.ReleaseArguments(steam, "Ошибка администратора")
+            )
+        );
+        Assert.Null(
+            HudCommandText.Build(
+                "css_unsilence",
+                GameHud.ReleaseArguments(steam, "reason;css_ban @all 0")
+            )
+        );
+    }
+
+    [Theory]
+    [InlineData(0, "")]
+    [InlineData(1, "1 мут")]
+    [InlineData(2, "2 мута")]
+    [InlineData(5, "5 мутов")]
+    [InlineData(11, "11 мутов")]
+    [InlineData(21, "21 мут")]
+    public void CardOmitsZeroGroupsAndDeclinesNonzeroSanctions(int count, string expected) =>
+        Assert.Equal(expected, HudSanctionText.Summary(new() { TotalSilences = count }));
+
+    [Fact]
+    public void CardSummaryContainsOnlyNonzeroGroupsInApprovedOrder()
+    {
+        Assert.Equal(
+            "2 мута · 1 бан",
+            HudSanctionText.Summary(
+                new()
+                {
+                    TotalMutes = 1,
+                    TotalSilences = 1,
+                    TotalBans = 1,
+                }
+            )
+        );
+        Assert.Equal(
+            "2 бана · 5 предупреждений",
+            HudSanctionText.Summary(new() { TotalBans = 2, TotalWarns = 5 })
+        );
+        Assert.Equal(
+            "11 банов · 1 предупреждение",
+            HudSanctionText.Summary(new() { TotalBans = 11, TotalWarns = 1 })
+        );
+        Assert.Equal("", HudSanctionText.Summary(new()));
+    }
+
+    [Fact]
+    public async Task CardSqlCountsOneSilenceExactlyOnceAfterPlayerJoined()
+    {
+        await using var db = await TestDatabases.CreateAsync("SQLite");
+        await using var connection = await db.OpenAsync();
+        const ulong steam = 76561198000000999;
+        await Dapper.SqlMapper.ExecuteAsync(
+            connection,
+            db.Provider.GetAddMuteQuery(true),
+            new
+            {
+                playerSteamid = steam,
+                playerName = "HUD test",
+                adminSteamid = 0,
+                adminName = "Console",
+                muteReason = "combined voice/chat",
+                type = "SILENCE",
+                duration = 60,
+                ends = DateTime.Now.AddHours(1),
+                created = DateTime.Now,
+                serverid = 2,
+            }
+        );
+        var stats =
+            await Dapper.SqlMapper.QuerySingleAsync<global::CS2_SimpleAdmin.Models.PlayerPenaltyStats>(
+                connection,
+                db.Provider.GetPlayerPenaltyStatsQuery(),
+                new { PlayerSteamID = steam }
+            );
+        Assert.Equal(1, stats.TotalSilences);
+        Assert.Equal(0, stats.TotalMutes);
+        Assert.Equal(0, stats.TotalGags);
+        Assert.Equal("1 мут", HudSanctionText.Summary(stats));
+    }
 }
