@@ -161,6 +161,7 @@ public class CS2_SimpleAdminApi : ICS2_SimpleAdminApi
         ArgumentNullException.ThrowIfNull(callback);
 
         var definition = new CommandDefinition(name, description ?? "No description", callback);
+        CustomCommandRegistry.RegisterWithServer?.Invoke(definition);
         if (!CustomCommandRegistry.Definitions.TryGetValue(name, out var list))
         {
             list = new List<CommandDefinition>();

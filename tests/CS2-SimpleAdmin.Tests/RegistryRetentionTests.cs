@@ -63,6 +63,34 @@ public class RegistryRetentionTests
     }
 
     [Fact]
+    public void ReloadedCommandIsRegisteredWithTheRunningServer()
+    {
+        using var remover = new RemoverScope();
+        var api = new ApiImpl();
+        var name = Unique();
+        var original = new Owner();
+        var reloaded = new Owner();
+        var previous = CustomCommandRegistry.RegisterWithServer;
+        var installed = new List<CommandDefinition>();
+        try
+        {
+            api.RegisterCommand(name, null, original.Handler);
+            CustomCommandRegistry.RegisterWithServer = installed.Add;
+            api.UnRegisterCommand(name);
+            api.RegisterCommand(name, null, reloaded.Handler);
+
+            var definition = Assert.Single(installed);
+            Assert.Same(definition, Assert.Single(CustomCommandRegistry.Definitions[name]));
+            Assert.Same(reloaded, definition.Callback.Target);
+        }
+        finally
+        {
+            CustomCommandRegistry.RegisterWithServer = previous;
+            api.UnRegisterCommand(name);
+        }
+    }
+
+    [Fact]
     public void RepeatedRegisterUnregisterCyclesDoNotGrowTheRegistry()
     {
         using var remover = new RemoverScope();

@@ -132,6 +132,11 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
     public override void Unload(bool hotReload)
     {
         StopEffectsTimer();
+        if (_effectsCallback is { } callback)
+        {
+            FunctionReference.Remove(callback.Identifier);
+            _effectsCallback = null;
+        }
         if (_sharedApi == null) return;
 
         // Unregister commands
@@ -434,6 +439,7 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
     }
 
     private Timer? _effectsTimer;
+    private FunctionReference? _effectsCallback;
 
     private void TrackEffect(Dictionary<CCSPlayerController, float> effects, CCSPlayerController player, float value)
     {
@@ -465,7 +471,13 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
     {
         if (SpeedPlayers.Count > 0 || GravityPlayers.Count > 0)
         {
-            _effectsTimer ??= AddTimer(0.12f, MaintainEffects, TimerFlags.REPEAT);
+            if (_effectsTimer == null)
+            {
+                Action callback = MaintainEffects;
+                // AddTimer uses the same permanent FunctionReference. Kill only removes the native timer.
+                _effectsCallback ??= FunctionReference.Create(callback);
+                _effectsTimer = AddTimer(0.12f, callback, TimerFlags.REPEAT);
+            }
             return;
         }
 

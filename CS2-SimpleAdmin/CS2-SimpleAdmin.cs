@@ -317,6 +317,7 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
 
     public override void Unload(bool hotReload)
     {
+        CustomCommandRegistry.RegisterWithServer = null;
         // Cancel and invalidate background work first; never wait for it here (game thread).
         _ = _chatExport?.Stop();
         _chatExport = null;
