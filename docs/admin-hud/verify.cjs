@@ -77,6 +77,7 @@ const dir = __dirname;
     assert.equal(await page.locator("#content .row").count(), 2);
     await card("mira");
     assert.match(await text("#content"), /Музыка в микрофоне/);
+    assert.equal(await text(".record strong"), "2 мута · 1 бан");
     await shot("player");
     await click("Замутить");
     await page.getByRole("combobox", { name: "Причина", exact: true }).selectOption("Спам");
@@ -87,8 +88,29 @@ const dir = __dirname;
     assert.match(await text("#content"), /Мут выдан/);
     await click(/Назад/);
     assert.match(await text("#content"), /Спам/);
+    assert.equal(await text(".record strong"), "3 мута · 1 бан");
     await click("Активные наказания");
     assert.match(await text("#content"), /Мут выдан/);
+    await home();
+    await card("Игроки");
+    await card("Sova");
+    assert.equal(await page.locator(".record").count(), 0);
+    assert.doesNotMatch(await text("#content"), /Блокировок не было/);
+    await click("Замутить");
+    await confirm();
+    await click(/Назад/);
+    assert.equal(await text(".record strong"), "1 мут");
+    await home();
+    await card("Справка по командам");
+    const silenceHelp = page
+      .locator(".command-help")
+      .filter({ has: page.getByText("Замутить", { exact: true }) })
+      .first();
+    assert.deepEqual(await silenceHelp.locator("code").allTextContents(), [
+      '!silence "Nord" 60 "Спам"',
+      'css_silence "Nord" 60 "Спам"',
+    ]);
+    await shot("help");
     await home();
     await card("Репорты");
     await click("Взять следующий");
@@ -105,7 +127,9 @@ const dir = __dirname;
     assert.match(await text("#content"), /mira/);
     await home();
     await card("Команда");
-    await card("Командный чат");
+    assert.doesNotMatch(await text("#content"), /Моя работа/);
+    await card("Админский чат");
+    assert.equal(await text("#heading"), "Админский чат");
     await click("Ответить");
     await page.getByLabel("Сообщение", { exact: true }).fill("@Ника Проверку завершил");
     await click("Отправить");
@@ -297,6 +321,35 @@ const dir = __dirname;
     assert.match(await text("#heading"), /Сыграем ещё/);
     await click("Начать раунд");
     assert.ok(await page.locator("#panel").isHidden());
+    await role("curator");
+    await scenario("normal");
+    await card("Сервер");
+    await card("Игровая связь");
+    assert.doesNotMatch(
+      await text("#content"),
+      /Написать игровым админам|Сообщение без префикса|Уведомления о наказаниях|Переключить скрытый режим/,
+    );
+    assert.match(await text("#content"), /Настроить слышимость/);
+    await home();
+    await card("Администраторы");
+    await card("Справка по командам");
+    const commands = [];
+    for (;;) {
+      for (const row of await page.locator(".command-help").all()) {
+        const [chat, consoleCommand] = await row.locator("code").allTextContents();
+        assert.match(chat, /^!\w+(?: |$)/);
+        assert.equal(consoleCommand, "css_" + chat.slice(1));
+        commands.push(consoleCommand);
+      }
+      const next = page.getByRole("button", { name: "Следующая страница" });
+      if (!(await next.isEnabled())) break;
+      await next.click();
+    }
+    assert.ok(commands.includes("css_admin"));
+    assert.deepEqual(
+      commands.map((cmd) => cmd.split(" ")[0].slice(4)).sort(),
+      await page.evaluate(() => Object.keys(actions).filter(can).sort()),
+    );
     const coverage = fs.readFileSync(path.join(dir, "COVERAGE.md"), "utf8");
     const catalog = fs.readFileSync(
       path.join(dir, "../../CS2-SimpleAdmin/Commands/CommandCatalog.cs"),

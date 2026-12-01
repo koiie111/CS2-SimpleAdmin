@@ -35,15 +35,15 @@
 |css_reloadbans|Сервер · Обновить список банов|@css/root|текущий сервер / зритель|подтвердить · Список банов обновлён|[basecommands.cs / OnRelBans](../../CS2-SimpleAdmin/Commands/basecommands.cs#L552)|
 |css_cvar|Сервер / служебные команды · Изменить переменную|@css/cvar|&lt;cvar&gt; &lt;value&gt;|подтвердить · Переменная изменена|[basecommands.cs / OnCvarCommand](../../CS2-SimpleAdmin/Commands/basecommands.cs#L1446)|
 |css_rcon|Сервер / служебные команды · Выполнить команду RCON|@css/rcon|&lt;command&gt;|подтвердить · Команда выполнена|[basecommands.cs / OnRconCommand](../../CS2-SimpleAdmin/Commands/basecommands.cs#L1477)|
-|css_asay|Сервер / связь · Написать игровым админам|@css/chat|&lt;message&gt;|подтвердить · Сообщение отправлено игровым администраторам|[basechat.cs / OnAdminToAdminSayCommand](../../CS2-SimpleAdmin/Commands/basechat.cs#L23)|
-|css_cssay|Сервер / связь · Сообщение без префикса|@css/chat|&lt;message&gt;|подтвердить · Сообщение отправлено всем|[basechat.cs / OnAdminCustomSayCommand](../../CS2-SimpleAdmin/Commands/basechat.cs#L50)|
+|css_asay|Справка · Написать игровым админам|@css/chat|&lt;message&gt;|Пример синтаксиса|[basechat.cs / OnAdminToAdminSayCommand](../../CS2-SimpleAdmin/Commands/basechat.cs#L23)|
+|css_cssay|Справка · Сообщение без префикса|@css/chat|&lt;message&gt;|Пример синтаксиса|[basechat.cs / OnAdminCustomSayCommand](../../CS2-SimpleAdmin/Commands/basechat.cs#L50)|
 |css_say|Сервер / связь · Объявление в чат|@css/chat|&lt;message&gt;|подтвердить · Объявление отправлено|[basechat.cs / OnAdminSayCommand](../../CS2-SimpleAdmin/Commands/basechat.cs#L75)|
 |css_psay|Действия с игроком · Личное сообщение|@css/chat|&lt;#userid or name&gt; &lt;message&gt;|подтвердить · Сообщение отправлено игроку|[basechat.cs / OnAdminPrivateSayCommand](../../CS2-SimpleAdmin/Commands/basechat.cs#L104)|
 |css_csay|Сервер / связь · Объявление по центру|@css/chat|&lt;message&gt;|подтвердить · Объявление отправлено по центру|[basechat.cs / OnAdminCenterSayCommand](../../CS2-SimpleAdmin/Commands/basechat.cs#L138)|
 |css_hsay|Сервер / связь · Объявление в HUD|@css/chat|&lt;message&gt;|подтвердить · Объявление появилось в HUD|[basechat.cs / OnAdminHudSayCommand](../../CS2-SimpleAdmin/Commands/basechat.cs#L157)|
 |css_adminvoice, css_listenall|Сервер / связь · Настроить слышимость|@css/chat|текущий сервер / зритель|подтвердить · Слышимость изменена|[basecommands.cs / OnAdminVoiceCommand](../../CS2-SimpleAdmin/Commands/basecommands.cs#L185)|
-|css_hide, css_stealth|Сервер / связь · Переключить скрытый режим|@css/kick|текущий сервер / зритель|подтвердить · Скрытый режим переключён|[basecommands.cs / OnHideCommand](../../CS2-SimpleAdmin/Commands/basecommands.cs#L607)|
-|css_hidecomms|Сервер / связь · Уведомления о наказаниях|@css/kick|текущий сервер / зритель|подтвердить · Уведомления переключены|[basecommands.cs / OnHideCommsCommand](../../CS2-SimpleAdmin/Commands/basecommands.cs#L696)|
+|css_hide, css_stealth|Справка · Переключить скрытый режим|@css/kick|текущий сервер / зритель|Пример синтаксиса|[basecommands.cs / OnHideCommand](../../CS2-SimpleAdmin/Commands/basecommands.cs#L607)|
+|css_hidecomms|Справка · Уведомления о наказаниях|@css/kick|текущий сервер / зритель|Пример синтаксиса|[basecommands.cs / OnHideCommsCommand](../../CS2-SimpleAdmin/Commands/basecommands.cs#L696)|
 |css_addadmin|Администраторы · Назначить администратора|@css/root|&lt;steamid&gt; &lt;name&gt; &lt;flags/groups&gt; &lt;immunity&gt; &lt;duration&gt;|подтвердить · Права выданы|[basecommands.cs / OnAddAdminCommand](../../CS2-SimpleAdmin/Commands/basecommands.cs#L282)|
 |css_deladmin|Администраторы · Снять администратора|@css/root|&lt;steamid&gt;|подтвердить · Права сняты|[basecommands.cs / OnDelAdminCommand](../../CS2-SimpleAdmin/Commands/basecommands.cs#L352)|
 |css_addgroup|Администраторы · Создать группу|@css/root|&lt;group_name&gt; &lt;flags&gt; &lt;immunity&gt;|подтвердить · Группа создана|[basecommands.cs / OnAddGroup](../../CS2-SimpleAdmin/Commands/basecommands.cs#L411)|
@@ -95,7 +95,6 @@
 |Список уведомлений / отметить прочитанными|AdminDashboardNotifications, admin_dashboard/handlers/notifications_read.php|Свой SteamID, CS2, конкретный ID или все|Переход к событию либо «Прочитать все»|
 |Тост во время игры / выключатель|Личные события AdminDashboardNotifications; способ доставки относится к интеграции|Получатель уведомления, настройка показа|В демо кнопка над игрой закрывает меню и имитирует событие. Выключатель подавляет тост|
 |Мои предупреждения|warns/index.php, раздел /warns/my|Свои предупреждения о работе администратора|Просмотр и адрес сайта|
-|Моя работа|AdminDashboard::getStats / getData|Текущий администратор и сервер|Число доступных, активных, завершённых проверок|
 |Доказательства, помощь, вложения, апелляции, заявки, старшие проверки и аналитика|admin_dashboard/index.php и проверки целевых модулей|Ссылки по уровню; у проверки решений есть также верхняя граница роли|Переход на соответствующую страницу 4ill.ru. Для видео — карточка конкретного репорта|
 
 ## Навигация
@@ -105,7 +104,7 @@
 
 В центральной БД SimpleAdmin на 1 декабря уровни сайта 2 и 3 используют группу #css/admin (generic, kick, ban, chat, vote, permban и проектные флаги). Уровни 4 и 6 используют #css/root. Макет применяет эффективное право команды вместе с нижней границей должности. При переносе использовать актуальные группы, индивидуальные флаги и override конкретного сервера. Настройки матча, снятие наказаний, общая слышимость, игровые эффекты и раунды требуют уровня куратора. Любые открытые формы перепроверяют разрешение при записи.
 
-В карточке игрока команды доступны сразу. Мут охватывает голос и чат, для офлайн-цели используется addsilence. Последняя блокировка и история показывают автора, время, срок и причину. Портреты в HTML — локальные примеры, при отсутствии картинки отображается инициал. Штатный тег Steam-аватара исключён из списка разрешённых элементов custom_hud_layout; для игрового клиента предусмотреть инициалы или поставляемые с аддоном изображения.
+В карточке игрока команды доступны сразу. Мут охватывает голос и чат, для офлайн-цели используется addsilence. Ненулевые счётчики учитывают все выданные муты и баны. Последняя блокировка и история показывают автора, время, срок и причину. Портреты в HTML — локальные примеры, при отсутствии картинки отображается инициал. Штатный тег Steam-аватара исключён из списка разрешённых элементов custom_hud_layout; для игрового клиента предусмотреть инициалы или поставляемые с аддоном изображения.
 
 Недельный виджет использует модель сайта: закрытые репорты за неделю, следующая цель, награда и допуск по оценке качества. В демонстрации начальное число закрытых репортов вымышленное. Для репорта сохраняются игровой адрес, название сервера и карта при подаче.
 

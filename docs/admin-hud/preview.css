@@ -674,3 +674,17 @@ a {
 #content > .grid:not(:has(.row)) > .tile:last-child:nth-child(odd) {
   grid-column: 1/-1;
 }
+
+.command-help {
+  display: grid;
+  gap: 3px;
+  padding: 8px 0;
+  border-bottom: 1px solid #384043;
+}
+.command-help code {
+  color: #c2cfc8;
+  font:
+    14px/1.35 Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}

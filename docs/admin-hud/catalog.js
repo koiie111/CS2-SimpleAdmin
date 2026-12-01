@@ -2,6 +2,7 @@
 const actions = {
   silence: {
     section: "player",
+    exampleArgs: '"Nord" 60 "Спам"',
     label: "Замутить",
     fields: ["duration", "reason"],
     result: "Мут выдан",
@@ -9,6 +10,7 @@ const actions = {
   },
   warn: {
     section: "player",
+    exampleArgs: '"Nord" 60 "Спам"',
     label: "Предупредить",
     fields: ["duration", "reason"],
     result: "Предупреждение выдано",
@@ -16,6 +18,7 @@ const actions = {
   },
   kick: {
     section: "player",
+    exampleArgs: '"Nord" "Спам"',
     label: "Кикнуть",
     fields: ["reason"],
     result: "Игрок отключён",
@@ -23,6 +26,7 @@ const actions = {
   },
   ban: {
     section: "player",
+    exampleArgs: '"Nord" 60 "Спам"',
     label: "Забанить",
     fields: ["duration", "reason"],
     result: "Бан выдан",
@@ -30,6 +34,7 @@ const actions = {
   },
   unwarn: {
     section: "release",
+    exampleArgs: '"Nord"',
     label: "Снять предупреждение",
     fields: [],
     result: "Предупреждение снято",
@@ -37,6 +42,7 @@ const actions = {
   },
   unban: {
     section: "release",
+    exampleArgs: '76561198101000004 "После проверки"',
     label: "Снять бан",
     fields: ["note"],
     result: "Бан снят",
@@ -44,6 +50,7 @@ const actions = {
   },
   unsilence: {
     section: "release",
+    exampleArgs: '76561198101000004 "После проверки"',
     label: "Снять мут",
     fields: ["note"],
     result: "Голос и чат доступны",
@@ -51,6 +58,7 @@ const actions = {
   },
   addban: {
     section: "offline",
+    exampleArgs: '76561198101000004 60 "Спам"',
     label: "Забанить",
     fields: ["duration", "reason"],
     result: "Бан выдан",
@@ -58,6 +66,7 @@ const actions = {
   },
   addsilence: {
     section: "offline",
+    exampleArgs: '76561198101000004 60 "Спам"',
     label: "Замутить",
     fields: ["duration", "reason"],
     result: "Мут выдан",
@@ -65,6 +74,7 @@ const actions = {
   },
   team: {
     section: "move",
+    exampleArgs: '"Nord" ct',
     label: "Сменить команду",
     fields: ["team"],
     result: "Команда изменена",
@@ -72,6 +82,7 @@ const actions = {
   },
   slap: {
     section: "move",
+    exampleArgs: '"Nord" 5',
     label: "Ударить",
     fields: ["damage"],
     result: "Удар нанесён",
@@ -79,6 +90,7 @@ const actions = {
   },
   slay: {
     section: "move",
+    exampleArgs: '"Nord"',
     label: "Убить в раунде",
     fields: [],
     result: "Игрок выбыл из раунда",
@@ -86,6 +98,7 @@ const actions = {
   },
   rename: {
     section: "move",
+    exampleArgs: '"Nord" "Новый ник"',
     label: "Изменить ник",
     fields: ["name"],
     result: "Ник изменён",
@@ -93,6 +106,7 @@ const actions = {
   },
   prename: {
     section: "move",
+    exampleArgs: '"Nord" "Новый ник"',
     label: "Закрепить ник",
     fields: ["name"],
     result: "Ник закреплён",
@@ -100,6 +114,7 @@ const actions = {
   },
   tp: {
     section: "move",
+    exampleArgs: '"Nord"',
     label: "Перейти к игроку",
     fields: [],
     result: "Вы перемещены к игроку",
@@ -107,6 +122,7 @@ const actions = {
   },
   bring: {
     section: "move",
+    exampleArgs: '"Nord"',
     label: "Перенести к себе",
     fields: [],
     result: "Игрок перемещён к вам",
@@ -114,6 +130,7 @@ const actions = {
   },
   history: {
     section: "detail",
+    exampleArgs: '"Nord" bans 1',
     label: "История наказаний",
     fields: [],
     result: "Список записей",
@@ -121,6 +138,7 @@ const actions = {
   },
   warns: {
     section: "detail",
+    exampleArgs: '"Nord"',
     label: "Предупреждения игрока",
     fields: [],
     result: "Действующие предупреждения",
@@ -128,6 +146,7 @@ const actions = {
   },
   penalties: {
     section: "detail",
+    exampleArgs: "",
     label: "Активные наказания",
     fields: [],
     result: "Действующие ограничения",
@@ -135,6 +154,7 @@ const actions = {
   },
   who: {
     section: "detail",
+    exampleArgs: '"Nord"',
     label: "Сведения об игроке",
     fields: [],
     result: "SteamID и права",
@@ -142,6 +162,7 @@ const actions = {
   },
   admin: {
     section: "entry",
+    exampleArgs: "",
     label: "Панель администратора",
     fields: [],
     result: "Главное меню",
@@ -149,6 +170,7 @@ const actions = {
   },
   players: {
     section: "entry",
+    exampleArgs: "",
     label: "Игроки",
     fields: [],
     result: "Список онлайн",
@@ -156,6 +178,7 @@ const actions = {
   },
   disconnected: {
     section: "entry",
+    exampleArgs: "",
     label: "Недавно вышли",
     fields: [],
     result: "Список вышедших",
@@ -163,6 +186,7 @@ const actions = {
   },
   map: {
     section: "server",
+    exampleArgs: "de_mirage",
     label: "Сменить карту",
     fields: ["map"],
     result: "Карта изменена",
@@ -170,6 +194,7 @@ const actions = {
   },
   wsmap: {
     section: "server",
+    exampleArgs: "3070244462",
     label: "Карта из Workshop",
     fields: ["workshop"],
     result: "Карта Workshop выбрана",
@@ -177,6 +202,7 @@ const actions = {
   },
   rr: {
     section: "server",
+    exampleArgs: "",
     label: "Перезапустить матч",
     fields: [],
     result: "Матч перезапущен",
@@ -184,6 +210,7 @@ const actions = {
   },
   vote: {
     section: "server",
+    exampleArgs: '"Продлим карту?" "Да" "Нет"',
     label: "Начать голосование",
     fields: ["question", "answers"],
     result: "Голосование открыто",
@@ -191,6 +218,7 @@ const actions = {
   },
   pluginsmanager: {
     section: "server",
+    exampleArgs: "",
     label: "Управлять плагинами",
     fields: ["plugin", "pluginAction"],
     result: "Состояние плагина обновлено",
@@ -198,6 +226,7 @@ const actions = {
   },
   reloadbans: {
     section: "server",
+    exampleArgs: "",
     label: "Обновить список банов",
     fields: [],
     result: "Список банов обновлён",
@@ -205,6 +234,7 @@ const actions = {
   },
   cvar: {
     section: "expert",
+    exampleArgs: "mp_freezetime 15",
     label: "Изменить переменную",
     fields: ["cvar", "value"],
     result: "Переменная изменена",
@@ -212,20 +242,23 @@ const actions = {
   },
   rcon: {
     section: "expert",
+    exampleArgs: "status",
     label: "Выполнить команду RCON",
     fields: ["command"],
     result: "Команда выполнена",
     perm: "@css/rcon",
   },
   asay: {
-    section: "chat",
+    section: "reference",
+    exampleArgs: '"Проверка связи"',
     label: "Написать игровым админам",
     fields: ["message"],
     result: "Сообщение отправлено игровым администраторам",
     perm: "@css/chat",
   },
   cssay: {
-    section: "chat",
+    section: "reference",
+    exampleArgs: '"Проверка связи"',
     label: "Сообщение без префикса",
     fields: ["message"],
     result: "Сообщение отправлено всем",
@@ -233,6 +266,7 @@ const actions = {
   },
   say: {
     section: "chat",
+    exampleArgs: '"Проверка связи"',
     label: "Объявление в чат",
     fields: ["message"],
     result: "Объявление отправлено",
@@ -240,6 +274,7 @@ const actions = {
   },
   psay: {
     section: "move",
+    exampleArgs: '"Nord" "Проверка связи"',
     label: "Личное сообщение",
     fields: ["message"],
     result: "Сообщение отправлено игроку",
@@ -247,6 +282,7 @@ const actions = {
   },
   csay: {
     section: "chat",
+    exampleArgs: '"Проверка связи"',
     label: "Объявление по центру",
     fields: ["message"],
     result: "Объявление отправлено по центру",
@@ -254,6 +290,7 @@ const actions = {
   },
   hsay: {
     section: "chat",
+    exampleArgs: '"Проверка связи"',
     label: "Объявление в HUD",
     fields: ["message"],
     result: "Объявление появилось в HUD",
@@ -261,20 +298,23 @@ const actions = {
   },
   adminvoice: {
     section: "chat",
+    exampleArgs: "",
     label: "Настроить слышимость",
     fields: ["voice"],
     result: "Слышимость изменена",
     perm: "@css/chat",
   },
   hide: {
-    section: "chat",
+    section: "reference",
+    exampleArgs: "",
     label: "Переключить скрытый режим",
     fields: [],
     result: "Скрытый режим переключён",
     perm: "@css/kick",
   },
   hidecomms: {
-    section: "chat",
+    section: "reference",
+    exampleArgs: "",
     label: "Уведомления о наказаниях",
     fields: [],
     result: "Уведомления переключены",
@@ -282,6 +322,7 @@ const actions = {
   },
   addadmin: {
     section: "admin",
+    exampleArgs: '76561198101000004 "Nord" @css/generic 0 60',
     label: "Назначить администратора",
     fields: ["steam", "name", "flags", "immunity", "days"],
     result: "Права выданы",
@@ -289,6 +330,7 @@ const actions = {
   },
   deladmin: {
     section: "admin",
+    exampleArgs: "76561198101000004",
     label: "Снять администратора",
     fields: ["steam"],
     result: "Права сняты",
@@ -296,6 +338,7 @@ const actions = {
   },
   addgroup: {
     section: "admin",
+    exampleArgs: "#css/helpers @css/generic 0",
     label: "Создать группу",
     fields: ["group", "flags", "immunity"],
     result: "Группа создана",
@@ -303,6 +346,7 @@ const actions = {
   },
   delgroup: {
     section: "admin",
+    exampleArgs: "#css/helpers",
     label: "Удалить группу",
     fields: ["group"],
     result: "Группа удалена",
@@ -310,6 +354,7 @@ const actions = {
   },
   reloadadmins: {
     section: "admin",
+    exampleArgs: "",
     label: "Обновить права",
     fields: [],
     result: "Права обновлены",
@@ -317,6 +362,7 @@ const actions = {
   },
   adminhelp: {
     section: "entry",
+    exampleArgs: "",
     label: "Справка по командам",
     fields: [],
     result: "Доступные команды",
@@ -324,6 +370,7 @@ const actions = {
   },
   noclip: {
     section: "effect",
+    exampleArgs: '"Nord"',
     label: "Полёт",
     fields: [],
     result: "Полёт переключён",
@@ -331,6 +378,7 @@ const actions = {
   },
   god: {
     section: "effect",
+    exampleArgs: '"Nord"',
     label: "Бессмертие",
     fields: [],
     result: "Бессмертие переключено",
@@ -338,6 +386,7 @@ const actions = {
   },
   freeze: {
     section: "effect",
+    exampleArgs: '"Nord" 10',
     label: "Заморозить",
     fields: ["seconds"],
     result: "Игрок заморожен",
@@ -345,6 +394,7 @@ const actions = {
   },
   unfreeze: {
     section: "effect",
+    exampleArgs: '"Nord"',
     label: "Разморозить",
     fields: [],
     result: "Игрок разморожен",
@@ -352,6 +402,7 @@ const actions = {
   },
   give: {
     section: "effect",
+    exampleArgs: '"Nord" AK47',
     label: "Выдать оружие",
     fields: ["weapon"],
     result: "Оружие выдано",
@@ -359,6 +410,7 @@ const actions = {
   },
   strip: {
     section: "effect",
+    exampleArgs: '"Nord"',
     label: "Убрать оружие",
     fields: [],
     result: "Оружие убрано",
@@ -366,6 +418,7 @@ const actions = {
   },
   hp: {
     section: "effect",
+    exampleArgs: '"Nord" 100',
     label: "Задать здоровье",
     fields: ["hp"],
     result: "Здоровье изменено",
@@ -373,6 +426,7 @@ const actions = {
   },
   speed: {
     section: "effect",
+    exampleArgs: '"Nord" 1.2',
     label: "Изменить скорость",
     fields: ["speed"],
     result: "Скорость изменена",
@@ -380,6 +434,7 @@ const actions = {
   },
   gravity: {
     section: "effect",
+    exampleArgs: '"Nord" 0.5',
     label: "Изменить гравитацию",
     fields: ["gravity"],
     result: "Гравитация изменена",
@@ -387,6 +442,7 @@ const actions = {
   },
   money: {
     section: "effect",
+    exampleArgs: '"Nord" 1000',
     label: "Выдать деньги",
     fields: ["money"],
     result: "Сумма изменена",
@@ -394,6 +450,7 @@ const actions = {
   },
   resize: {
     section: "effect",
+    exampleArgs: '"Nord" 0.8',
     label: "Изменить размер",
     fields: ["size"],
     result: "Размер изменён",
@@ -401,6 +458,7 @@ const actions = {
   },
   customround: {
     section: "entry",
+    exampleArgs: "moon",
     label: "Предложить раунд",
     fields: ["preset"],
     result: "Предложение открыто",
@@ -408,6 +466,7 @@ const actions = {
   },
   roundvote: {
     section: "entry",
+    exampleArgs: "да",
     label: "Проголосовать",
     fields: ["ballot"],
     result: "Голос принят",

@@ -111,6 +111,10 @@ function reset() {
     reason: "Музыка в микрофоне",
     date: "Вчера, 19:42",
   });
+  players[0].log.push(
+    { kind: "Бан", actor: "Ника", duration: "1 день", reason: "Помеха игре", date: "25 ноября, 13:15" },
+    { kind: "Мут", actor: "Лис", duration: "30 минут", reason: "Спам", date: "20 ноября, 17:20" },
+  );
   const server =
     scenario === "dm"
       ? { name: "DM №13", address: "109.195.19.84:27130" }
@@ -374,7 +378,6 @@ function render() {
     "reply",
     "notices",
     "personal",
-    "work",
     "web",
   ];
   if (sitePages.includes(v.page) && (!hasSite() || scenario === "outage")) {

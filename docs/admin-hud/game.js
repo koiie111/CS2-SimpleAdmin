@@ -157,7 +157,7 @@ function actionIcon(key) {
 }
 function chooseAction(key, target) {
   const a = actions[key];
-  if (!can(key)) return;
+  if (!can(key) || a.section === "reference") return;
   if (a.section === "detail") return go("info", { key, target });
   const fields = {};
   for (const f of a.fields) if (f in defaults) fields[f] = defaults[f];
@@ -264,15 +264,30 @@ function playerList(v) {
   };
   paintList();
 }
+const pluralRu = new Intl.PluralRules("ru");
+function countSanctions(count, forms) {
+  if (!count) return "";
+  const form = pluralRu.select(count);
+  return count + " " + forms[form === "one" ? 0 : form === "few" ? 1 : 2];
+}
 function profile(v) {
   const t = v.target;
   head(t.name, t.online ? t.team + " · #" + t.slot : "Вне сервера");
   pair("SteamID64", t.id);
-  const history = el("div", "record");
-  history.append(el("strong", "", "Последняя блокировка"));
-  const last = t.log.find((entry) => entry.kind === "Бан" || entry.kind === "Мут");
-  history.append(el("span", "", last ? describeRecord(last) : "Блокировок не было"));
-  body().append(history);
+  const sanctions = t.log.filter((r) => r.kind === "Мут" || r.kind === "Бан");
+  if (sanctions.length) {
+    const mutes = sanctions.filter((r) => r.kind === "Мут").length;
+    const counts = [
+      countSanctions(mutes, ["мут", "мута", "мутов"]),
+      countSanctions(sanctions.length - mutes, ["бан", "бана", "банов"]),
+    ].filter(Boolean);
+    const history = el("div", "record");
+    history.append(
+      el("strong", "", counts.join(" · ")),
+      el("span", "", "Последняя блокировка · " + describeRecord(sanctions[0])),
+    );
+    body().append(history);
+  }
   const groups = [
     [t.online ? "player" : "offline", t.online ? "Модерация" : "Офлайн"],
     ["release", "Снять ограничение"],
@@ -422,7 +437,7 @@ function applyAction(v) {
     stack = stack.filter((s) => s !== v && !(s.page === "edit" && s.key === key));
     complete(title, msg, who);
   };
-  if (!can(key) || scenario === "revoked")
+  if (!can(key) || a.section === "reference" || scenario === "revoked")
     return finish("Доступ изменился", "Действие отменено. Право отозвано.");
   const targets = t?.group ? t.ids.map(targetFor) : t ? [t] : [];
   if (
@@ -452,7 +467,7 @@ function applyAction(v) {
       answers: values.answers.split(/\n/).filter(Boolean),
       answer: null,
     };
-  if (["hide", "hidecomms", "adminvoice"].includes(key)) store.switches[key] = !store.switches[key];
+  if (key === "adminvoice") store.switches[key] = !store.switches[key];
   const result = a.result + (values.duration ? " · " + values.duration : "");
   if (key === "cvar") {
     store.cvars ??= {};
@@ -700,7 +715,7 @@ function renderGame(v) {
       row("Справка по командам", "journal-text", () => go("help"));
       return;
     case "help":
-      head("Справка по командам");
+      head("Справка по командам", "Чат (!) · Консоль (css_)");
       pageItems(
         Object.entries(actions).filter(
           ([key, a]) =>
@@ -709,7 +724,17 @@ function renderGame(v) {
               (!["effect"].includes(a.section) && !["roundvote", "customround"].includes(key))),
         ),
         v,
-        ([key, a]) => pair("!" + key, a.label),
+        ([key, a]) => {
+          const entry = el("article", "command-help");
+          const args = a.exampleArgs ? " " + a.exampleArgs : "";
+          entry.append(
+            el("strong", "", a.section === "offline" ? a.label + " по SteamID" : a.label),
+            el("code", "", "!" + key + args),
+            el("code", "", "css_" + key + args),
+          );
+          body().append(entry);
+        },
+        4,
       );
       return;
     case "fun":

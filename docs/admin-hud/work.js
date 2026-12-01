@@ -2,7 +2,7 @@
 const siteLinks = [
   ["База знаний", "/help", 2],
   ["Мои предупреждения", "/warns/my", 2],
-  ["Командный чат и вложения", "/admin_chat", 2],
+  ["Админский чат и вложения", "/admin_chat", 2],
   ["Обжалования", "/ban/list", 4],
   ["Проверки решений", "/admin/reviews", 4],
   ["Поддержка", "/help/admin_requests", 4],
@@ -182,18 +182,17 @@ function decision(v) {
 function team() {
   head("Команда", "4ill · Администрация");
   grid([
-    card("Командный чат", "chat-square-text", () => go("messages"), {
+    card("Админский чат", "chat-square-text", () => go("messages"), {
       count: store.unreadChat,
       featured: true,
     }),
     category("Мои предупреждения", "shield", "personal"),
-    category("Моя работа", "journal-text", "work"),
     category("Уведомления", "bell", "notices"),
     category("На сайте", "box", "web"),
   ]);
 }
 function chat(v) {
-  head("Командный чат", "4ill · Администрация");
+  head("Админский чат", "4ill · Администрация");
   store.unreadChat = 0;
   store.messages.forEach((m, index) => {
     const box = el("article", "msg" + (m.mine ? " mine" : ""));
@@ -210,7 +209,7 @@ function chat(v) {
   primary("Написать", () => go("reply"));
 }
 function reply(v) {
-  head("Сообщение команде", "4ill · Только администрация");
+  head("Сообщение в админский чат", "4ill · Только администрация");
   const original = store.messages[v.reply];
   if (original) intro(original.by + " · " + original.text);
   const values = (v.values ||= { message: original ? "@" + original.by + " " : "" });
@@ -282,16 +281,6 @@ function renderWork(v) {
       head("Мои предупреждения", "4ill · Работа администратора");
       pair("Замечание к проверке", "Уточните причину в решении");
       websiteLink("Открыть на сайте", "/warns/my");
-      return;
-    case "work":
-      head("Моя работа", "4ill · Сегодня");
-      for (const [s, t] of [
-        ["waiting", "Доступны"],
-        ["mine", "В работе"],
-        ["closed", "Завершены"],
-      ])
-        pair(t, store.reports.filter((r) => r.status === s).length);
-      row("Мои решения", "journal-text", () => go("reports", { section: "closed" }));
       return;
     case "web":
       head("На сайте 4ill");
