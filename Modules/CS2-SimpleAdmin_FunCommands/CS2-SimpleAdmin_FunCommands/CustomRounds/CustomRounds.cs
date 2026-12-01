@@ -1,3 +1,4 @@
+using CS2_SimpleAdmin.Hud;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Core.Attributes.Registration;
@@ -10,7 +11,7 @@ using Microsoft.Extensions.Logging;
 
 namespace CS2_SimpleAdmin_FunCommands;
 
-public partial class CS2_SimpleAdmin_FunCommands
+public partial class CS2_SimpleAdmin_FunCommands : ICustomRoundHud
 {
     private const string ProposePermission = "@fun/customround";
     private readonly Dictionary<string, RoundMode> _roundModes = new(StringComparer.OrdinalIgnoreCase);
@@ -21,8 +22,61 @@ public partial class CS2_SimpleAdmin_FunCommands
     private int _roundsPlayed;
     private long _nextProposal;
 
+    private RoundMode? _scheduledMode;
+    private bool _intermission;
+    private readonly Dictionary<int,(ulong SteamId,long Version)> _openVotes = [];
+    private static readonly Dictionary<string,string> ModeDescriptions = new() {
+        ["moon"] = "Пониженная гравитация. Прыжки выше и длиннее обычных.",
+        ["heavy"] = "Повышенная гравитация. Прыжки ниже, приземление быстрее.",
+        ["highjump"] = "Усиленный прыжок без урона от падения.",
+        ["ice"] = "Пониженное трение. После разгона сложнее остановиться.",
+        ["bunnyhop"] = "Автоматические повторные прыжки и усиленный разгон в воздухе.",
+        ["headshots"] = "Урон проходит только при попадании в голову.",
+        ["precision"] = "У оружия отключён разброс пуль.",
+        ["knives"] = "Обе команды играют только с ножами.",
+        ["deagle"] = "Каждый игрок начинает с Desert Eagle.",
+        ["scouts"] = "Каждый игрок получает снайперскую винтовку SSG 08.",
+        ["awp"] = "Каждый игрок получает AWP.",
+        ["shotguns"] = "Обе команды начинают с дробовиком Nova.",
+        ["revolvers"] = "Обе команды получают револьвер R8.",
+        ["flying_scoutsman"] = "SSG 08 для обеих команд и пониженная гравитация.",
+        ["deagle_hs"] = "Desert Eagle для всех. Урон проходит только в голову.",
+    };
+    public IReadOnlyList<HudPreset> Presets(CCSPlayerController player)
+    {
+        if (_sharedApi?.CuratorRoundAccess(player)!=true) return [];
+        using var culture=new WithTemporaryCulture(player.GetLanguage());
+        return _roundModes.Values.Select(mode => new HudPreset(mode.Id,RoundName(mode),
+            !string.IsNullOrWhiteSpace(Config.CustomRounds.Presets[mode.Id].Description) ? Config.CustomRounds.Presets[mode.Id].Description :
+            ModeDescriptions.GetValueOrDefault(mode.Id) ?? string.Join(", ",mode.Settings.Select(x=>x.Key+" = "+x.Value)),
+            mode.WeaponRound)).ToArray();
+    }
+    public string Schedule(CCSPlayerController player,string id)
+    {
+        if(_sharedApi?.CuratorRoundAccess(player)!=true || !_roundModes.TryGetValue(id,out var mode)) return "Действие недоступно";
+        if(!LiveMatch() || _roundsPlayed>=Config.CustomRounds.MaxPerMap || _ballot!=null || _scheduledMode!=null || _activeMode!=null) return "Раунд сейчас недоступен";
+        _scheduledMode=mode;
+        _sharedApi.LogCommand(player,"customround direct "+id);
+        return RoundName(mode)+" · назначен на следующий раунд";
+    }
+    private void OpenVote(CCSPlayerController p,RoundBallot ballot)
+    {
+        if(!IsVoter(p) || !_intermission || _sharedApi==null) return;
+        using var culture=new WithTemporaryCulture(p.GetLanguage());
+        var version=_sharedApi.OpenRoundBallot(p,RoundName(ballot.Mode),Localizer["cr_yes"],Localizer["cr_no"],yes=> MenuVote(p,ballot,yes));
+        if(version>=0) _openVotes[p.Slot]=(p.SteamID,version);
+    }
+    private void CloseVotes()
+    {
+        foreach(var (slot,owner) in _openVotes)
+            if(Utilities.GetPlayerFromSlot(slot) is {IsValid:true} p && p.SteamID==owner.SteamId)
+                _sharedApi?.CloseRoundBallot(p,owner.Version);
+        _openVotes.Clear();
+    }
     private void ConfigureCustomRounds()
     {
+        _scheduledMode=null;
+        CloseVotes();
         _roundModes.Clear();
         _ballot = null;
         if (Config.CustomRounds is not { Enabled: true, Presets: not null } options) return;
@@ -60,6 +114,7 @@ public partial class CS2_SimpleAdmin_FunCommands
     {
         using var culture = new WithTemporaryCulture(caller.GetLanguage());
         if (_sharedApi == null || _roundModes.Count == 0) { command.ReplyToCommand(Localizer["cr_disabled"]); return; }
+        if (caller!=null && _sharedApi.UsesPanoramaHud && !_sharedApi.CuratorRoundAccess(caller)) return;
         if (!_roundModes.TryGetValue(command.GetArg(1), out var mode))
         {
             command.ReplyToCommand(Localizer["cr_list", string.Join(", ", _roundModes.Keys)]);
@@ -68,7 +123,7 @@ public partial class CS2_SimpleAdmin_FunCommands
 
         var options = Config.CustomRounds;
         if (_roundsPlayed >= options.MaxPerMap) { command.ReplyToCommand(Localizer["cr_limit"]); return; }
-        if (_ballot != null || _activeMode != null || _equipmentReset != null || Environment.TickCount64 < _nextProposal)
+        if (_scheduledMode != null || _ballot != null || _activeMode != null || _equipmentReset != null || Environment.TickCount64 < _nextProposal)
         {
             command.ReplyToCommand(Localizer["cr_busy"]);
             return;
@@ -91,13 +146,14 @@ public partial class CS2_SimpleAdmin_FunCommands
             using var voterCulture = new WithTemporaryCulture(player.GetLanguage());
             player.PrintToChat(Localizer["cr_question", RoundName(mode), _ballot.Required]);
             if (mode.WeaponRound) player.PrintToChat(Localizer["cr_arsenal"]);
+            if(_sharedApi.UsesPanoramaHud && _intermission) OpenVote(player,_ballot);
         }
         command.ReplyToCommand(Localizer["cr_opened", RoundName(mode)]);
     }
 
     private static bool IsVoter(CCSPlayerController? player) =>
         player is { IsValid: true, IsBot: false, IsHLTV: false, TeamNum: 2 or 3, SteamID: > 0,
-            Connected: PlayerConnectedState.PlayerConnected };
+            Connected: PlayerConnectedState.Connected };
 
     [ConsoleCommand("css_roundvote", "Vote for the proposed custom round: yes / no")]
     public void OnCustomRoundVote(CCSPlayerController? player, CommandInfo command)
@@ -105,8 +161,18 @@ public partial class CS2_SimpleAdmin_FunCommands
         using var culture = new WithTemporaryCulture(player.GetLanguage());
         if (_ballot == null) { command.ReplyToCommand(Localizer["cr_no_vote"]); return; }
         var ballot = _ballot;
+        if (_sharedApi?.UsesPanoramaHud == true && !_intermission)
+        {
+            command.ReplyToCommand("Голосование откроется после раунда");
+            return;
+        }
         if (command.ArgCount == 1 && player != null)
         {
+            if(_sharedApi?.UsesPanoramaHud==true)
+            {
+                OpenVote(player,ballot);
+                return;
+            }
             var menu = new ChatMenu(RoundName(ballot.Mode)) { PostSelectAction = PostSelectAction.Close };
             menu.AddMenuOption(Localizer["cr_yes"], (voter, _) => MenuVote(voter, ballot, true));
             menu.AddMenuOption(Localizer["cr_no"], (voter, _) => MenuVote(voter, ballot, false));
@@ -154,41 +220,49 @@ public partial class CS2_SimpleAdmin_FunCommands
     {
         // A restart can skip round_end. The old rules must be gone before processing another ballot.
         if (_activeMode != null) FinishCustomRound();
-        if (_ballot == null) return HookResult.Continue;
+        _intermission=false;
+        CloseVotes();
         var ballot = _ballot;
+        var mode = _scheduledMode ?? ballot?.Mode;
+        bool passed = _scheduledMode!=null || ballot?.Passed==true;
+        _scheduledMode=null;
+        if(mode==null) return HookResult.Continue;
         _ballot = null;
-        if (!ballot.Passed || !LiveMatch())
+        if (!passed || !LiveMatch())
         {
-            AnnounceRound("cr_rejected", ballot.Mode);
+            AnnounceRound("cr_rejected", mode);
             return HookResult.Continue;
         }
         try
         {
-            if (ballot.Mode.WeaponRound)
+            if (mode.WeaponRound)
             {
                 _equipmentReset = new RoundSettings();
                 _equipmentReset.Apply(new Dictionary<string, string> { ["mp_equipment_reset_rounds"] = "1" });
             }
-            _roundSettings.Apply(ballot.Mode.Settings);
+            _roundSettings.Apply(mode.Settings);
         }
         catch (Exception ex)
         {
             RestoreCustomSettings(_roundSettings);
             ReleaseEquipmentReset();
-            Logger.LogError(ex, "Unable to apply custom round {Id}", ballot.Mode.Id);
-            AnnounceRound("cr_failed", ballot.Mode);
+            Logger.LogError(ex, "Unable to apply custom round {Id}", mode.Id);
+            AnnounceRound("cr_failed", mode);
             return HookResult.Continue;
         }
-        _activeMode = ballot.Mode;
+        _activeMode = mode;
         _roundsPlayed++;
-        Logger.LogInformation("Custom round {Id} started ({Yes} yes, {Required} required)", ballot.Mode.Id, ballot.Yes, ballot.Required);
-        AnnounceRound("cr_started", ballot.Mode);
+        Logger.LogInformation("Custom round {Id} started ({Yes} yes, {Required} required)", mode.Id, ballot?.Yes, ballot?.Required);
+        AnnounceRound("cr_started", mode);
         return HookResult.Continue;
     }
 
     [GameEventHandler]
     public HookResult OnCustomRoundEnd(EventRoundEnd ev, GameEventInfo info)
     {
+        _intermission=true;
+        if(_ballot!=null && _sharedApi?.UsesPanoramaHud==true)
+            foreach(var p in _sharedApi.GetValidPlayers()) OpenVote(p,_ballot);
         if (_activeMode != null) FinishCustomRound();
         return HookResult.Continue;
     }
@@ -222,6 +296,7 @@ public partial class CS2_SimpleAdmin_FunCommands
     [ListenerHandler<Listeners.OnMapEnd>]
     public void ResetCustomRounds()
     {
+        CloseVotes(); _intermission=false; _scheduledMode=null;
         _ballot = null;
         _activeMode = null;
         _roundsPlayed = 0;

@@ -273,6 +273,7 @@ public class OtherSettings
 
 public class CS2_SimpleAdminConfig : BasePluginConfig
 {
+    public Hud.Site.HudSiteOptions HudSite { get; set; } = new();
     [JsonPropertyName("ConfigVersion")] public override int Version { get; set; } = 25;
 
     [JsonPropertyName("DatabaseConfig")] 

@@ -945,10 +945,8 @@ internal static class Helper
     #pragma warning disable CS8604
     public static IMenu? CreateMenu(string title, Action<CCSPlayerController>? backAction = null, Action<CCSPlayerController>? resetAction = null)
     {
-        if (CS2_SimpleAdmin.MenuApi == null)
-        {
-            return null;
-        }
+        if (Hud.AdminHud.Configured) return new Hud.PanoramaMenu(title, backAction, resetAction);
+        if (CS2_SimpleAdmin.MenuApi == null) return null;
 
         var menuType = CS2_SimpleAdmin.Instance.Config.MenuConfigs.MenuType.ToLower();
         var menu = menuType switch

@@ -164,7 +164,7 @@ public class MenuBuilder
         var localizedTitle = GetLocalizedTitle();
 
         // Use MenuManager dependency
-        var menu = Helper.CreateMenu(localizedTitle, _backAction);
+        var menu = Helper.CreateMenu(localizedTitle, _backAction, _resetAction);
         if (menu == null) return;
 
         foreach (var option in _options)
@@ -184,6 +184,8 @@ public class MenuBuilder
 
             menu.AddMenuOption(localizedName, (menuPlayer, menuOption) =>
             {
+                if (!string.IsNullOrEmpty(option.Permission) &&
+                    !CounterStrikeSharp.API.Modules.Admin.AdminManager.PlayerHasPermissions(menuPlayer, option.Permission)) return;
                 option.Action?.Invoke(menuPlayer);
             }, option.Disabled);
         }

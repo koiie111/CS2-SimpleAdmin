@@ -10,6 +10,8 @@ namespace CS2_SimpleAdmin;
 
 public static class RegisterCommands
 {
+    internal static IReadOnlyDictionary<string,string> HudKeys { get; private set; } = new Dictionary<string,string>();
+    internal static IReadOnlyDictionary<string,string> HudAliases { get; private set; } = new Dictionary<string,string>();
     private delegate void CommandCallback(CCSPlayerController? caller, CommandInfo.CommandCallback callback);
     
     private static readonly string CommandsPath = Path.Combine(CS2_SimpleAdmin.ConfigDirectory, "Commands.json");
@@ -92,6 +94,8 @@ public static class RegisterCommands
         }
 
         // Classification by key, published once per registration: the command listener only looks names up
+        HudKeys = registered.GroupBy(p => p.Alias,StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key,g => g.First().Key,StringComparer.OrdinalIgnoreCase);
+        HudAliases = registered.GroupBy(p => p.Key).ToDictionary(g => g.Key, g => g.First().Alias);
         OwnCommands.Replace(registered);
         var ownAliases = registered.Select(pair => pair.Alias).ToHashSet(StringComparer.OrdinalIgnoreCase);
         

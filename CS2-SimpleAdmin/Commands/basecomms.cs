@@ -619,9 +619,10 @@ public partial class CS2_SimpleAdmin
     /// <param name="caller">The admin/player issuing the silence.</param>
     /// <param name="command">Command containing target, duration, and optional reason.</param>
     [RequiresPermissions("@css/chat")]
-    [CommandHelper(minArgs: 1, usage: "<#userid or name> [time in minutes/0 perm] [reason]", whoCanExecute: CommandUsage.CLIENT_AND_SERVER)]
+    [CommandHelper(minArgs: 0, usage: "<#userid or name> [time in minutes/0 perm] [reason]", whoCanExecute: CommandUsage.CLIENT_AND_SERVER)]
     public void OnSilenceCommand(CCSPlayerController? caller, CommandInfo command)
     {
+        if (command.ArgCount < 2 && caller is { IsValid: true } && Hud.AdminHud.Configured) { Hud.Game.GameHud.Players(caller, "silence"); return; }
         if (DatabaseProvider == null) return;
         var callerName = caller == null ? _localizer?["sa_console"] ?? "Консоль" : caller.PlayerName;
         

@@ -7,7 +7,7 @@ on:
     paths-ignore:
       - '**/README.md'
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main", "integration/admin-hud-deps" ]
     paths-ignore:
       - '**/README.md'
 
@@ -52,6 +52,12 @@ jobs:
           dotnet restore ${{ env.PROJECT_PATH_STEALTHMODULE }}
           dotnet build ${{ env.PROJECT_PATH_STEALTHMODULE }} -c Release -o ${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_STEALTHMODULE }}
 
+      - name: Verify native HUD package and layout contract
+        run: python3 tests/verify_admin_hud_resources.py
+
+      - name: Build optional native Panorama provider
+        run: dotnet build Modules/CS2-SimpleAdmin_Panorama/CS2-SimpleAdmin_Panorama.csproj -c Release -o "${{ env.TMP_PATH }}/panorama"
+
       - name: Combine projects
         run: |
           mkdir -p ${{ env.OUTPUT_PATH }}/plugins/CS2-SimpleAdmin
@@ -62,6 +68,10 @@ jobs:
           cp -r ${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_CS2_SIMPLEADMIN }}/* ${{ env.OUTPUT_PATH }}/plugins/CS2-SimpleAdmin/
           cp -r ${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_FUNCOMMANDSMODULE }}/* ${{ env.OUTPUT_PATH }}/plugins/CS2-SimpleAdmin_FunCommands
           cp -r ${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_STEALTHMODULE }}/* ${{ env.OUTPUT_PATH }}/plugins/CS2-SimpleAdmin_StealthModule
+          mkdir -p "${{ env.OUTPUT_PATH }}/optional/CS2-SimpleAdmin_Panorama"
+          cp "${{ env.TMP_PATH }}/panorama/CS2-SimpleAdmin_Panorama.dll" "${{ env.OUTPUT_PATH }}/optional/CS2-SimpleAdmin_Panorama/"
+          cp -r resources/simpleadmin_hud "${{ env.OUTPUT_PATH }}/optional/"
+          cp CS2-SimpleAdmin/3rd_party/MenuManagerApi.dll "${{ env.OUTPUT_PATH }}/optional/"
           cp -r ${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_CS2_SIMPLEADMINAPI }}/* ${{ env.OUTPUT_PATH }}/shared/CS2-SimpleAdminApi/
 
       - name: Zip Main Build Output

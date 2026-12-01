@@ -1,0 +1,49 @@
+.Canvas { width: 100%; height: 100%; z-index: 99999; }
+.Window, .Notice { visibility: collapse; background-color: #191e20fa; border: 1px solid #495452; border-radius: 12px; }
+.Window.visible, .Notice.visible, .Rows.visible, .Row.visible, .Nav.visible { visibility: visible; }
+.Window { width: 718px; horizontal-align: center; vertical-align: center; padding: 22px 26px 18px 26px; flow-children: down; }
+.Header, .Footer { width: 100%; flow-children: right; }
+.Header { padding-bottom: 12px; border-bottom: 1px solid #354043; }
+.HeadCopy, .Space { width: fill-parent-flow(1); }
+.HeadCopy { flow-children: down; vertical-align: center; }
+Label { font-family: Stratum2, Arial; font-size: 19px; color: #edf2eb; }
+.Context, .Detail, .Page { font-size: 15px; color: #b6c1ba; }
+.Heading { font-size: 29px; font-weight: bold; }
+.Close, .Nav { background-color: #242b2d; border: 1px solid #44504c; border-radius: 5px; vertical-align: center; }
+.Close { width: 38px; height: 38px; }
+.Slash, .Backslash { width: 18px; height: 2px; horizontal-align: center; vertical-align: center; background-color: #eef4ed; }
+.Slash { transform: rotateZ(45deg); } .Backslash { transform: rotateZ(-45deg); }
+.Rows { width: 100%; flow-children: down; visibility: collapse; margin: 6px 0px; }
+.Row { width: 100%; flow-children: down; padding: 7px 12px; margin-top: 4px; background-color: #242b2d; border-radius: 5px; visibility: collapse; }
+.Row:hover, .Nav:hover, .Close:hover { background-color: #38443c; }
+.Row:hover .Name { color: #dcf8a0; }
+.Row.passive { background-color: #1d2426; }
+.Name, .Detail { width: 100%; }
+.Nav { visibility: collapse; padding: 4px 12px; }
+.Page { vertical-align: center; margin: 0px 8px; }
+.Window.compact { width: 395px; horizontal-align: right; margin-right: 35px; padding: 12px; }
+.compact .Heading {font-size: 22px;}
+.Notice { horizontal-align: right; vertical-align: top; margin: 120px 25px 0px 0px; max-width: 430px; padding: 12px 16px; border-left: 3px solid #dcf8a0; }
+
+.Pair { width: 100%; flow-children: down; }
+.Row { flow-children: right; }
+.RowCopy { width: fill-parent-flow(1); flow-children: down; vertical-align: center; }
+.Detail, .TileIcon { visibility: collapse; }
+.Detail.visible { visibility: visible; }
+.home .Pair { flow-children: right; }
+.home .Row { width: 49%; height: 80px; margin-right: 1%; }
+.Crest, .home .TileIcon { width: 38px; height: 38px; margin-right: 10px; vertical-align: center; background-color: #303933; border-radius: 6px; background-position: center; background-repeat: no-repeat; background-size: 22px 22px; }
+.Crest { background-image: url("s2r://panorama/images/icons/ui/shield.vsvg"); wash-color: #dcf8a0; }
+.home .TileIcon { visibility: visible; wash-color: #dcf8a0; }
+.Row.danger { background-color: #793b3b; }
+.TileIcon.player { background-image: url("s2r://panorama/images/icons/ui/player.vsvg"); }
+.TileIcon.servers { background-image: url("s2r://panorama/images/icons/ui/servers.vsvg"); }
+.TileIcon.shield { background-image: url("s2r://panorama/images/icons/ui/shield.vsvg"); }
+.TileIcon.info { background-image: url("s2r://panorama/images/icons/ui/info.vsvg"); }
+.TileIcon.report_server { background-image: url("s2r://panorama/images/icons/ui/report_server.vsvg"); }
+.TileIcon.team_team { background-image: url("s2r://panorama/images/icons/ui/team_team.vsvg"); }
+.TileIcon.team_deathmatch { background-image: url("s2r://panorama/images/icons/ui/team_deathmatch.vsvg"); }
+.TileIcon.bookmark_outline { background-image: url("s2r://panorama/images/icons/ui/bookmark_outline.vsvg"); }
+
+.Summary { visibility: collapse; width: 100%; margin-top: 6px; padding: 8px 12px; background-color: #273026; color: #dcf8a0; border-radius: 6px; }
+.Summary.visible { visibility: visible; }

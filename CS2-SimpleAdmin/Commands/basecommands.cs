@@ -232,7 +232,8 @@ public partial class CS2_SimpleAdmin
         if (caller == null || !caller.IsValid)
             return;
 
-        AdminMenu.OpenMenu(caller);
+        if (Hud.AdminHud.Configured) Hud.Game.GameHud.Show(caller);
+        else AdminMenu.OpenMenu(caller);
     }
 
     /// <summary>
@@ -1234,9 +1235,10 @@ public partial class CS2_SimpleAdmin
     /// <param name="caller">The player issuing the kick command.</param>
     /// <param name="command">The command with target player(s) and optional reason.</param>
     [RequiresPermissions("@css/kick")]
-    [CommandHelper(minArgs: 1, usage: "<#userid or name> [reason]", whoCanExecute: CommandUsage.CLIENT_AND_SERVER)]
+    [CommandHelper(minArgs: 0, usage: "<#userid or name> [reason]", whoCanExecute: CommandUsage.CLIENT_AND_SERVER)]
     public void OnKickCommand(CCSPlayerController? caller, CommandInfo command)
     {
+        if (command.ArgCount < 2 && caller is { IsValid: true } && Hud.AdminHud.Configured) { Hud.Game.GameHud.Players(caller, "kick"); return; }
         var callerName = caller == null ? _localizer?["sa_console"] ?? "Консоль" : caller.PlayerName;
 
         var targets = GetTarget(command);
@@ -1504,7 +1506,7 @@ public partial class CS2_SimpleAdmin
     [CommandHelper(whoCanExecute: CommandUsage.CLIENT_ONLY)]
     public void OnPluginManagerCommand(CCSPlayerController? caller, CommandInfo commandInfo)
     {
-        if (MenuApi == null || caller == null)
+        if (caller == null || (MenuApi == null && !Hud.AdminHud.Configured))
             return;
         
         var pluginManager = Helper.GetPluginManager();
@@ -1540,7 +1542,7 @@ public partial class CS2_SimpleAdmin
             var status = state?.ToUpper() != "UNLOADED" ? "ON" : "OFF";
             var allowedMenuTypes = new[] { "chat", "console" };
 
-            if (!allowedMenuTypes.Contains(Config.MenuConfigs.MenuType) && MenuApi.GetMenuType(caller) >= MenuType.CenterMenu)
+            if (!allowedMenuTypes.Contains(Config.MenuConfigs.MenuType) && MenuApi?.GetMenuType(caller) >= MenuType.CenterMenu)
                 status = state?.ToUpper() != "UNLOADED" ? "<font color='lime'>ON</font>" : "<font color='red'>OFF</font>";
             var nestedType = nestedPlugin.GetType();
             var moduleName = nestedType.GetProperty("ModuleName")?.GetValue(nestedPlugin)?.ToString() ?? "Unknown";

@@ -1,0 +1,94 @@
+<root>
+  <styles><include src="s2r://panorama/styles/custom_game/sa_admin.vcss_c" /></styles>
+  <Panel class="Canvas" hittest="false">
+    <Panel id="sa_panel" class="Window" hittest="false">
+      <Panel class="Header" hittest="false"><Panel class="Crest" hittest="false" /><Panel class="HeadCopy" hittest="false"><Label id="sa_context" class="Context" text="{s:text}" hittest="false" /><Label id="sa_title" class="Heading" text="{s:text}" hittest="false" /></Panel><Button id="sa_close" class="Close"><Panel class="Slash" hittest="false"/><Panel class="Backslash" hittest="false"/></Button></Panel>
+      <Panel id="sa_0_rows" class="Rows" hittest="false">
+        <Panel class="Pair" hittest="false">
+          <Button id="sa_0_0" class="Row">
+            <Panel id="sa_0_0_icon" class="TileIcon" hittest="false"/>
+            <Panel class="RowCopy" hittest="false"><Label id="sa_0_0_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_0_0_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
+          </Button>
+          <Button id="sa_0_1" class="Row">
+            <Panel id="sa_0_1_icon" class="TileIcon" hittest="false"/>
+            <Panel class="RowCopy" hittest="false"><Label id="sa_0_1_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_0_1_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
+          </Button>
+        </Panel>
+        <Panel class="Pair" hittest="false">
+          <Button id="sa_0_2" class="Row">
+            <Panel id="sa_0_2_icon" class="TileIcon" hittest="false"/>
+            <Panel class="RowCopy" hittest="false"><Label id="sa_0_2_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_0_2_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
+          </Button>
+          <Button id="sa_0_3" class="Row">
+            <Panel id="sa_0_3_icon" class="TileIcon" hittest="false"/>
+            <Panel class="RowCopy" hittest="false"><Label id="sa_0_3_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_0_3_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
+          </Button>
+        </Panel>
+        <Panel class="Pair" hittest="false">
+          <Button id="sa_0_4" class="Row">
+            <Panel id="sa_0_4_icon" class="TileIcon" hittest="false"/>
+            <Panel class="RowCopy" hittest="false"><Label id="sa_0_4_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_0_4_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
+          </Button>
+          <Button id="sa_0_5" class="Row">
+            <Panel id="sa_0_5_icon" class="TileIcon" hittest="false"/>
+            <Panel class="RowCopy" hittest="false"><Label id="sa_0_5_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_0_5_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
+          </Button>
+        </Panel>
+        <Panel class="Pair" hittest="false">
+          <Button id="sa_0_6" class="Row">
+            <Panel id="sa_0_6_icon" class="TileIcon" hittest="false"/>
+            <Panel class="RowCopy" hittest="false"><Label id="sa_0_6_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_0_6_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
+          </Button>
+          <Button id="sa_0_7" class="Row">
+            <Panel id="sa_0_7_icon" class="TileIcon" hittest="false"/>
+            <Panel class="RowCopy" hittest="false"><Label id="sa_0_7_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_0_7_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
+          </Button>
+        </Panel>
+      </Panel>
+      <Panel id="sa_1_rows" class="Rows" hittest="false">
+        <Panel class="Pair" hittest="false">
+          <Button id="sa_1_0" class="Row">
+            <Panel id="sa_1_0_icon" class="TileIcon" hittest="false"/>
+            <Panel class="RowCopy" hittest="false"><Label id="sa_1_0_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_1_0_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
+          </Button>
+          <Button id="sa_1_1" class="Row">
+            <Panel id="sa_1_1_icon" class="TileIcon" hittest="false"/>
+            <Panel class="RowCopy" hittest="false"><Label id="sa_1_1_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_1_1_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
+          </Button>
+        </Panel>
+        <Panel class="Pair" hittest="false">
+          <Button id="sa_1_2" class="Row">
+            <Panel id="sa_1_2_icon" class="TileIcon" hittest="false"/>
+            <Panel class="RowCopy" hittest="false"><Label id="sa_1_2_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_1_2_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
+          </Button>
+          <Button id="sa_1_3" class="Row">
+            <Panel id="sa_1_3_icon" class="TileIcon" hittest="false"/>
+            <Panel class="RowCopy" hittest="false"><Label id="sa_1_3_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_1_3_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
+          </Button>
+        </Panel>
+        <Panel class="Pair" hittest="false">
+          <Button id="sa_1_4" class="Row">
+            <Panel id="sa_1_4_icon" class="TileIcon" hittest="false"/>
+            <Panel class="RowCopy" hittest="false"><Label id="sa_1_4_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_1_4_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
+          </Button>
+          <Button id="sa_1_5" class="Row">
+            <Panel id="sa_1_5_icon" class="TileIcon" hittest="false"/>
+            <Panel class="RowCopy" hittest="false"><Label id="sa_1_5_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_1_5_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
+          </Button>
+        </Panel>
+        <Panel class="Pair" hittest="false">
+          <Button id="sa_1_6" class="Row">
+            <Panel id="sa_1_6_icon" class="TileIcon" hittest="false"/>
+            <Panel class="RowCopy" hittest="false"><Label id="sa_1_6_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_1_6_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
+          </Button>
+          <Button id="sa_1_7" class="Row">
+            <Panel id="sa_1_7_icon" class="TileIcon" hittest="false"/>
+            <Panel class="RowCopy" hittest="false"><Label id="sa_1_7_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_1_7_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
+          </Button>
+        </Panel>
+      </Panel>
+      <Label id="sa_summary" class="Summary" text="{s:text}" hittest="false" />
+      <Panel class="Footer" hittest="false"><Button id="sa_back" class="Nav"><Label text="‹  Назад" hittest="false"/></Button><Panel class="Space" hittest="false"/><Button id="sa_prev" class="Nav"><Label text="‹" hittest="false"/></Button><Label id="sa_page" class="Page" text="{s:text}" hittest="false"/><Button id="sa_next" class="Nav"><Label text="›" hittest="false"/></Button></Panel>
+    </Panel>
+  </Panel>
+</root>
