@@ -1,14 +1,11 @@
-﻿using CounterStrikeSharp.API;
-using CounterStrikeSharp.API.Core;
+﻿using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Core.Capabilities;
 using CounterStrikeSharp.API.Modules.Admin;
 using CounterStrikeSharp.API.Modules.Commands;
-using CounterStrikeSharp.API.Modules.Entities;
 using CounterStrikeSharp.API.Modules.Entities.Constants;
 using CounterStrikeSharp.API.Modules.Utils;
 using CS2_SimpleAdminApi;
 using Microsoft.Extensions.Logging;
-using System.Globalization;
 
 namespace CS2_SimpleAdmin_FunCommands;
 
@@ -58,23 +55,7 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
         return _weaponsCache;
     }
 
-    /// <summary>
-    /// Track players with god mode enabled
-    /// HashSet for O(1) lookup performance
-    /// </summary>
-    private static readonly HashSet<int> GodPlayers = [];
-
-    /// <summary>
-    /// Track players with modified speed
-    /// Dictionary for storing speed values per player
-    /// </summary>
-    private static readonly Dictionary<CCSPlayerController, float> SpeedPlayers = [];
-
-    /// <summary>
-    /// Track players with modified gravity
-    /// Dictionary for storing gravity values per player
-    /// </summary>
-    private static readonly Dictionary<CCSPlayerController, float> GravityPlayers = [];
+    private readonly Dictionary<int, uint> _godPlayers = [];
 
     /// <summary>
     /// BEST PRACTICE: Use capability system to get SimpleAdmin API
@@ -93,6 +74,12 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
     public override string ModuleVersion => "1.0.0";
     public override string ModuleAuthor => "Your Name";
     public override string ModuleDescription => "Fun commands extension for CS2-SimpleAdmin";
+
+    public override void Load(bool hotReload)
+    {
+        RegisterListener<Listeners.OnClientDisconnect>(OnClientDisconnect);
+        RegisterListener<Listeners.OnMapEnd>(OnMapEnd);
+    }
 
     /// <summary>
     /// BEST PRACTICE: Initialize plugin after all plugins are loaded
@@ -124,13 +111,17 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
         // BEST PRACTICE: Use event + fallback to handle both normal load and hot reload
         _sharedApi.OnSimpleAdminReady += RegisterFunMenus;
         RegisterFunMenus(); // Fallback for hot reload case
-
-        // STEP 4: Start timer to maintain speed and gravity modifications
-        StartSpeedGravityTimer();
     }
 
     public override void Unload(bool hotReload)
     {
+        OnMapEnd();
+        if (_movementCallback is { } callback)
+        {
+            FunctionReference.Remove(callback.Identifier);
+            _movementCallback = null;
+        }
+
         if (_sharedApi == null) return;
 
         // Unregister commands
@@ -431,61 +422,4 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
     {
         Config = config;
     }
-
-    /// <summary>
-    /// Starts a repeating timer to maintain speed and gravity modifications for players.
-    /// The engine can overwrite these pawn fields (e.g. velocity modifier after taking damage), so the values are
-    /// re-checked periodically, but written only when they differ: a matching value costs one field read instead
-    /// of a write per player every 0.12 s. Runs on the game thread; nothing here is moved to the background.
-    /// </summary>
-    private void StartSpeedGravityTimer()
-    {
-        AddTimer(0.12f, () =>
-        {
-            // Early exit if no players have modified speed or gravity
-            var hasSpeedPlayers = SpeedPlayers.Count > 0;
-            var hasGravityPlayers = GravityPlayers.Count > 0;
-
-            if (!hasSpeedPlayers && !hasGravityPlayers)
-                return;
-
-            if (hasSpeedPlayers)
-            {
-                // Iterate through players with modified speed
-                foreach (var kvp in SpeedPlayers)
-                {
-                    var player = kvp.Key;
-                    // Early validation check - avoid accessing PlayerPawn if player is invalid
-                    if (player.IsValid && player.Connected == PlayerConnectedState.PlayerConnected)
-                    {
-                        var pawn = player.PlayerPawn?.Value;
-                        if (pawn != null && pawn.LifeState == (int)LifeState_t.LIFE_ALIVE &&
-                            Math.Abs(pawn.VelocityModifier - kvp.Value) > 0.0001f)
-                        {
-                            pawn.VelocityModifier = kvp.Value;
-                        }
-                    }
-                }
-            }
-
-            if (hasGravityPlayers)
-            {
-                // Iterate through players with modified gravity
-                foreach (var kvp in GravityPlayers)
-                {
-                    var player = kvp.Key;
-                    if (player.IsValid && player.Connected == PlayerConnectedState.PlayerConnected)
-                    {
-                        var pawn = player.PlayerPawn?.Value;
-                        if (pawn != null && pawn.LifeState == (int)LifeState_t.LIFE_ALIVE &&
-                            Math.Abs(pawn.ActualGravityScale - kvp.Value) > 0.0001f)
-                        {
-                            pawn.ActualGravityScale = kvp.Value;
-                        }
-                    }
-                }
-            }
-        }, CounterStrikeSharp.API.Modules.Timers.TimerFlags.REPEAT);
-    }
-
 }

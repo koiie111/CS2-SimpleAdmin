@@ -9,21 +9,21 @@ public partial class CS2_SimpleAdmin_FunCommands
     [GameEventHandler]
     public HookResult OnPlayerHurt(EventPlayerHurt @event, GameEventInfo info)
     {
-        var player = @event.Userid;
-        if (player == null || !player.IsValid) return HookResult.Continue;
+        if (_godPlayers.Count == 0) return HookResult.Continue;
 
-        // Check if player has god mode (similar to main plugin)
-        if (!GodPlayers.Contains(player.Slot)) return HookResult.Continue;
-        
-        // Cancel damage
+        var player = @event.Userid;
+        if (player == null || !player.IsValid ||
+            !_godPlayers.TryGetValue(player.Slot, out var id) || id != player.EntityHandle.Raw)
+            return HookResult.Continue;
+
         @event.DmgHealth = 0;
         @event.DmgArmor = 0;
 
-        // Reset health to full
-        if (player.PlayerPawn?.Value == null) return HookResult.Continue;
-        
-        player.PlayerPawn.Value.Health = player.PlayerPawn.Value.MaxHealth;
-        Utilities.SetStateChanged(player.PlayerPawn.Value, "CBaseEntity", "m_iHealth");
+        if (player.PlayerPawn.Value is { IsValid: true } pawn)
+        {
+            pawn.Health = pawn.MaxHealth;
+            Utilities.SetStateChanged(pawn, "CBaseEntity", "m_iHealth");
+        }
 
         return HookResult.Continue;
     }
@@ -31,39 +31,48 @@ public partial class CS2_SimpleAdmin_FunCommands
     [GameEventHandler]
     public HookResult OnPlayerDeath(EventPlayerDeath @event, GameEventInfo info)
     {
+        if (_godPlayers.Count == 0 && _movementEffects.Count == 0) return HookResult.Continue;
+
         var player = @event.Userid;
         if (player == null || !player.IsValid) return HookResult.Continue;
 
-        // Remove player from god mode, speed, and gravity tracking on death
-        GodPlayers.Remove(player.Slot);
-        SpeedPlayers.Remove(player);
-        GravityPlayers.Remove(player);
-
+        var id = player.EntityHandle.Raw;
+        if (_godPlayers.TryGetValue(player.Slot, out var godId) && godId == id)
+            _godPlayers.Remove(player.Slot);
+        _movementEffects.Remove(id);
+        StopMovementTimerIfIdle();
         return HookResult.Continue;
     }
 
     [GameEventHandler]
     public HookResult OnRoundStart(EventRoundStart @event, GameEventInfo info)
     {
-        // Clear all fun command modifications at round start
-        GodPlayers.Clear();
-        SpeedPlayers.Clear();
-        GravityPlayers.Clear();
-
+        ClearPlayerEffects();
         return HookResult.Continue;
     }
 
-    [GameEventHandler]
-    public HookResult OnPlayerDisconnect(EventPlayerDisconnect @event, GameEventInfo info)
+    private void OnClientDisconnect(int slot)
     {
-        var player = @event.Userid;
-        if (player == null || !player.IsValid) return HookResult.Continue;
+        _godPlayers.Remove(slot);
 
-        // Clean up player from all tracking when they disconnect
-        GodPlayers.Remove(player.Slot);
-        SpeedPlayers.Remove(player);
-        GravityPlayers.Remove(player);
+        foreach (var (id, effect) in _movementEffects)
+        {
+            if (effect.Slot == slot)
+                _movementEffects.Remove(id);
+        }
+        StopMovementTimerIfIdle();
+    }
 
-        return HookResult.Continue;
+    private void OnMapEnd()
+    {
+        ClearPlayerEffects();
+        CancelPendingUnfreezes();
+    }
+
+    private void ClearPlayerEffects()
+    {
+        _godPlayers.Clear();
+        _movementEffects.Clear();
+        StopMovementTimerIfIdle();
     }
 }
