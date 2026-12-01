@@ -1,7 +1,6 @@
 using System.Globalization;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
-using Microsoft.Extensions.Logging;
 
 namespace CS2_SimpleAdmin_FunCommands;
 
@@ -9,175 +8,64 @@ public partial class CS2_SimpleAdmin_FunCommands
 {
     private void God(CCSPlayerController? caller, CCSPlayerController player)
     {
-        if (!caller.CanTarget(player)) return;
+        if (!player.IsValid || !caller.CanTarget(player)) return;
 
-        var callerName = caller?.PlayerName ?? "Console";
+        var slot = player.Slot;
+        var id = player.EntityHandle.Raw;
+        if (_godPlayers.TryGetValue(slot, out var current) && current == id)
+            _godPlayers.Remove(slot);
+        else
+            _godPlayers[slot] = id;
 
-        // Toggle god mode for the player (like in main plugin)
-        if (!GodPlayers.Add(player.Slot))
-        {
-            GodPlayers.Remove(player.Slot);
-        }
-
-        // Show admin activity using module's own localizer with per-player language support
-        var activityArgs = new object[] { "CALLER", player.PlayerName };
-        if (caller == null || !_sharedApi!.IsAdminSilent(caller))
-        {
-            if (Localizer != null)
-            {
-                _sharedApi!.ShowAdminActivityLocalized(Localizer, "fun_admin_god_message", callerName, false,
-                    activityArgs);
-            }
-            else
-            {
-                _sharedApi!.ShowAdminActivity("fun_admin_god_message", callerName, false, activityArgs);
-            }
-        }
-
-        // Log command using API
-        _sharedApi!.LogCommand(caller,
-            $"css_god {(string.IsNullOrEmpty(player.PlayerName) ? player.SteamID.ToString() : player.PlayerName)}");
+        LogAndShowActivity(caller, player, "fun_admin_god_message", "css_god");
     }
 
     private void NoClip(CCSPlayerController? caller, CCSPlayerController player)
     {
-        if (!player.IsValid) return;
-        if (!caller.CanTarget(player)) return;
+        if (!player.IsValid || !caller.CanTarget(player)) return;
 
-        var callerName = caller?.PlayerName ?? "Console";
-
-        // Toggle no-clip mode using PlayerExtensions
         player.Pawn.Value?.ToggleNoclip();
-
-        // Show admin activity using module's own localizer with per-player language support
-        var activityArgs = new object[] { "CALLER", player.PlayerName };
-        if (caller == null || !_sharedApi!.IsAdminSilent(caller))
-        {
-            if (Localizer != null)
-            {
-                _sharedApi!.ShowAdminActivityLocalized(Localizer, "fun_admin_noclip_message", callerName, false,
-                    activityArgs);
-            }
-            else
-            {
-                _sharedApi!.ShowAdminActivity("fun_admin_noclip_message", callerName, false, activityArgs);
-            }
-        }
-
-        // Log command using API
-        _sharedApi!.LogCommand(caller,
-            $"css_noclip {(string.IsNullOrEmpty(player.PlayerName) ? player.SteamID.ToString() : player.PlayerName)}");
+        LogAndShowActivity(caller, player, "fun_admin_noclip_message", "css_noclip");
     }
 
     private void Freeze(CCSPlayerController? caller, CCSPlayerController player, int time)
     {
-        if (!player.IsValid) return;
-        if (!caller.CanTarget(player)) return;
+        if (!player.IsValid || !caller.CanTarget(player)) return;
 
-        var callerName = caller?.PlayerName ?? "Console";
-
-        // Freeze player using PlayerExtensions
-        player.Pawn.Value?.Freeze();
-
-        // Show admin activity using module's own localizer with per-player language support
-        var activityArgs = new object[] { "CALLER", player.PlayerName };
-        if (caller == null || !_sharedApi!.IsAdminSilent(caller))
-        {
-            if (Localizer != null)
-            {
-                _sharedApi!.ShowAdminActivityLocalized(Localizer, "fun_admin_freeze_message", callerName, false,
-                    activityArgs);
-            }
-            else
-            {
-                _sharedApi!.ShowAdminActivity("fun_admin_freeze_message", callerName, false, activityArgs);
-            }
-        }
-
-        // Auto-unfreeze after duration
-        if (time > 0)
-        {
-            AddTimer(time, () => player.Pawn.Value?.Unfreeze(),
-                CounterStrikeSharp.API.Modules.Timers.TimerFlags.STOP_ON_MAPCHANGE);
-        }
-
-        // Log command using API
-        _sharedApi!.LogCommand(caller,
-            $"css_freeze {(string.IsNullOrEmpty(player.PlayerName) ? player.SteamID.ToString() : player.PlayerName)} {time}");
+        if (player.Pawn.Value is not { IsValid: true } pawn) return;
+        FreezePawn(player.Slot, pawn, time);
+        var targetName = player.PlayerName;
+        ShowActivity(caller, targetName, "fun_admin_freeze_message");
+        LogActivityCommand(caller, player, targetName, "css_freeze", time.ToString());
     }
 
     private void Unfreeze(CCSPlayerController? caller, CCSPlayerController player)
     {
-        if (!player.IsValid) return;
-        if (!caller.CanTarget(player)) return;
+        if (!player.IsValid || !caller.CanTarget(player)) return;
 
-        var callerName = caller?.PlayerName ?? "Console";
-
-        // Unfreeze player using PlayerExtensions
+        ClearFreeze(player.Slot);
         player.Pawn.Value?.Unfreeze();
-
-        // Show admin activity using module's own localizer with per-player language support
-        var activityArgs = new object[] { "CALLER", player.PlayerName };
-        if (caller == null || !_sharedApi!.IsAdminSilent(caller))
-        {
-            if (Localizer != null)
-            {
-                _sharedApi!.ShowAdminActivityLocalized(Localizer, "fun_admin_unfreeze_message", callerName, false,
-                    activityArgs);
-            }
-            else
-            {
-                _sharedApi!.ShowAdminActivity("fun_admin_unfreeze_message", callerName, false, activityArgs);
-            }
-        }
-
-        // Log command using API
-        _sharedApi!.LogCommand(caller,
-            $"css_unfreeze {(string.IsNullOrEmpty(player.PlayerName) ? player.SteamID.ToString() : player.PlayerName)}");
+        LogAndShowActivity(caller, player, "fun_admin_unfreeze_message", "css_unfreeze");
     }
 
-    /// <summary>
-    /// Resizes a player's model to the specified scale.
-    /// </summary>
     private void Resize(CCSPlayerController? caller, CCSPlayerController player, float size)
     {
-        if (!player.IsValid) return;
-        if (!caller.CanTarget(player)) return;
+        if (!player.IsValid || !caller.CanTarget(player)) return;
 
-        var callerName = caller?.PlayerName ?? "Console";
-
-        // Resize the player
-        var sceneNode = player.PlayerPawn.Value!.CBodyComponent?.SceneNode;
-        if (sceneNode != null)
+        var invariantSize = size.ToString(CultureInfo.InvariantCulture);
+        var pawn = player.PlayerPawn.Value;
+        if (pawn?.CBodyComponent?.SceneNode is { } sceneNode)
         {
             sceneNode.GetSkeletonInstance().Scale = size;
-            player.PlayerPawn.Value.AcceptInput("SetScale", null, null, size.ToString(CultureInfo.InvariantCulture));
+            pawn.AcceptInput("SetScale", null, null, invariantSize);
 
             Server.NextWorldUpdate(() =>
             {
-                // The player may have left or the pawn been replaced since this was queued
-                if (player.IsValid && player.PlayerPawn.Value is { IsValid: true } pawn)
-                    Utilities.SetStateChanged(pawn, "CBaseEntity", "m_CBodyComponent");
+                if (player.IsValid && player.PlayerPawn.Value is { IsValid: true } currentPawn)
+                    Utilities.SetStateChanged(currentPawn, "CBaseEntity", "m_CBodyComponent");
             });
         }
 
-        // Show admin activity using module's own localizer with per-player language support
-        var activityArgs = new object[] { "CALLER", player.PlayerName, size.ToString(CultureInfo.InvariantCulture) };
-        if (caller == null || !_sharedApi!.IsAdminSilent(caller))
-        {
-            if (Localizer != null)
-            {
-                _sharedApi!.ShowAdminActivityLocalized(Localizer, "fun_admin_resize_message", callerName, false,
-                    activityArgs);
-            }
-            else
-            {
-                _sharedApi!.ShowAdminActivity("fun_admin_resize_message", callerName, false, activityArgs);
-            }
-        }
-
-        // Log command using API
-        _sharedApi!.LogCommand(caller,
-            $"css_resize {(string.IsNullOrEmpty(player.PlayerName) ? player.SteamID.ToString() : player.PlayerName)} {size}");
+        LogAndShowActivity(caller, player, "fun_admin_resize_message", "css_resize", size.ToString(), invariantSize);
     }
 }
