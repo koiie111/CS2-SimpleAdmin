@@ -681,6 +681,13 @@ a {
   padding: 8px 0;
   border-bottom: 1px solid #384043;
 }
+.command-alternatives {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  color: #a7b3b0;
+  font-size: 13px;
+}
 .command-help code {
   color: #c2cfc8;
   font:

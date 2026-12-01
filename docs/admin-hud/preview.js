@@ -65,6 +65,8 @@ let role = "admin",
 const hasSite = () => role !== "local" && role !== "player";
 const isRoot = () => roles[role].includes("root");
 const senior = () => role === "curator" || role === "root";
+const opensPlayerPicker = (key) =>
+  ["player", "move", "effect", "release", "detail"].includes(actions[key]?.section);
 const can = (key) => {
   const action = actions[key];
   if (!action) return false;
@@ -428,8 +430,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .trim()
       .toLowerCase()
       .match(/^(?:!|css_)([a-z]+)$/)?.[1];
-    const action = actions[key];
-    if (!action || !["player", "move", "effect", "release", "detail"].includes(action.section) || !can(key)) {
+    if (!opensPlayerPicker(key) || !can(key)) {
       command.setCustomValidity("Введите доступную команду для игрока без аргументов, например !silence.");
       command.reportValidity();
       return;

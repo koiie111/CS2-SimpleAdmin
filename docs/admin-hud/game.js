@@ -805,6 +805,7 @@ function renderGame(v) {
       return;
     case "help":
       head("Справка по командам", "Чат (!) · Консоль (css_)");
+      if (!v.index) intro("Для действий с игроком введите короткую команду и выберите игрока в меню.");
       pageItems(
         Object.entries(actions).filter(
           ([key, a]) =>
@@ -815,12 +816,15 @@ function renderGame(v) {
         v,
         ([key, a]) => {
           const entry = el("article", "command-help");
-          const args = a.exampleArgs ? " " + a.exampleArgs : "";
-          entry.append(
-            el("strong", "", a.section === "offline" ? a.label + " по SteamID" : a.label),
-            el("code", "", "!" + key + args),
-            el("code", "", "css_" + key + args),
-          );
+          entry.append(el("strong", "", a.section === "offline" ? a.label + " по SteamID" : a.label));
+          if (opensPlayerPicker(key)) {
+            const line = el("div", "command-alternatives");
+            line.append(el("code", "", "!" + key), el("span", "", "или"), el("code", "", "css_" + key));
+            entry.append(line);
+          } else {
+            const args = a.exampleArgs ? " " + a.exampleArgs : "";
+            entry.append(el("code", "", "!" + key + args), el("code", "", "css_" + key + args));
+          }
           body().append(entry);
         },
         4,

@@ -154,11 +154,16 @@ const dir = __dirname;
       .locator(".command-help")
       .filter({ has: page.getByText("Замутить", { exact: true }) })
       .first();
-    assert.deepEqual(await silenceHelp.locator("code").allTextContents(), [
-      '!silence "Nord" 60 "2.8 · Реклама или спам"',
-      'css_silence "Nord" 60 "2.8 · Реклама или спам"',
-    ]);
+    const shortcuts = await silenceHelp.locator("code").allTextContents();
+    assert.deepEqual(shortcuts, ["!silence", "css_silence"]);
     await shot("help");
+    for (const command of shortcuts) {
+      await quick(command);
+      assert.equal(await text("#heading"), "Выберите игрока");
+      await card("Nord");
+      assert.equal(await text("#heading"), "Замутить");
+      assert.deepEqual(await availablePeriods(), periods);
+    }
     await home();
     await card("Репорты");
     await click("Взять следующий");
@@ -394,6 +399,10 @@ const dir = __dirname;
       if (!(await next.isEnabled())) break;
       await next.click();
     }
+    for (const key of ["silence", "ban", "kick", "warn", "unsilence", "freeze", "history"]) {
+      assert.ok(commands.includes("css_" + key), key);
+    }
+    assert.ok(commands.includes('css_addban 76561198101000004 60 "3.6 · Грифинг"'));
     assert.ok(commands.includes("css_admin"));
     assert.deepEqual(
       commands.map((cmd) => cmd.split(" ")[0].slice(4)).sort(),
