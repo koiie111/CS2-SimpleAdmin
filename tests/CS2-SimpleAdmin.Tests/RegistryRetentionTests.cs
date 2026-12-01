@@ -63,6 +63,37 @@ public class RegistryRetentionTests
     }
 
     [Fact]
+    public void ReloadedModuleImmediatelyBindsItsNewCallback()
+    {
+        using var remover = new RemoverScope();
+        var api = new ApiImpl();
+        var name = Unique();
+        var previousRegistrar = CustomCommandRegistry.RegisterWithServer;
+        var bound = new List<CommandDefinition>();
+        try
+        {
+            CustomCommandRegistry.RegisterWithServer = bound.Add;
+            var first = new Owner();
+            var reloaded = new Owner();
+            api.RegisterCommand(name, null, first.Handler);
+            api.UnRegisterCommand(name);
+            api.RegisterCommand(name, null, reloaded.Handler);
+
+            Assert.Equal(2, bound.Count);
+            var active = Assert.Single(CustomCommandRegistry.Definitions[name]);
+            Assert.Same(bound[1], active);
+            active.Callback(null, null!);
+            Assert.Equal(1, reloaded.Calls);
+            Assert.Equal(0, first.Calls);
+        }
+        finally
+        {
+            CustomCommandRegistry.RegisterWithServer = previousRegistrar;
+            api.UnRegisterCommand(name);
+        }
+    }
+
+    [Fact]
     public void RepeatedRegisterUnregisterCyclesDoNotGrowTheRegistry()
     {
         using var remover = new RemoverScope();

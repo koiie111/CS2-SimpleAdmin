@@ -32,11 +32,10 @@ public partial class CS2_SimpleAdmin_FunCommands
     {
         if (!player.IsValid || !caller.CanTarget(player)) return;
 
-        player.Pawn.Value?.Freeze();
+        if (player.Pawn.Value is not { IsValid: true } pawn) return;
+        FreezePawn(player.Slot, pawn, time);
         var targetName = player.PlayerName;
         ShowActivity(caller, targetName, "fun_admin_freeze_message");
-        if (time > 0)
-            ScheduleUnfreeze(player, time);
         LogActivityCommand(caller, player, targetName, "css_freeze", time.ToString());
     }
 
@@ -44,6 +43,7 @@ public partial class CS2_SimpleAdmin_FunCommands
     {
         if (!player.IsValid || !caller.CanTarget(player)) return;
 
+        ClearFreeze(player.Slot);
         player.Pawn.Value?.Unfreeze();
         LogAndShowActivity(caller, player, "fun_admin_unfreeze_message", "css_unfreeze");
     }

@@ -72,6 +72,18 @@ public partial class CS2_SimpleAdmin_FunCommands
         StopMovementTimerIfIdle();
     }
 
+    private static void RestoreMovement(MovementEffect effect)
+    {
+        if (!effect.Player.IsValid || effect.Player.PlayerPawn.Value is not { IsValid: true } pawn)
+            return;
+
+        // Leave values subsequently changed by the engine or another plugin alone.
+        if (effect.Speed is float speed && pawn.VelocityModifier == speed)
+            pawn.VelocityModifier = 1f;
+        if (effect.Gravity is float gravity && pawn.ActualGravityScale == gravity)
+            pawn.ActualGravityScale = 1f;
+    }
+
     private void StopMovementTimerIfIdle()
     {
         if (_movementEffects.Count != 0 || _movementTimer == 0) return;

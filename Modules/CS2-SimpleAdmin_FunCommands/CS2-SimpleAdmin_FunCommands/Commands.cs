@@ -135,7 +135,7 @@ public partial class CS2_SimpleAdmin_FunCommands
     [RequiresPermissions("@css/slay")]
     private void OnSetSpeedCommand(CCSPlayerController? caller, CommandInfo command)
     {
-        if (float.TryParse(command.GetArg(2), NumberStyles.Float, CultureInfo.InvariantCulture, out var speed))
+        if (float.TryParse(command.GetArg(2), NumberStyles.Float, CultureInfo.InvariantCulture, out var speed) && float.IsFinite(speed))
         {
             var targets = _sharedApi!.GetTarget(command);
             if (targets == null) return;
@@ -156,7 +156,7 @@ public partial class CS2_SimpleAdmin_FunCommands
     [RequiresPermissions("@css/slay")]
     private void OnSetGravityCommand(CCSPlayerController? caller, CommandInfo command)
     {
-        if (float.TryParse(command.GetArg(2), NumberStyles.Float, CultureInfo.InvariantCulture, out var gravity))
+        if (float.TryParse(command.GetArg(2), NumberStyles.Float, CultureInfo.InvariantCulture, out var gravity) && float.IsFinite(gravity))
         {
             var targets = _sharedApi!.GetTarget(command);
             if (targets == null) return;

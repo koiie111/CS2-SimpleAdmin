@@ -31,15 +31,17 @@ public partial class CS2_SimpleAdmin_FunCommands
     [GameEventHandler]
     public HookResult OnPlayerDeath(EventPlayerDeath @event, GameEventInfo info)
     {
-        if (_godPlayers.Count == 0 && _movementEffects.Count == 0) return HookResult.Continue;
+        if (_godPlayers.Count == 0 && _movementEffects.Count == 0 && _freezes.Count == 0) return HookResult.Continue;
 
         var player = @event.Userid;
         if (player == null || !player.IsValid) return HookResult.Continue;
 
+        ClearFreeze(player.Slot, restoreMovement: true);
         var id = player.EntityHandle.Raw;
         if (_godPlayers.TryGetValue(player.Slot, out var godId) && godId == id)
             _godPlayers.Remove(player.Slot);
-        _movementEffects.Remove(id);
+        if (_movementEffects.Remove(id, out var effect))
+            RestoreMovement(effect);
         StopMovementTimerIfIdle();
         return HookResult.Continue;
     }
@@ -47,30 +49,38 @@ public partial class CS2_SimpleAdmin_FunCommands
     [GameEventHandler]
     public HookResult OnRoundStart(EventRoundStart @event, GameEventInfo info)
     {
-        ClearPlayerEffects();
+        ClearFreezes(restoreMovement: true);
+        ClearPlayerEffects(restoreMovement: true);
         return HookResult.Continue;
     }
 
     private void OnClientDisconnect(int slot)
     {
+        ClearFreeze(slot, restoreMovement: true);
         _godPlayers.Remove(slot);
 
         foreach (var (id, effect) in _movementEffects)
         {
-            if (effect.Slot == slot)
-                _movementEffects.Remove(id);
+            if (effect.Slot != slot) continue;
+            RestoreMovement(effect);
+            _movementEffects.Remove(id);
         }
         StopMovementTimerIfIdle();
     }
 
     private void OnMapEnd()
     {
-        ClearPlayerEffects();
-        CancelPendingUnfreezes();
+        ClearPlayerEffects(restoreMovement: false);
+        ClearFreezes(restoreMovement: false);
     }
 
-    private void ClearPlayerEffects()
+    private void ClearPlayerEffects(bool restoreMovement)
     {
+        if (restoreMovement)
+        {
+            foreach (var effect in _movementEffects.Values)
+                RestoreMovement(effect);
+        }
         _godPlayers.Clear();
         _movementEffects.Clear();
         StopMovementTimerIfIdle();

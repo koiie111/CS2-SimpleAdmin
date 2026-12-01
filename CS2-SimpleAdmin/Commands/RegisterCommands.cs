@@ -95,19 +95,23 @@ public static class RegisterCommands
         OwnCommands.Replace(registered);
         var ownAliases = registered.Select(pair => pair.Alias).ToHashSet(StringComparer.OrdinalIgnoreCase);
         
-        foreach (var (name, definitions) in CustomCommandRegistry.Definitions)
+        void RegisterCustom(CommandDefinition definition)
         {
-            if (!MayRegisterCustomAlias(name, ownAliases))
+            if (!MayRegisterCustomAlias(definition.Name, ownAliases))
             {
-                CS2_SimpleAdmin._logger?.LogWarning("Skipping custom command {Name}: alias belongs to a SimpleAdmin command", name);
-                continue;
+                CS2_SimpleAdmin._logger?.LogWarning("Skipping custom command {Name}: alias belongs to a SimpleAdmin command", definition.Name);
+                return;
             }
-            foreach (var definition in definitions)
-            {
-                CS2_SimpleAdmin._logger?.LogInformation($"Registering custom command: `{name}`");
-                CS2_SimpleAdmin.Instance.AddCommand(name, definition.Description, definition.Callback);
-            }
+            CS2_SimpleAdmin._logger?.LogInformation("Registering custom command: `{Name}`", definition.Name);
+            CS2_SimpleAdmin.Instance.AddCommand(definition.Name, definition.Description, definition.Callback);
         }
+
+        foreach (var definitions in CustomCommandRegistry.Definitions.Values)
+        {
+            foreach (var definition in definitions)
+                RegisterCustom(definition);
+        }
+        CustomCommandRegistry.RegisterWithServer = RegisterCustom;
     }
 
     internal static bool MayRegisterCustomAlias(string name, IReadOnlySet<string> ownAliases) =>

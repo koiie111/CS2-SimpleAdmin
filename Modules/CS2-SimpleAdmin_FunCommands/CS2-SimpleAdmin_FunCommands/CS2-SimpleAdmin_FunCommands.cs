@@ -115,7 +115,8 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
 
     public override void Unload(bool hotReload)
     {
-        OnMapEnd();
+        ClearPlayerEffects(restoreMovement: true);
+        ClearFreezes(restoreMovement: true);
         if (_movementCallback is { } callback)
         {
             FunctionReference.Remove(callback.Identifier);

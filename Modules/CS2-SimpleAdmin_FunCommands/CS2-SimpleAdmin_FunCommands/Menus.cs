@@ -245,13 +245,16 @@ public partial class CS2_SimpleAdmin_FunCommands
         return hpSelectionMenu;
     }
 
+    private static bool CanSetMovement(CCSPlayerController admin, CCSPlayerController target) =>
+        target is { IsValid: true, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE } && admin.CanTarget(target);
+
     private object CreateSetSpeedMenu(CCSPlayerController admin, CS2_SimpleAdminApi.MenuContext context)
     {
         var menu = _sharedApi!.CreateMenuWithBack(
             context,
             admin);
         var players = _sharedApi.GetValidPlayers().Where(p =>
-            p.PlayerPawn?.Value?.LifeState == (int)LifeState_t.LIFE_ALIVE && admin.CanTarget(p));
+            CanSetMovement(admin, p));
 
         foreach (var player in players)
         {
@@ -301,7 +304,7 @@ public partial class CS2_SimpleAdmin_FunCommands
                 optionLabel,
                 _ =>
             {
-                if (target.IsValid)
+                if (CanSetMovement(admin, target))
                 {
                     ApplyMovementEffect(target, speed, speed: true);
 
@@ -319,7 +322,7 @@ public partial class CS2_SimpleAdmin_FunCommands
             context,
             admin);
         var players = _sharedApi.GetValidPlayers().Where(p =>
-            p.PlayerPawn?.Value?.LifeState == (int)LifeState_t.LIFE_ALIVE && admin.CanTarget(p));
+            CanSetMovement(admin, p));
 
         foreach (var player in players)
         {
@@ -352,7 +355,7 @@ public partial class CS2_SimpleAdmin_FunCommands
                 Localizer?["fun_menu_gravity_value", display] ?? $"Gravity {display}",
                 _ =>
             {
-                if (target.IsValid)
+                if (CanSetMovement(admin, target))
                 {
                     ApplyMovementEffect(target, gravity, speed: false);
 
