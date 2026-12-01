@@ -60,7 +60,7 @@ public partial class CS2_SimpleAdmin_FunCommands
             }
 
             var pawn = player.PlayerPawn.Value;
-            if (pawn is not { IsValid: true, LifeState: (int)LifeState_t.LIFE_ALIVE })
+            if (pawn is not { LifeState: (int)LifeState_t.LIFE_ALIVE })
                 continue;
 
             if (effect.Speed is float speed && Math.Abs(pawn.VelocityModifier - speed) > 0.0001f)
