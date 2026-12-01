@@ -44,9 +44,9 @@ internal static class HudRoundMenu
                                         "css_customround " + preset.Id
                                     );
                             }
-                        ),
+                        ) { Primary = true },
                     ],
-                    preset.Description,
+                    "Подтверждение",
                     () => Details(preset)
                 );
             }
@@ -54,8 +54,8 @@ internal static class HudRoundMenu
                 player,
                 preset.Title,
                 [
-                    new HudRow(preset.Description),
-                    new HudRow("Условие победы", null, "Обычные правила карты"),
+                    new HudRow(preset.Description, Summary: true),
+                    new HudRow("Условие победы", null, "Обычные правила карты") { KeyValue = true },
                     new HudRow(
                         preset.ReplacesWeapons
                             ? "Закуп обеих команд будет заменён"
@@ -68,7 +68,7 @@ internal static class HudRoundMenu
                             ? $"Нужно голосов за: {voters.Majority} из {voters.Eligible}"
                             : $"Игроков: {voters.Eligible}. Для голосования нужно не меньше {voters.Minimum}."
                     ),
-                    new HudRow("Назначить без голосования", () => Confirm(true)),
+                    new HudRow("Назначить без голосования", () => Confirm(true)) { Primary = true },
                 ],
                 "Кастомный раунд",
                 () => Open(player, back)

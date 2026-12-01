@@ -159,36 +159,45 @@ internal static class SiteHud
         }
         if (_client.HasPending(player.SteamID.ToString()))
             rows.Add(new("Сверить ожидающее действие", () => Reconcile(player, back)));
-        rows.Add(
-            new(
-                "Уведомления · " + recipient.Home.Unread,
-                () => Notifications(player, back),
-                "Личные события",
-                Icon: "notification",
-                Notifications: true
-            )
-        );
+        rows.Add(CreateInboxRow(player, recipient, back));
         rows.Insert(1, new HudRow("Репорты", () => ReportsHome(player, back), Icon: "report_server")
         {
             Featured = true,
             Badge = recipient.Home.Available >= 0 ? recipient.Home.Available : null,
         });
         rows.AddRange([
-            new(
+            new HudRow(
                 "Команда",
                 () => Team(player, back),
-                $"Чат: {recipient.Home.ChatUnread} · уведомления: {recipient.Home.Unread}",
                 Icon: "team_team"
-            ),
+            ) { Badge = recipient.Home.ChatUnread > 0 ? recipient.Home.ChatUnread : null },
             new HudRow(
                 "Репорты за неделю",
                 Detail: string.IsNullOrEmpty(recipient.Home.WeekSummary)
                     ? "Обновляется…"
-                    : recipient.Home.WeekSummary,
+                    : recipient.Home.WeekProgressPercent.HasValue
+                        ? recipient.Home.WeekCaption
+                        : recipient.Home.WeekSummary,
                 Summary: true
-            ) { ProgressPercent = recipient.Home.WeekProgressPercent },
+            )
+            {
+                ProgressPercent = recipient.Home.WeekProgressPercent,
+                Trailing = recipient.Home.WeekProgressLabel,
+            },
         ]);
     }
+
+    private static HudRow CreateInboxRow(CCSPlayerController player, Recipient recipient, Action back) =>
+        new("Уведомления · " + recipient.Home.Unread, () => Notifications(player, back), Notifications: true)
+        {
+            Badge = recipient.Home.Unread,
+        };
+
+    internal static HudRow? InboxRow(CCSPlayerController player, Action back) =>
+        AdminHud.Available && _client != null
+        && Recipients.TryGetValue(player.Slot, out var recipient) && recipient.SiteRole >= 2
+            ? CreateInboxRow(player, recipient, back)
+            : null;
 
     public static void HomeShown(CCSPlayerController player)
     {
@@ -265,13 +274,13 @@ internal static class SiteHud
                 .UtcDateTime.ToString("dd.MM.yyyy HH:mm 'UTC'")
             : "—";
 
-    private static string ServerLabel(JsonElement data) =>
+    private static string ServerLabel(JsonElement data, bool includeMap = true) =>
         data.TryGetProperty("server", out var server)
             ? Text(server, "name")
                 + " · "
                 + Text(server, "address")
                 + (
-                    Text(server, "current_map") == ""
+                    !includeMap || Text(server, "current_map") == ""
                         ? ""
                         : " · сейчас " + Text(server, "current_map")
                 )
@@ -293,6 +302,9 @@ internal static class SiteHud
                 if (gate.TryConsume(AdminHud.Version(player), Runtime.Sessions.IsCurrent(session)))
                     action();
             };
+        var viewRows = rows;
+        if (InboxRow(player, () => Show(player, title, viewRows, context, back)) is { } inbox)
+            rows = rows.Append(inbox);
         AdminHud.Show(
             player,
             title,
@@ -488,110 +500,98 @@ internal static class SiteHud
                 return;
             }
             var report = d.GetProperty("report");
-            var rows = new List<HudRow>
+            var map = d.TryGetProperty("server", out var server) ? Text(server, "current_map", "—") : "—";
+            var closed = Id(report, "status") == 2;
+            var header = new HudRow[]
             {
-                new("Взять в работу", () =>
-                    Request(p, "reports.take", Args(("report_id", id)), _ => Report(p, id, back))
-                ),
-                new("Сохранить заметку", () =>
-                    AdminHud.Prompt(
-                        p,
-                        "Заметка проверки",
-                        text =>
-                            Request(p, "reports.note", Args(("report_id", id), ("note", text)), _ =>
-                                Report(p, id, back)
-                            ),
-                        () => Report(p, id, back)
-                    )
-                ),
-                new("Вынести решение", () => Decisions(p, id, d, () => Report(p, id, back))),
-                new("Подтвердить запись проверки", () =>
-                    Show(
-                        p,
-                        "Запись действительно включена?",
-                        [
-                            new("Подтвердить", () =>
-                                Request(
-                                    p,
-                                    "reports.progress",
-                                    Args(("report_id", id), ("recording_confirmed", true)),
-                                    _ => Report(p, id, back)
-                                )
-                            ),
-                        ],
-                        "Подтверждайте только после начала записи",
-                        () => Report(p, id, back)
-                    )
-                ),
-                new("SteamID проверен", () =>
-                    Request(
-                        p,
-                        "reports.progress",
-                        Args(("report_id", id), ("steamid_verified", true)),
-                        _ => Report(p, id, back)
-                    )
-                ),
+                new("Карта сейчас", Detail: map) { KeyValue = true },
+                new("Автор · время", Detail: Text(report, "name_author") + " · " + Date(report, "time_open")) { KeyValue = true },
+                new("Игрок", Detail: Text(report, "name_intruder")) { KeyValue = true },
+                new("Причина", Detail: Text(report, "reason")) { KeyValue = true },
             };
-            if (Id(report, "status") == 2)
+            var rows = header.ToList();
+            var notes = Items(d, "notes").ToArray();
+            if (closed)
             {
-                rows.Clear();
                 rows.Add(new("Итог проверки", Detail: Text(report, "comm")));
                 rows.Add(new("Завершён", Detail: Date(report, "time_close")));
                 rows.Add(new("Доказательство", Detail: Text(report, "video")));
             }
-            rows.Insert(0, new("Сервер", Detail: ServerLabel(d)));
-            rows.Insert(
-                1,
-                new("Автор", Detail: Text(report, "name_author") + " · " + Text(report, "author"))
-            );
-            rows.Insert(2, new("Создан", Detail: Date(report, "time_open")));
-            rows.Add(
-                Link(p, "Репорт, видео и доказательства на сайте", Text(d, "url"), () =>
-                    Report(p, id, back)
-                )
-            );
-            rows.AddRange(
-                Items(d, "notes")
-                    .Select(note => new HudRow(
-                        "Заметка · " + Text(note, "steam_id"),
-                        Detail: Text(note, "note")
-                    ))
-            );
-            if (
-                d.TryGetProperty("progress", out var progress)
-                && progress.ValueKind == JsonValueKind.Object
-            )
-                rows.Add(
-                    new("Прогресс проверки", () =>
-                        Show(
-                            p,
-                            "Прогресс проверки",
-                            new HudRow[]
-                            {
-                                new(
-                                    "Запись подтверждена",
-                                    Detail: Date(progress, "recording_confirmed_at")
-                                ),
-                                new(
-                                    "SteamID проверен",
-                                    Detail: Date(progress, "steamid_verified_at")
-                                ),
-                                new("Доказательство", Detail: Text(progress, "evidence_url")),
-                                new("Обновлено", Detail: Date(progress, "updated_at")),
-                                new("Завершено", Detail: Date(progress, "completed_at")),
-                            },
-                            "Состояние сайта",
-                            () => Report(p, id, back)
-                        )
-                    )
-                );
+            else
+            {
+                if (Id(report, "status") == 0)
+                    rows.Add(new("Взять в работу", () =>
+                        Request(p, "reports.take", Args(("report_id", id)), _ => Report(p, id, back))
+                    ));
+                rows.Add(new("Заметка о проверке", () =>
+                    AdminHud.Prompt(
+                        p,
+                        "Заметка о проверке",
+                        text => Request(p, "reports.note", Args(("report_id", id), ("note", text)), _ =>
+                            Report(p, id, back)
+                        ),
+                        () => Report(p, id, back)
+                    ),
+                    notes.Length == 0 ? "" : Text(notes[^1], "note")
+                ));
+                rows.Add(new HudRow("Вынести решение", () => Decisions(p, id, d, () => Report(p, id, back)))
+                {
+                    Primary = true,
+                });
+            }
+            rows.Add(Link(p, "Карточка и доказательства на сайте ↗", Text(d, "url"), () =>
+                Report(p, id, back)
+            ));
+
+            if (!closed || notes.Length > 0 || d.TryGetProperty("progress", out _))
+                rows.Add(new("Прогресс проверки", () =>
+                {
+                    var history = new List<HudRow>();
+                    if (!closed)
+                    {
+                        history.Add(new("Подтвердить запись проверки", () =>
+                            Show(
+                                p,
+                                "Запись действительно включена?",
+                                [new HudRow("Подтвердить", () =>
+                                    Request(
+                                        p,
+                                        "reports.progress",
+                                        Args(("report_id", id), ("recording_confirmed", true)),
+                                        _ => Report(p, id, back)
+                                    )
+                                ) { Primary = true }],
+                                "Подтверждайте только после начала записи",
+                                () => Report(p, id, back)
+                            )
+                        ));
+                        history.Add(new("SteamID проверен", () =>
+                            Request(
+                                p,
+                                "reports.progress",
+                                Args(("report_id", id), ("steamid_verified", true)),
+                                _ => Report(p, id, back)
+                            )
+                        ));
+                    }
+                    if (d.TryGetProperty("progress", out var progress) && progress.ValueKind == JsonValueKind.Object)
+                    {
+                        history.Add(new("Запись подтверждена", Detail: Date(progress, "recording_confirmed_at")) { KeyValue = true });
+                        history.Add(new("SteamID проверен", Detail: Date(progress, "steamid_verified_at")) { KeyValue = true });
+                        history.Add(new("Доказательство", Detail: Text(progress, "evidence_url")) { KeyValue = true });
+                        history.Add(new("Обновлено", Detail: Date(progress, "updated_at")) { KeyValue = true });
+                        history.Add(new("Завершено", Detail: Date(progress, "completed_at")) { KeyValue = true });
+                    }
+                    history.AddRange(notes.Select(note => new HudRow(
+                        "Заметка · " + Text(note, "steam_id"), Detail: Text(note, "note")
+                    )));
+                    Show(p, "Прогресс проверки", history, $"Репорт #{id}", () => Report(p, id, back));
+                }));
             Show(
                 p,
                 $"Репорт #{id}",
                 rows,
-                Text(report, "name_intruder")
-                    + " · "
-                    + Text(report, "reason")
+                ServerLabel(d, includeMap: false)
                     + (
                         Text(d, "requires_evidence") == "True"
                             ? " · Доказательство обязательно"
@@ -753,7 +753,7 @@ internal static class SiteHud
         {
             var rows = new List<HudRow>
             {
-                new("Написать команде", () => Compose(p, null, () => Chat(p, back))),
+                new HudRow("Написать", () => Compose(p, null, () => Chat(p, back))) { Primary = true },
             };
             rows.AddRange(
                 Items(d, "messages")
@@ -793,7 +793,7 @@ internal static class SiteHud
                 )
             );
             rows.Add(new("Обновить ленту", () => Chat(p, back)));
-            Show(p, "Админский чат", rows, "CS2", back);
+            Show(p, "Админский чат", rows, "4ill · Администрация", back);
         });
 
     private static void Compose(CCSPlayerController p, long? reply, Action back) =>

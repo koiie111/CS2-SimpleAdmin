@@ -10,6 +10,8 @@ internal sealed class HudSiteHomeData
     internal int ChatUnread { get; private set; }
     internal string WeekSummary { get; private set; } = "";
     internal int? WeekProgressPercent { get; private set; }
+    internal string WeekProgressLabel { get; private set; } = "";
+    internal string WeekCaption { get; private set; } = "";
 
     private static bool Count(JsonElement data, string key, out int result)
     {
@@ -36,8 +38,10 @@ internal sealed class HudSiteHomeData
         }
         string? summary = null;
         int? progress = null;
+        var progressLabel = "";
+        var caption = "";
         if (stats.TryGetProperty("motivation", out var motivation))
-            summary = Motivation(motivation, out progress);
+            summary = Motivation(motivation, out progress, out progressLabel, out caption);
         else if (
             Count(stats, "closed_week", out var closed)
             && Count(stats, "active_count", out var active)
@@ -47,6 +51,8 @@ internal sealed class HudSiteHomeData
         {
             WeekSummary = summary;
             WeekProgressPercent = progress;
+            WeekProgressLabel = progressLabel;
+            WeekCaption = caption;
             changed = true;
         }
         return changed;
@@ -64,9 +70,16 @@ internal sealed class HudSiteHomeData
             ? value.ToString()
             : "";
 
-    private static string? Motivation(JsonElement data, out int? progressPercent)
+    private static string? Motivation(
+        JsonElement data,
+        out int? progressPercent,
+        out string progressLabel,
+        out string caption
+    )
     {
         progressPercent = null;
+        progressLabel = "";
+        caption = "";
         if (Flag(data, "enabled") == false)
             return "Недельные цели отключены";
         if (Flag(data, "has_goals") == false)
@@ -82,27 +95,37 @@ internal sealed class HudSiteHomeData
         )
             return null;
         if (target > 0)
+        {
             progressPercent = (int)(Math.Min(week, target) * 100L / target);
+            progressLabel = $"{week} / {target}";
+        }
         var reward = amount > 0 ? $"Награда +{amount} ₽" : Text(data, "reward_label");
         if (string.IsNullOrWhiteSpace(reward))
             reward = "Награда по решению основателя";
         var quality = "Допуск по качеству неизвестен";
+        bool? eligible = null;
         if (data.TryGetProperty("quality", out var gate))
         {
-            if (Flag(gate, "eligible") == true)
+            eligible = Flag(gate, "eligible");
+            if (eligible == true)
                 quality =
                     "Допуск по качеству: да"
                     + (Text(gate, "score") == "" ? "" : " (QS " + Text(gate, "score") + "%)");
-            else if (Flag(gate, "eligible") == false)
+            else if (eligible == false)
                 quality =
                     Text(gate, "reason") == "not_enough_reviews"
                         ? $"Допуска нет: проверено {Text(gate, "verified")}/{Text(gate, "min_verified")}"
                         : $"Допуска нет: QS {Text(gate, "score")}% / {Text(gate, "threshold")}%";
         }
-        var progress =
-            Flag(data, "completed_all") == true
-                ? $"Все цели выполнены ({week}/{target})"
-                : $"За неделю {week}/{target} · ещё {remaining}";
+        var complete = Flag(data, "completed_all") == true;
+        var progress = complete
+            ? $"Все цели выполнены ({week}/{target})"
+            : $"За неделю {week}/{target} · ещё {remaining}";
+        caption = complete ? "Все цели выполнены · " + reward
+            : amount > 0 ? $"Следующая награда · {amount} ₽"
+            : reward;
+        if (eligible != true)
+            caption += " · " + quality;
         return progress + " · " + reward + " · " + quality;
     }
 

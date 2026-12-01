@@ -37,6 +37,9 @@ public static partial class GameHud
     )
     {
         Views[p.Slot] = Views.GetValueOrDefault(p.Slot) + 1;
+        var viewRows = rows;
+        if (!home && SiteHud.InboxRow(p, () => Render(p, title, viewRows, context, back)) is { } inbox)
+            rows = rows.Append(inbox);
         var session = Runtime.Sessions.Get(p.Slot);
         var version = -1L;
         Action Guard(Action action) =>
@@ -208,51 +211,56 @@ public static partial class GameHud
                     query.Length == 0
                     || t.PlayerName.Contains(query, StringComparison.OrdinalIgnoreCase)
                     || t.SteamID.ToString().Contains(query)
+                    || t.UserId.ToString() == query.TrimStart('#')
                 )
             )
-            .OrderBy(t => t.PlayerName)
+            .OrderBy(t => t.PlayerName, StringComparer.CurrentCultureIgnoreCase)
             .Select(t => PlayerRow(p, t, action))
             .ToList();
         if (rows.Count == 0)
             rows.Add(new("Нет игроков"));
+        var tabs = new List<HudRow>();
         if (action == null)
-            rows.Insert(0, new("Недавно вышли / по SteamID", () => Offline(p)));
+        {
+            tabs.Add(new("Онлайн") { Toolbar = true, Selected = true });
+            tabs.Add(new("Недавно вышли", () => Offline(p)) { Toolbar = true });
+            tabs.Add(new("По SteamID", () => SteamIdPrompt(p, () => Players(p))) { Toolbar = true });
+        }
         if (
             GroupCommands.Any(key => GroupAllowed(p, key))
             && (action == null || action == "fun" || GroupCommands.Contains(action))
         )
-            rows.Insert(
-                0,
-                new("Группы игроков", () =>
+            tabs.Add(
+                new("Группы", () =>
                     Groups(
                         p,
                         action == "fun" ? "effect"
                             : action == null ? null
                             : action
                     )
-                )
+                ) { Toolbar = true }
             );
         rows.Insert(
             0,
-            new("Поиск игрока", () =>
+            new HudRow(query.Length == 0 ? "Найти по нику, номеру или SteamID" : query, () =>
                 AdminHud.Prompt(
                     p,
-                    "Ник или SteamID",
+                    "Ник, номер или SteamID",
                     text => Players(p, action, text),
                     () => Players(p, action)
                 )
-            )
+            ) { Search = true }
         );
         if (query.Length > 0)
             rows.Insert(0, new("Сбросить поиск: " + query, () => Players(p, action, "")));
-        Render(p, "Игроки онлайн", rows, "Выберите игрока", () => Show(p));
+        Render(p, "Игроки", tabs.Concat(rows), "Админ-панель", () => Show(p));
     }
 
     internal static string TeamLabel(int team) =>
         team switch
         {
-            3 => "CT",
-            2 => "T",
+            3 => "Защита",
+            2 => "Атака",
             _ => "Наблюдатель",
         };
 
@@ -275,7 +283,7 @@ public static partial class GameHud
     {
         var session = Runtime.Sessions.Get(t.Slot);
         return new(
-            PlayerInitials(t.PlayerName) + " · " + t.PlayerName,
+            t.PlayerName,
             () =>
             {
                 if (!Runtime.Sessions.IsCurrent(session) || !t.IsValid)
@@ -290,8 +298,8 @@ public static partial class GameHud
                 else
                     TargetAction(p, t, action);
             },
-            $"{TeamLabel(t.TeamNum)} · #{t.UserId}"
-        );
+            TeamLabel(t.TeamNum)
+        ) { Initials = PlayerInitials(t.PlayerName), Trailing = "#" + t.UserId };
     }
 
     private static IEnumerable<HudRow> TargetRows(
@@ -332,7 +340,7 @@ public static partial class GameHud
             return;
         var rows = new List<HudRow>
         {
-            DetailRow("SteamID64", t.SteamID.ToString()),
+            DetailRow("SteamID64", t.SteamID.ToString()) with { Identity = true },
         };
         foreach (
             var (cmd, title, flag) in new[]
@@ -344,13 +352,7 @@ public static partial class GameHud
             }
         )
             if (p.CanTarget(t) && Allowed(p, "css_" + cmd, flag))
-                rows.Add(new(title, () => Penalty(p, t, cmd)));
-        if (p.CanTarget(t) && Allowed(p, "css_penalties", "@css/kick"))
-            rows.Add(new("Действующие ограничения", () => Active(p, t)));
-        if (p.CanTarget(t) && Allowed(p, "css_who", "@css/generic"))
-            rows.Add(new("Сведения об игроке", () => Who(p, t)));
-        if (p.CanTarget(t) && Allowed(p, "css_warns", "@css/kick"))
-            rows.Add(new("Предупреждения игрока", () => Active(p, t, true)));
+                rows.Add(new(title, () => Penalty(p, t, cmd)) { Group = HudActionGroup.Moderation });
         if (p.CanTarget(t) && Allowed(p, "css_history", "@css/kick"))
         {
             if (
@@ -369,10 +371,17 @@ public static partial class GameHud
             if (summary.Length > 0 || !string.IsNullOrEmpty(latestBlock))
                 rows.Add(new(summary.Length > 0 ? summary : "Последняя блокировка",
                     Detail: latestBlock ?? "", Summary: true));
-            rows.Add(new("История наказаний", () => History(p, t)));
+            rows.Add(new("История наказаний", () => History(p, t)) { Group = HudActionGroup.PlayerInfo });
         }
+        if (p.CanTarget(t) && Allowed(p, "css_warns", "@css/kick"))
+            rows.Add(new("Предупреждения игрока", () => Active(p, t, true)) { Group = HudActionGroup.PlayerInfo });
+        if (p.CanTarget(t) && Allowed(p, "css_penalties", "@css/kick"))
+            rows.Add(new("Активные наказания", () => Active(p, t)) { Group = HudActionGroup.PlayerInfo });
+        if (p.CanTarget(t) && Allowed(p, "css_who", "@css/generic"))
+            rows.Add(new("Сведения об игроке", () => Who(p, t)) { Group = HudActionGroup.PlayerInfo });
         foreach (
             var action in HudActions.All.Where(a => a.Section is "move" or "effect" or "release")
+                .OrderBy(a => a.Key is "slap" or "slay" ? 1 : 0)
         )
             if (
                 p.CanTarget(t)
@@ -389,13 +398,13 @@ public static partial class GameHud
                             "effect" => "Развлечения",
                             _ => "Снять ограничение",
                         }
-                    )
+                    ) { Group = action.Section == "move" ? HudActionGroup.PlayerActions : null }
                 );
         Render(
             p,
             t.PlayerName,
             TargetRows(p, t, rows),
-            $"{TeamLabel(t.TeamNum)} · #{t.UserId} · иммунитет {AdminManager.GetPlayerImmunity(t)}",
+            $"{TeamLabel(t.TeamNum)} · #{t.UserId}",
             () => Players(p)
         );
         if (!blockLoaded && Allowed(p, "css_history", "@css/kick") && p.CanTarget(t))
@@ -727,7 +736,7 @@ public static partial class GameHud
             new[]
             {
                 new HudRow("Игровые эффекты", () => Players(p, "fun")),
-                new HudRow("Особые раунды", () => HudRoundMenu.Open(p, () => FunHome(p))),
+                new HudRow("Кастомные раунды", () => HudRoundMenu.Open(p, () => FunHome(p))),
             },
             "Только куратор и выше",
             () => Show(p)
@@ -797,27 +806,32 @@ public static partial class GameHud
                 x.DisconnectTime.ToString("g")
             ))
             .ToList();
-        rows.Insert(
-            0,
-            new("Ввести SteamID", () =>
-                AdminHud.Prompt(
-                    p,
-                    "SteamID64 или STEAM_X:X:ID",
-                    text =>
-                    {
-                        if (!Helper.ValidateSteamId(text, out var steam) || steam == null)
-                        {
-                            AdminHud.Notice(p, "Некорректный SteamID");
-                            return;
-                        }
-                        OfflineCard(p, steam.SteamId64, text);
-                    },
-                    () => Offline(p)
-                )
-            )
-        );
-        Render(p, "Недавно вышли / SteamID", rows, "", () => Show(p));
+        if (rows.Count == 0)
+            rows.Add(new("Недавно вышедших игроков нет"));
+        rows.InsertRange(0, [
+            new("Онлайн", () => Players(p)) { Toolbar = true },
+            new("Недавно вышли") { Toolbar = true, Selected = true },
+            new("По SteamID", () => SteamIdPrompt(p, () => Offline(p))) { Toolbar = true },
+        ]);
+        Render(p, "Игроки", rows, "Админ-панель", () => Show(p));
     }
+
+    private static void SteamIdPrompt(CCSPlayerController p, Action back) =>
+        AdminHud.Prompt(
+            p,
+            "SteamID64 или STEAM_X:X:ID",
+            text =>
+            {
+                if (!Helper.ValidateSteamId(text, out var steam) || steam == null)
+                {
+                    AdminHud.Notice(p, "Некорректный SteamID");
+                    back();
+                    return;
+                }
+                OfflineCard(p, steam.SteamId64, text);
+            },
+            back
+        );
 
     private static void OfflineCard(CCSPlayerController p, ulong steam, string name)
     {

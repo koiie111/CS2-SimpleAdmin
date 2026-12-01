@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Core.Attributes;
+using CounterStrikeSharp.API.Modules.Cvars;
 using CounterStrikeSharp.API.Modules.Extensions;
 using CounterStrikeSharp.API.Modules.Memory;
 using CounterStrikeSharp.API.Modules.Utils;
@@ -18,6 +19,8 @@ namespace SimpleAdmin.Panorama;
 public sealed class AdminSurface : BasePlugin, IAdminHudSurface
 {
     private const int MaxRows = 8;
+    private const int MaxToolbar = 4;
+    private const int MaxGroupActions = 6;
     private const string MenuLayout = "panorama/layout/custom_game/sa_admin.vxml_c";
     private const string NoticeLayout = "panorama/layout/custom_game/sa_notice.vxml_c";
 
@@ -29,6 +32,8 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
         public string Title = "",
             Context = "";
         public IReadOnlyList<HudRow> Rows = [];
+        public IReadOnlyList<HudRow> Toolbar = [];
+        public Dictionary<HudActionGroup, HudRow[]> Groups = [];
         public Action? Back,
             OnClose;
         public int Page,
@@ -37,7 +42,9 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
         public bool Returning;
         public HudRow? Inbox,
             Primary,
-            Summary;
+            Summary,
+            Search,
+            Identity;
         public int? DrawnProgressStep;
         public readonly Dictionary<(string Title, string Context), int> SavedPages = [];
         public long Version;
@@ -61,6 +68,7 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
         "team_deathmatch",
         "bookmark_outline",
     ];
+    private static readonly HudActionGroup[] ActionGroups = Enum.GetValues<HudActionGroup>();
     private CCSCustomHudLayout? menu,
         notice;
     private readonly Dictionary<int, Screen> screens = [];
@@ -234,12 +242,21 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
         var sameScreen = s.Title == title && s.Context == context;
         s.Title = title;
         s.Summary = rows.FirstOrDefault(r => r.Summary);
-        s.Inbox = home ? rows.FirstOrDefault(r => r.Notifications) : null;
+        s.Inbox = rows.FirstOrDefault(r => r.Notifications);
         s.Primary = rows.FirstOrDefault(r => r.Primary && r.Select != null);
-        s.Rows = s.Summary == null && s.Inbox == null && s.Primary == null
-            ? rows
-            : rows.Where(r => !ReferenceEquals(r, s.Summary) && !ReferenceEquals(r, s.Inbox)
-                && !ReferenceEquals(r, s.Primary)).ToList();
+        s.Search = rows.FirstOrDefault(r => r.Search && r.Select != null);
+        s.Identity = rows.FirstOrDefault(r => r.Identity && r.KeyValue);
+        s.Toolbar = rows.Where(r => r.Toolbar).Take(MaxToolbar).ToArray();
+        s.Groups.Clear();
+        foreach (var group in rows.Where(row => row.Group.HasValue).GroupBy(row => row.Group!.Value))
+            s.Groups[group.Key] = group.Take(MaxGroupActions).ToArray();
+        s.Rows = rows.Any(r => r.Summary || r.Notifications || r.Primary || r.Search || r.Identity
+            || r.Toolbar || r.Group.HasValue)
+            ? rows.Where(r => !r.Notifications && !ReferenceEquals(r, s.Summary)
+                && !ReferenceEquals(r, s.Primary) && !ReferenceEquals(r, s.Search)
+                && !ReferenceEquals(r, s.Identity) && !s.Toolbar.Contains(r)
+                && !(r.Group is { } group && s.Groups[group].Contains(r))).ToList()
+            : rows;
         s.PageSize = home || s.Primary != null ? MaxRows : 6;
         s.Context = context;
         s.Back = back;
@@ -303,9 +320,8 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
         }
         Text("sa_title", s.Title);
         Class("sa_inbox", "visible", s.Inbox != null);
-        if (s.Inbox is { } inbox)
-            Text("sa_inbox_text", inbox.Title);
-        Text("sa_context", s.Home ? "4ill · CS2" : s.Context);
+        Class("sa_inbox_dot", "visible", s.Inbox?.Badge > 0);
+        Text("sa_context", s.Home ? ConVar<string>.Find("hostname")?.Value ?? "4ill · CS2" : s.Context);
         Class("sa_context", "visible", s.Home || s.Context.Length > 0);
         Class("sa_panel", "compact", s.Compact);
         Class("sa_panel", "home", s.Home);
@@ -318,6 +334,39 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
             Text(report + "_title", summary.Title);
             Text(report + "_detail", summary.Detail);
             Class(report + "_detail", "visible", summary.Detail.Length > 0);
+        }
+        Class("sa_summary_total", "visible", s.Home && s.Summary?.Trailing.Length > 0);
+        if (s.Home && s.Summary is { Trailing.Length: > 0 } total)
+            Text("sa_summary_total", total.Trailing);
+        Class("sa_identity", "visible", s.Identity != null);
+        if (s.Identity is { } identity)
+            Text("sa_identity_value", identity.Detail);
+        Class("sa_search", "visible", s.Search != null);
+        if (s.Search is { } search)
+            Text("sa_search_text", search.Title);
+        Class("sa_tools", "visible", s.Toolbar.Count > 0);
+        for (var tool = 0; tool < MaxToolbar; tool++)
+        {
+            var id = "sa_tool_" + tool;
+            Class(id, "visible", tool < s.Toolbar.Count);
+            if (tool >= s.Toolbar.Count)
+                continue;
+            Text(id + "_text", s.Toolbar[tool].Title);
+            Class(id, "selected", s.Toolbar[tool].Selected);
+        }
+        foreach (var group in ActionGroups)
+        {
+            var id = "sa_group_" + (int)group;
+            Class(id, "visible", s.Groups.ContainsKey(group));
+            if (!s.Groups.TryGetValue(group, out var actions))
+                continue;
+            for (var action = 0; action < MaxGroupActions; action++)
+            {
+                var button = id + "_" + action;
+                Class(button, "visible", action < actions.Length);
+                if (action < actions.Length)
+                    Text(button + "_text", actions[action].Title);
+            }
         }
         int? progressStep = s.Home && s.Summary?.ProgressPercent is int percent
             ? Math.Clamp(percent, 0, 100) / 5 * 5
@@ -353,6 +402,14 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
                 Class(id, "featured", row.Featured);
                 Class(id, "key-value", row.KeyValue);
                 Class(id, "wide", s.Home && i % 2 == 0 && start + i + 1 == s.Rows.Count);
+                Class(id, "player-row", row.Initials.Length > 0);
+                Class(id + "_arrow", "visible", s.Home && row.Select != null && !row.Badge.HasValue);
+                Class(id + "_initials", "visible", row.Initials.Length > 0);
+                if (row.Initials.Length > 0)
+                    Text(id + "_initials", row.Initials);
+                Class(id + "_trailing", "visible", row.Trailing.Length > 0);
+                if (row.Trailing.Length > 0)
+                    Text(id + "_trailing", row.Trailing);
                 Class(id + "_detail", "visible", !string.IsNullOrEmpty(row.Detail));
                 Class(id + "_badge", "visible", row.Badge.HasValue);
                 if (row.Badge is int badge)
@@ -436,6 +493,9 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
             case "sa_primary":
                 s.Primary?.Select?.Invoke();
                 return;
+            case "sa_search":
+                s.Search?.Select?.Invoke();
+                return;
             case "sa_back":
                 if (s.Back != null)
                 {
@@ -451,6 +511,21 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
                 s.Page++;
                 Change(s);
                 return;
+        }
+        if (button.StartsWith("sa_tool_", StringComparison.Ordinal)
+            && int.TryParse(button.AsSpan(8), out var tool) && tool >= 0 && tool < s.Toolbar.Count)
+        {
+            s.Toolbar[tool].Select?.Invoke();
+            return;
+        }
+        if (button.StartsWith("sa_group_", StringComparison.Ordinal)
+            && button.Length == 12 && button[10] == '_'
+            && s.Groups.TryGetValue((HudActionGroup)(button[9] - '0'), out var actions))
+        {
+            var action = button[11] - '0';
+            if (action >= 0 && action < actions.Length)
+                actions[action].Select?.Invoke();
+            return;
         }
         var prefix = "sa_" + s.Bank + "_";
         if (

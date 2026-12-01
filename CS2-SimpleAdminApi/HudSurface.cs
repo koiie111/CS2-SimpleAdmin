@@ -2,6 +2,13 @@ using CounterStrikeSharp.API.Core;
 
 namespace CS2_SimpleAdmin.Hud;
 
+public enum HudActionGroup
+{
+    Moderation,
+    PlayerActions,
+    PlayerInfo,
+}
+
 public sealed record HudRow(
     string Title,
     Action? Select = null,
@@ -17,6 +24,13 @@ public sealed record HudRow(
     public bool Featured { get; init; }
     public bool KeyValue { get; init; }
     public bool Primary { get; init; }
+    public bool Toolbar { get; init; }
+    public bool Selected { get; init; }
+    public bool Search { get; init; }
+    public bool Identity { get; init; }
+    public HudActionGroup? Group { get; init; }
+    public string Initials { get; init; } = "";
+    public string Trailing { get; init; } = "";
 }
 
 /// <summary>Optional native provider. All calls and callbacks are confined to the game thread.</summary>

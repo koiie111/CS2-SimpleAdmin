@@ -2,32 +2,32 @@
   "files": [
     {
       "source": "panorama/layout/custom_game/sa_admin.xml",
-      "source_sha256": "c954f75584c668ce907f67f38a1eed67a8e98bde53dc4f43d270914811d42253",
-      "source_lf_sha256": "3151ad70ec48ead143dce303c77b2fd869ca8515d4fbf25cf839d0409341fb30",
+      "source_sha256": "6541e3ba964c00722c831c70804bf645dc3941f98e2bf64cce6e821935caa28c",
+      "source_lf_sha256": "121bbd55cf4dc8e7d781231e3996456d6a4ac240b648dd058c24663e100d59da",
       "compiled": "panorama/layout/custom_game/sa_admin.vxml_c",
-      "compiled_sha256": "2124768b04ae59c8fd64256b795a1bde08588a24b9bd5dea2dcb9fbafe971488",
-      "bytes": 3829
+      "compiled_sha256": "13614bcfd50d14527bf100828c7b77483981f3b20cf3a9e25949b4223fc59f7b",
+      "bytes": 5820
     },
     {
       "source": "panorama/layout/custom_game/sa_notice.xml",
-      "source_sha256": "8b3ed8e34e664f7a1d863302614ee520ae11b422cf99e54ee11f2a4496191332",
-      "source_lf_sha256": "33ac9d40e925587b003f4f016309e019fa80453bbc8f34a5120412385cd445c4",
+      "source_sha256": "921bdbe5471080d9920b235d593a850fc343a18b906fd19a9e296bfd55b73bd8",
+      "source_lf_sha256": "ceecf96815f3ebfec6e1a1232acaca36e8f603c9ff0405badaf7eca6631a0e49",
       "compiled": "panorama/layout/custom_game/sa_notice.vxml_c",
-      "compiled_sha256": "e6517025525baa0eae2130fbc4554b5121d820e02ab299f30f6e726d7f8f4540",
-      "bytes": 1519
+      "compiled_sha256": "7c43e68f78831d04476f37ab4b12dd34e3ed6679809114155467f525828feac2",
+      "bytes": 1611
     },
     {
       "source": "panorama/styles/custom_game/sa_admin.css",
-      "source_sha256": "16982862c271d28ade7f7205429641f897a87be747b5706cfef9367a8b3cb110",
-      "source_lf_sha256": "1a4e1287888aeb6dfa9906760460219a2f5f5cfc06c2d7b2c7d38afa89ab9fc9",
+      "source_sha256": "616954ea31164d0d7f8d51ded0434fc39bd3afd944003b3ba89481f8dd12ac95",
+      "source_lf_sha256": "616954ea31164d0d7f8d51ded0434fc39bd3afd944003b3ba89481f8dd12ac95",
       "compiled": "panorama/styles/custom_game/sa_admin.vcss_c",
-      "compiled_sha256": "50ae8485db11ce5a3e1e76e640bd5341be0048149f14e2933ab0f8778ea19d39",
-      "bytes": 16849
+      "compiled_sha256": "f2812daa41d30d54db3631dafa76e3927fc8522d2a5e7bd60cce1d66c54e1e5e",
+      "bytes": 23345
     }
   ],
   "vpk": "resources/simpleadmin_hud/pak01.vpk",
-  "vpk_sha256": "cfb68c36a70054b88aa96073f6a264621d4302de51221c74472970017771bc65",
-  "vpk_bytes": 22382,
+  "vpk_sha256": "a6414ef3b11d6f198690b63a560ffbf1848ef55f146f6b996cd56f89d4ee35d5",
+  "vpk_bytes": 30961,
   "roundtrip_verified": true,
   "retail_delivery_verified": false
 }

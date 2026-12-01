@@ -303,8 +303,8 @@ public class HudGamePolicyTests
     [Fact]
     public void PlayerListUsesNamedTeamsAndReadableInitialsFallback()
     {
-        Assert.Equal("CT", GameHud.TeamLabel(3));
-        Assert.Equal("T", GameHud.TeamLabel(2));
+        Assert.Equal("Защита", GameHud.TeamLabel(3));
+        Assert.Equal("Атака", GameHud.TeamLabel(2));
         Assert.Equal("Наблюдатель", GameHud.TeamLabel(1));
         Assert.Equal("ВП", GameHud.PlayerInitials("Вася Пупкин"));
         Assert.Equal("NO", GameHud.PlayerInitials("Nord"));

@@ -3,114 +3,220 @@
   <Panel class="Canvas" hittest="false">
     <Panel id="sa_shade" class="Shade" hittest="false" />
     <Panel id="sa_panel" class="Window" hittest="false">
-      <Panel class="Header" hittest="false"><Panel class="Crest" hittest="false" /><Panel class="HeadCopy" hittest="false"><Label id="sa_context" class="Context" text="{s:text}" hittest="false" /><Label id="sa_title" class="Heading" text="{s:text}" hittest="false" /></Panel><Button id="sa_inbox" class="Nav Inbox"><Label id="sa_inbox_text" text="{s:text}" hittest="false" /></Button><Button id="sa_close" class="Close"><Panel class="Slash" hittest="false"/><Panel class="Backslash" hittest="false"/></Button></Panel>
+      <Panel class="Header" hittest="false"><Panel class="Crest" hittest="false" /><Panel class="HeadCopy" hittest="false"><Label id="sa_context" class="Context" text="{s:text}" hittest="false" /><Label id="sa_title" class="Heading" text="{s:text}" hittest="false" /></Panel><Button id="sa_inbox" class="Nav Inbox">
+          <Panel class="Bell" hittest="false" />
+          <Panel class="BellRim" hittest="false" />
+          <Panel class="BellClapper" hittest="false" />
+          <Panel id="sa_inbox_dot" class="InboxDot" hittest="false" />
+        </Button><Button id="sa_close" class="Close"><Panel class="Slash" hittest="false"/><Panel class="Backslash" hittest="false"/></Button></Panel>
       <Panel class="Content">
+        <Panel id="sa_tools" class="Toolbar" hittest="false">
+          <Button id="sa_tool_0" class="Nav Tool"><Label id="sa_tool_0_text" text="{s:text}" hittest="false" /></Button>
+          <Button id="sa_tool_1" class="Nav Tool"><Label id="sa_tool_1_text" text="{s:text}" hittest="false" /></Button>
+          <Button id="sa_tool_2" class="Nav Tool"><Label id="sa_tool_2_text" text="{s:text}" hittest="false" /></Button>
+          <Button id="sa_tool_3" class="Nav Tool"><Label id="sa_tool_3_text" text="{s:text}" hittest="false" /></Button>
+        </Panel>
+        <Button id="sa_search" class="Nav Search"><Label id="sa_search_text" text="{s:text}" hittest="false" /></Button>
+        <Panel id="sa_identity" class="Identity" hittest="false">
+          <Label class="IdentityKey" text="SteamID64" hittest="false" />
+          <Label id="sa_identity_value" class="IdentityValue" text="{s:text}" hittest="false" />
+        </Panel>
         <Panel id="sa_card_summary" class="Summary" hittest="false">
           <Label id="sa_card_summary_title" class="Name" text="{s:text}" hittest="false" />
           <Label id="sa_card_summary_detail" class="Detail" text="{s:text}" hittest="false" />
         </Panel>
+        <Panel id="sa_group_0" class="ActionGroup" hittest="false">
+          <Label class="ActionHeading" text="Модерация" hittest="false" />
+          <Panel class="ActionLine" hittest="false">
+            <Button id="sa_group_0_0" class="Nav Chip"><Label id="sa_group_0_0_text" text="{s:text}" hittest="false" /></Button>
+            <Button id="sa_group_0_1" class="Nav Chip"><Label id="sa_group_0_1_text" text="{s:text}" hittest="false" /></Button>
+            <Button id="sa_group_0_2" class="Nav Chip"><Label id="sa_group_0_2_text" text="{s:text}" hittest="false" /></Button>
+            <Button id="sa_group_0_3" class="Nav Chip"><Label id="sa_group_0_3_text" text="{s:text}" hittest="false" /></Button>
+          </Panel>
+          <Panel class="ActionLine" hittest="false">
+            <Button id="sa_group_0_4" class="Nav Chip"><Label id="sa_group_0_4_text" text="{s:text}" hittest="false" /></Button>
+            <Button id="sa_group_0_5" class="Nav Chip"><Label id="sa_group_0_5_text" text="{s:text}" hittest="false" /></Button>
+          </Panel>
+        </Panel>
+        <Panel id="sa_group_1" class="ActionGroup" hittest="false">
+          <Label class="ActionHeading" text="Действия" hittest="false" />
+          <Panel class="ActionLine" hittest="false">
+            <Button id="sa_group_1_0" class="Nav Chip"><Label id="sa_group_1_0_text" text="{s:text}" hittest="false" /></Button>
+            <Button id="sa_group_1_1" class="Nav Chip"><Label id="sa_group_1_1_text" text="{s:text}" hittest="false" /></Button>
+            <Button id="sa_group_1_2" class="Nav Chip"><Label id="sa_group_1_2_text" text="{s:text}" hittest="false" /></Button>
+            <Button id="sa_group_1_3" class="Nav Chip"><Label id="sa_group_1_3_text" text="{s:text}" hittest="false" /></Button>
+          </Panel>
+          <Panel class="ActionLine" hittest="false">
+            <Button id="sa_group_1_4" class="Nav Chip"><Label id="sa_group_1_4_text" text="{s:text}" hittest="false" /></Button>
+            <Button id="sa_group_1_5" class="Nav Chip"><Label id="sa_group_1_5_text" text="{s:text}" hittest="false" /></Button>
+          </Panel>
+        </Panel>
+        <Panel id="sa_group_2" class="ActionGroup" hittest="false">
+          <Label class="ActionHeading" text="Информация" hittest="false" />
+          <Panel class="ActionLine" hittest="false">
+            <Button id="sa_group_2_0" class="Nav Chip"><Label id="sa_group_2_0_text" text="{s:text}" hittest="false" /></Button>
+            <Button id="sa_group_2_1" class="Nav Chip"><Label id="sa_group_2_1_text" text="{s:text}" hittest="false" /></Button>
+            <Button id="sa_group_2_2" class="Nav Chip"><Label id="sa_group_2_2_text" text="{s:text}" hittest="false" /></Button>
+          </Panel>
+          <Panel class="ActionLine" hittest="false">
+            <Button id="sa_group_2_3" class="Nav Chip"><Label id="sa_group_2_3_text" text="{s:text}" hittest="false" /></Button>
+            <Button id="sa_group_2_4" class="Nav Chip"><Label id="sa_group_2_4_text" text="{s:text}" hittest="false" /></Button>
+            <Button id="sa_group_2_5" class="Nav Chip"><Label id="sa_group_2_5_text" text="{s:text}" hittest="false" /></Button>
+          </Panel>
+        </Panel>
         <Panel id="sa_0_rows" class="Rows" hittest="false">
           <Panel class="Pair" hittest="false">
             <Button id="sa_0_0" class="Row">
-              <Panel id="sa_0_0_icon" class="TileIcon" hittest="false"/>
+              <Panel class="IconWell" hittest="false"><Panel id="sa_0_0_icon" class="TileIcon" hittest="false"/></Panel>
+              <Label id="sa_0_0_initials" class="Initials" text="{s:text}" hittest="false" />
               <Panel class="RowCopy" hittest="false"><Label id="sa_0_0_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_0_0_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
               <Label id="sa_0_0_badge" class="Badge" text="{s:text}" hittest="false" />
+              <Label id="sa_0_0_trailing" class="Trailing" text="{s:text}" hittest="false" />
+              <Label id="sa_0_0_arrow" class="Chevron" text="›" hittest="false" />
             </Button>
             <Button id="sa_0_1" class="Row">
-              <Panel id="sa_0_1_icon" class="TileIcon" hittest="false"/>
+              <Panel class="IconWell" hittest="false"><Panel id="sa_0_1_icon" class="TileIcon" hittest="false"/></Panel>
+              <Label id="sa_0_1_initials" class="Initials" text="{s:text}" hittest="false" />
               <Panel class="RowCopy" hittest="false"><Label id="sa_0_1_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_0_1_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
               <Label id="sa_0_1_badge" class="Badge" text="{s:text}" hittest="false" />
+              <Label id="sa_0_1_trailing" class="Trailing" text="{s:text}" hittest="false" />
+              <Label id="sa_0_1_arrow" class="Chevron" text="›" hittest="false" />
             </Button>
           </Panel>
           <Panel class="Pair" hittest="false">
             <Button id="sa_0_2" class="Row">
-              <Panel id="sa_0_2_icon" class="TileIcon" hittest="false"/>
+              <Panel class="IconWell" hittest="false"><Panel id="sa_0_2_icon" class="TileIcon" hittest="false"/></Panel>
+              <Label id="sa_0_2_initials" class="Initials" text="{s:text}" hittest="false" />
               <Panel class="RowCopy" hittest="false"><Label id="sa_0_2_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_0_2_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
               <Label id="sa_0_2_badge" class="Badge" text="{s:text}" hittest="false" />
+              <Label id="sa_0_2_trailing" class="Trailing" text="{s:text}" hittest="false" />
+              <Label id="sa_0_2_arrow" class="Chevron" text="›" hittest="false" />
             </Button>
             <Button id="sa_0_3" class="Row">
-              <Panel id="sa_0_3_icon" class="TileIcon" hittest="false"/>
+              <Panel class="IconWell" hittest="false"><Panel id="sa_0_3_icon" class="TileIcon" hittest="false"/></Panel>
+              <Label id="sa_0_3_initials" class="Initials" text="{s:text}" hittest="false" />
               <Panel class="RowCopy" hittest="false"><Label id="sa_0_3_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_0_3_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
               <Label id="sa_0_3_badge" class="Badge" text="{s:text}" hittest="false" />
+              <Label id="sa_0_3_trailing" class="Trailing" text="{s:text}" hittest="false" />
+              <Label id="sa_0_3_arrow" class="Chevron" text="›" hittest="false" />
             </Button>
           </Panel>
           <Panel class="Pair" hittest="false">
             <Button id="sa_0_4" class="Row">
-              <Panel id="sa_0_4_icon" class="TileIcon" hittest="false"/>
+              <Panel class="IconWell" hittest="false"><Panel id="sa_0_4_icon" class="TileIcon" hittest="false"/></Panel>
+              <Label id="sa_0_4_initials" class="Initials" text="{s:text}" hittest="false" />
               <Panel class="RowCopy" hittest="false"><Label id="sa_0_4_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_0_4_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
               <Label id="sa_0_4_badge" class="Badge" text="{s:text}" hittest="false" />
+              <Label id="sa_0_4_trailing" class="Trailing" text="{s:text}" hittest="false" />
+              <Label id="sa_0_4_arrow" class="Chevron" text="›" hittest="false" />
             </Button>
             <Button id="sa_0_5" class="Row">
-              <Panel id="sa_0_5_icon" class="TileIcon" hittest="false"/>
+              <Panel class="IconWell" hittest="false"><Panel id="sa_0_5_icon" class="TileIcon" hittest="false"/></Panel>
+              <Label id="sa_0_5_initials" class="Initials" text="{s:text}" hittest="false" />
               <Panel class="RowCopy" hittest="false"><Label id="sa_0_5_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_0_5_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
               <Label id="sa_0_5_badge" class="Badge" text="{s:text}" hittest="false" />
+              <Label id="sa_0_5_trailing" class="Trailing" text="{s:text}" hittest="false" />
+              <Label id="sa_0_5_arrow" class="Chevron" text="›" hittest="false" />
             </Button>
           </Panel>
           <Panel class="Pair" hittest="false">
             <Button id="sa_0_6" class="Row">
-              <Panel id="sa_0_6_icon" class="TileIcon" hittest="false"/>
+              <Panel class="IconWell" hittest="false"><Panel id="sa_0_6_icon" class="TileIcon" hittest="false"/></Panel>
+              <Label id="sa_0_6_initials" class="Initials" text="{s:text}" hittest="false" />
               <Panel class="RowCopy" hittest="false"><Label id="sa_0_6_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_0_6_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
               <Label id="sa_0_6_badge" class="Badge" text="{s:text}" hittest="false" />
+              <Label id="sa_0_6_trailing" class="Trailing" text="{s:text}" hittest="false" />
+              <Label id="sa_0_6_arrow" class="Chevron" text="›" hittest="false" />
             </Button>
             <Button id="sa_0_7" class="Row">
-              <Panel id="sa_0_7_icon" class="TileIcon" hittest="false"/>
+              <Panel class="IconWell" hittest="false"><Panel id="sa_0_7_icon" class="TileIcon" hittest="false"/></Panel>
+              <Label id="sa_0_7_initials" class="Initials" text="{s:text}" hittest="false" />
               <Panel class="RowCopy" hittest="false"><Label id="sa_0_7_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_0_7_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
               <Label id="sa_0_7_badge" class="Badge" text="{s:text}" hittest="false" />
+              <Label id="sa_0_7_trailing" class="Trailing" text="{s:text}" hittest="false" />
+              <Label id="sa_0_7_arrow" class="Chevron" text="›" hittest="false" />
             </Button>
           </Panel>
         </Panel>
         <Panel id="sa_1_rows" class="Rows" hittest="false">
           <Panel class="Pair" hittest="false">
             <Button id="sa_1_0" class="Row">
-              <Panel id="sa_1_0_icon" class="TileIcon" hittest="false"/>
+              <Panel class="IconWell" hittest="false"><Panel id="sa_1_0_icon" class="TileIcon" hittest="false"/></Panel>
+              <Label id="sa_1_0_initials" class="Initials" text="{s:text}" hittest="false" />
               <Panel class="RowCopy" hittest="false"><Label id="sa_1_0_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_1_0_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
               <Label id="sa_1_0_badge" class="Badge" text="{s:text}" hittest="false" />
+              <Label id="sa_1_0_trailing" class="Trailing" text="{s:text}" hittest="false" />
+              <Label id="sa_1_0_arrow" class="Chevron" text="›" hittest="false" />
             </Button>
             <Button id="sa_1_1" class="Row">
-              <Panel id="sa_1_1_icon" class="TileIcon" hittest="false"/>
+              <Panel class="IconWell" hittest="false"><Panel id="sa_1_1_icon" class="TileIcon" hittest="false"/></Panel>
+              <Label id="sa_1_1_initials" class="Initials" text="{s:text}" hittest="false" />
               <Panel class="RowCopy" hittest="false"><Label id="sa_1_1_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_1_1_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
               <Label id="sa_1_1_badge" class="Badge" text="{s:text}" hittest="false" />
+              <Label id="sa_1_1_trailing" class="Trailing" text="{s:text}" hittest="false" />
+              <Label id="sa_1_1_arrow" class="Chevron" text="›" hittest="false" />
             </Button>
           </Panel>
           <Panel class="Pair" hittest="false">
             <Button id="sa_1_2" class="Row">
-              <Panel id="sa_1_2_icon" class="TileIcon" hittest="false"/>
+              <Panel class="IconWell" hittest="false"><Panel id="sa_1_2_icon" class="TileIcon" hittest="false"/></Panel>
+              <Label id="sa_1_2_initials" class="Initials" text="{s:text}" hittest="false" />
               <Panel class="RowCopy" hittest="false"><Label id="sa_1_2_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_1_2_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
               <Label id="sa_1_2_badge" class="Badge" text="{s:text}" hittest="false" />
+              <Label id="sa_1_2_trailing" class="Trailing" text="{s:text}" hittest="false" />
+              <Label id="sa_1_2_arrow" class="Chevron" text="›" hittest="false" />
             </Button>
             <Button id="sa_1_3" class="Row">
-              <Panel id="sa_1_3_icon" class="TileIcon" hittest="false"/>
+              <Panel class="IconWell" hittest="false"><Panel id="sa_1_3_icon" class="TileIcon" hittest="false"/></Panel>
+              <Label id="sa_1_3_initials" class="Initials" text="{s:text}" hittest="false" />
               <Panel class="RowCopy" hittest="false"><Label id="sa_1_3_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_1_3_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
               <Label id="sa_1_3_badge" class="Badge" text="{s:text}" hittest="false" />
+              <Label id="sa_1_3_trailing" class="Trailing" text="{s:text}" hittest="false" />
+              <Label id="sa_1_3_arrow" class="Chevron" text="›" hittest="false" />
             </Button>
           </Panel>
           <Panel class="Pair" hittest="false">
             <Button id="sa_1_4" class="Row">
-              <Panel id="sa_1_4_icon" class="TileIcon" hittest="false"/>
+              <Panel class="IconWell" hittest="false"><Panel id="sa_1_4_icon" class="TileIcon" hittest="false"/></Panel>
+              <Label id="sa_1_4_initials" class="Initials" text="{s:text}" hittest="false" />
               <Panel class="RowCopy" hittest="false"><Label id="sa_1_4_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_1_4_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
               <Label id="sa_1_4_badge" class="Badge" text="{s:text}" hittest="false" />
+              <Label id="sa_1_4_trailing" class="Trailing" text="{s:text}" hittest="false" />
+              <Label id="sa_1_4_arrow" class="Chevron" text="›" hittest="false" />
             </Button>
             <Button id="sa_1_5" class="Row">
-              <Panel id="sa_1_5_icon" class="TileIcon" hittest="false"/>
+              <Panel class="IconWell" hittest="false"><Panel id="sa_1_5_icon" class="TileIcon" hittest="false"/></Panel>
+              <Label id="sa_1_5_initials" class="Initials" text="{s:text}" hittest="false" />
               <Panel class="RowCopy" hittest="false"><Label id="sa_1_5_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_1_5_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
               <Label id="sa_1_5_badge" class="Badge" text="{s:text}" hittest="false" />
+              <Label id="sa_1_5_trailing" class="Trailing" text="{s:text}" hittest="false" />
+              <Label id="sa_1_5_arrow" class="Chevron" text="›" hittest="false" />
             </Button>
           </Panel>
           <Panel class="Pair" hittest="false">
             <Button id="sa_1_6" class="Row">
-              <Panel id="sa_1_6_icon" class="TileIcon" hittest="false"/>
+              <Panel class="IconWell" hittest="false"><Panel id="sa_1_6_icon" class="TileIcon" hittest="false"/></Panel>
+              <Label id="sa_1_6_initials" class="Initials" text="{s:text}" hittest="false" />
               <Panel class="RowCopy" hittest="false"><Label id="sa_1_6_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_1_6_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
               <Label id="sa_1_6_badge" class="Badge" text="{s:text}" hittest="false" />
+              <Label id="sa_1_6_trailing" class="Trailing" text="{s:text}" hittest="false" />
+              <Label id="sa_1_6_arrow" class="Chevron" text="›" hittest="false" />
             </Button>
             <Button id="sa_1_7" class="Row">
-              <Panel id="sa_1_7_icon" class="TileIcon" hittest="false"/>
+              <Panel class="IconWell" hittest="false"><Panel id="sa_1_7_icon" class="TileIcon" hittest="false"/></Panel>
+              <Label id="sa_1_7_initials" class="Initials" text="{s:text}" hittest="false" />
               <Panel class="RowCopy" hittest="false"><Label id="sa_1_7_title" class="Name" text="{s:text}" hittest="false"/><Label id="sa_1_7_detail" class="Detail" text="{s:text}" hittest="false"/></Panel>
               <Label id="sa_1_7_badge" class="Badge" text="{s:text}" hittest="false" />
+              <Label id="sa_1_7_trailing" class="Trailing" text="{s:text}" hittest="false" />
+              <Label id="sa_1_7_arrow" class="Chevron" text="›" hittest="false" />
             </Button>
           </Panel>
         </Panel>
         <Panel id="sa_summary" class="Summary" hittest="false">
-          <Label id="sa_summary_title" class="Name" text="{s:text}" hittest="false" />
+          <Panel class="SummaryHeader" hittest="false">
+            <Label id="sa_summary_title" class="SummaryTitle" text="{s:text}" hittest="false" />
+            <Label id="sa_summary_total" class="Trailing SummaryTotal" text="{s:text}" hittest="false" />
+          </Panel>
           <Panel id="sa_progress" class="Progress" hittest="false">
             <Panel id="sa_progress_fill" class="ProgressFill" hittest="false" />
           </Panel>

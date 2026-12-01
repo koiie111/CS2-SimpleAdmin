@@ -48,15 +48,25 @@ layout = ET.parse(ASSETS / "panorama/layout/custom_game/sa_admin.xml")
 ids = [node.get("id") for node in layout.iter() if node.get("id")]
 assert len(ids) == len(set(ids))
 assert {
-    "sa_inbox", "sa_inbox_text", "sa_close", "sa_shade", "sa_card_summary",
-    "sa_summary_title", "sa_summary_detail", "sa_progress", "sa_progress_fill",
+    "sa_inbox", "sa_inbox_dot", "sa_close", "sa_shade", "sa_card_summary",
+    "sa_summary_title", "sa_summary_detail", "sa_summary_total", "sa_progress", "sa_progress_fill",
     "sa_card_summary_title", "sa_card_summary_detail",
     "sa_status", "sa_status_text", "sa_return", "sa_primary", "sa_primary_text",
+    "sa_search", "sa_search_text", "sa_tools", "sa_identity", "sa_identity_value",
 } <= set(ids)
+for tool in range(4):
+    assert {f"sa_tool_{tool}", f"sa_tool_{tool}_text"} <= set(ids)
+for group in range(3):
+    assert f"sa_group_{group}" in ids
+    for action in range(6):
+        prefix = f"sa_group_{group}_{action}"
+        assert {prefix, prefix + "_text"} <= set(ids)
 for bank in range(2):
     for row in range(8):
         prefix = f"sa_{bank}_{row}"
-        assert {prefix, prefix + "_title", prefix + "_detail", prefix + "_icon", prefix + "_badge"} <= set(ids)
+        assert {prefix, *(prefix + suffix for suffix in (
+            "_title", "_detail", "_icon", "_badge", "_initials", "_trailing", "_arrow"
+        ))} <= set(ids)
 notice = ET.parse(ASSETS / "panorama/layout/custom_game/sa_notice.xml")
 assert all(node.get("hittest") == "false" for node in notice.iter() if node.tag in {"Panel", "Label"})
 print(f"Verified {len(entries)} compiled HUD assets, menu rows and non-interactive notification")
