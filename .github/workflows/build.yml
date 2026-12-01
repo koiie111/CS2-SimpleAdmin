@@ -73,6 +73,12 @@ jobs:
           cp -r resources/simpleadmin_hud "${{ env.OUTPUT_PATH }}/optional/"
           cp CS2-SimpleAdmin/3rd_party/MenuManagerApi.dll "${{ env.OUTPUT_PATH }}/optional/"
           cp -r ${{ env.TMP_PATH }}/${{ env.PROJECT_NAME_CS2_SIMPLEADMINAPI }}/* ${{ env.OUTPUT_PATH }}/shared/CS2-SimpleAdminApi/
+          # Keep the HUD provider registry and all external modules on the same shared API.
+          for plugin in CS2-SimpleAdmin CS2-SimpleAdmin_FunCommands CS2-SimpleAdmin_StealthModule; do
+            rm -f -- "${{ env.OUTPUT_PATH }}/plugins/$plugin/CS2-SimpleAdminApi.dll"
+          done
+          test -f "${{ env.OUTPUT_PATH }}/shared/CS2-SimpleAdminApi/CS2-SimpleAdminApi.dll"
+          test "$(find "${{ env.OUTPUT_PATH }}" -name CS2-SimpleAdminApi.dll | wc -l)" -eq 1
 
       - name: Zip Main Build Output
         run: zip -r CS2-SimpleAdmin-${{ steps.get_version.outputs.VERSION }}.zip ${{ env.OUTPUT_PATH }}
