@@ -126,11 +126,12 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
         // BEST PRACTICE: Use event + fallback to handle both normal load and hot reload
         _sharedApi.OnSimpleAdminReady += RegisterFunMenus;
         RegisterFunMenus(); // Fallback for hot reload case
+        UpdateEffectsTimer();
     }
 
     public override void Unload(bool hotReload)
     {
-        ClearEffects();
+        StopEffectsTimer();
         if (_sharedApi == null) return;
 
         // Unregister commands
@@ -468,6 +469,11 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
             return;
         }
 
+        StopEffectsTimer();
+    }
+
+    private void StopEffectsTimer()
+    {
         if (_effectsTimer is not { } timer) return;
         _effectsTimer = null;
         // BasePlugin disposes everything still in Timers, so it must not see the timer we kill here.
