@@ -23,6 +23,8 @@ public partial class CS2_SimpleAdmin_FunCommands : ICustomRoundHud
     private long _nextProposal;
 
     private RoundMode? _scheduledMode;
+    private bool CustomRoundBusy =>
+        _scheduledMode != null || _ballot != null || _activeMode != null || _equipmentReset != null;
     private bool _intermission;
     private readonly Dictionary<int,(ulong SteamId,long Version)> _openVotes = [];
     private static readonly Dictionary<string,string> ModeDescriptions = new() {
@@ -58,7 +60,8 @@ public partial class CS2_SimpleAdmin_FunCommands : ICustomRoundHud
     public string Schedule(CCSPlayerController player,string id)
     {
         if(_sharedApi?.CuratorRoundAccess(player)!=true || !_roundModes.TryGetValue(id,out var mode)) return "Действие недоступно";
-        if(!LiveMatch() || _roundsPlayed>=Config.CustomRounds.MaxPerMap || _ballot!=null || _scheduledMode!=null || _activeMode!=null) return "Раунд сейчас недоступен";
+        if (CustomRoundBusy || _roundsPlayed >= Config.CustomRounds.MaxPerMap || !LiveMatch())
+            return "Раунд сейчас недоступен";
         _scheduledMode=mode;
         _sharedApi.LogCommand(player,"customround direct "+id);
         return RoundName(mode)+" · назначен на следующий раунд";
@@ -128,7 +131,7 @@ public partial class CS2_SimpleAdmin_FunCommands : ICustomRoundHud
 
         var options = Config.CustomRounds;
         if (_roundsPlayed >= options.MaxPerMap) { command.ReplyToCommand(Localizer["cr_limit"]); return; }
-        if (_scheduledMode != null || _ballot != null || _activeMode != null || _equipmentReset != null || Environment.TickCount64 < _nextProposal)
+        if (CustomRoundBusy || Environment.TickCount64 < _nextProposal)
         {
             command.ReplyToCommand(Localizer["cr_busy"]);
             return;

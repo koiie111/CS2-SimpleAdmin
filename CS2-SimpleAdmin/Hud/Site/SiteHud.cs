@@ -60,8 +60,9 @@ internal static class SiteHud
 
     private static HudSiteSchedule _schedule = new();
     private static JsonElement _closeReasons;
-    public static DateTime RulesLoadedAt { get; private set; }
-    public static IReadOnlyList<HudSiteRule> RulesSnapshot { get; private set; } = [];
+    // Null until the first successful response. An empty catalogue is a valid site policy.
+    private static volatile HudSiteRule[]? _rulesSnapshot;
+    public static IReadOnlyList<HudSiteRule>? RulesSnapshot => _rulesSnapshot;
 
     public static void Initialize(HudSiteOptions options)
     {
@@ -95,8 +96,7 @@ internal static class SiteHud
             recipient.Stop.Cancel();
         Recipients.Clear();
         Views.Clear();
-        RulesSnapshot = [];
-        RulesLoadedAt = default;
+        _rulesSnapshot = null;
     }
 
     public static void Track(CCSPlayerController player)
@@ -955,9 +955,8 @@ internal static class SiteHud
             )
         );
 
-    private static void StoreRules(JsonElement data)
-    {
-        RulesSnapshot = Items(data, "rules")
+    private static HudSiteRule[] ParseRules(JsonElement data) =>
+        data.GetProperty("rules").EnumerateArray()
             .Select(r => new HudSiteRule(
                 (int)Id(r),
                 Text(r, "section"),
@@ -977,8 +976,8 @@ internal static class SiteHud
                 Text(r, "number")
             ))
             .ToArray();
-        RulesLoadedAt = DateTime.UtcNow;
-    }
+
+    internal static void StoreRules(JsonElement data) => _rulesSnapshot = ParseRules(data);
 
     public static void RefreshRules(CCSPlayerController player, Action done) =>
         Request(player, "rules.list", null, data =>
@@ -989,7 +988,7 @@ internal static class SiteHud
 
     private static void Rules(CCSPlayerController p, Action back)
     {
-        var snapshot = RulesSnapshot;
+        var snapshot = RulesSnapshot ?? [];
         Show(
             p,
             "Правила CS2",
@@ -1070,6 +1069,7 @@ internal static class SiteHud
                     if (actor != null)
                         try
                         {
+                            var previousRules = RulesSnapshot;
                             var data = await client
                                 .Call(
                                     "rules.list",
@@ -1078,8 +1078,13 @@ internal static class SiteHud
                                     actor.Stop.Token
                                 )
                                 .ConfigureAwait(false);
-                            if (!actor.Stop.IsCancellationRequested)
-                                StoreRules(data);
+                            var rules = ParseRules(data);
+                            await runtime.PostAsync(() =>
+                            {
+                                // A confirmation may have fetched newer rules during this poll.
+                                if (!actor.Stop.IsCancellationRequested && ReferenceEquals(previousRules, RulesSnapshot))
+                                    _rulesSnapshot = rules;
+                            }).ConfigureAwait(false);
                         }
                         catch (OperationCanceledException) { }
                         catch (Exception) { }

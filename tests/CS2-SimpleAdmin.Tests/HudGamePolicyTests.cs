@@ -1,4 +1,6 @@
 ﻿using CS2_SimpleAdmin.Hud.Game;
+using CS2_SimpleAdmin.Hud.Site;
+using System.Text.Json;
 
 namespace CS2_SimpleAdmin.Tests;
 
@@ -110,6 +112,39 @@ public class HudGamePolicyTests
                 new { PlayerSteamID = steam }
             )
         );
+    }
+
+    [Fact]
+    public void SitePolicySurvivesFailedRefreshAndAnEmptyRevisionWithdrawsItsSanctions()
+    {
+        using var online = JsonDocument.Parse("""
+            {"rules":[{"id":42,"number":"3.6","section":"Баны","text":"Правило","source_hash":"hash",
+              "actions":[{"type":"ban","key":"ban-grief","label":"Грифинг","durations":[60],
+                          "hash":"hash","version":2,"current":true}]}]}
+            """);
+        using var invalid = JsonDocument.Parse("""{"rules":null}""");
+        using var empty = JsonDocument.Parse("""{"rules":[]}""");
+        try
+        {
+            var offline = HudRules.For("ban").First();
+            SiteHud.StoreRules(online.RootElement);
+            var selected = Assert.Single(HudRules.For("ban"));
+            Assert.Equal(42, selected.RuleId);
+            Assert.False(HudRules.IsCurrent(offline));
+
+            Assert.Throws<InvalidOperationException>(() => SiteHud.StoreRules(invalid.RootElement));
+            Assert.True(HudRules.IsCurrent(selected));
+            Assert.Equal(new[] { 60 }, HudRules.Times(Assert.Single(HudRules.For("ban"))));
+
+            SiteHud.StoreRules(empty.RootElement);
+            Assert.Empty(HudRules.For("ban"));
+            Assert.False(HudRules.IsCurrent(selected));
+            Assert.False(HudRules.IsCurrent(offline));
+        }
+        finally
+        {
+            SiteHud.Shutdown();
+        }
     }
 
     [Fact]

@@ -1,10 +1,46 @@
 using System.Text.Json;
 using CS2_SimpleAdmin_FunCommands;
+using CS2_SimpleAdminApi;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using FunCommands = CS2_SimpleAdmin_FunCommands.CS2_SimpleAdmin_FunCommands;
 
 namespace CS2_SimpleAdmin.Tests;
 
 public class CustomRoundsTests
 {
+    public class CuratorApi : DispatchProxy
+    {
+        protected override object? Invoke(MethodInfo? method, object?[]? args) =>
+            method?.Name == nameof(ICS2_SimpleAdminApi.CuratorRoundAccess)
+                ? true
+                : throw new InvalidOperationException(method?.Name);
+    }
+
+    [Fact]
+    public void DirectSchedulingKeepsThePreviousWeaponResetUntilOrdinaryEquipmentIsIssued()
+    {
+        // Drive the post-round window without starting the native BasePlugin or reading a live ConVar.
+        var plugin = (FunCommands)RuntimeHelpers.GetUninitializedObject(typeof(FunCommands));
+        plugin.Config = new Config { CustomRounds = new() { MaxPerMap = 2 } };
+        FieldInfo Field(string name) =>
+            typeof(FunCommands).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var reset = new RoundSettings();
+        Field("_equipmentReset").SetValue(plugin, reset);
+        Field("_roundsPlayed").SetValue(plugin, 1);
+        Field("_roundModes").SetValue(plugin, new Dictionary<string, RoundMode>
+        {
+            ["deagle"] = new("deagle", "Deagle", true, []),
+        });
+        Field("_sharedApi").SetValue(plugin, DispatchProxy.Create<ICS2_SimpleAdminApi, CuratorApi>());
+
+        Assert.Equal("Раунд сейчас недоступен", plugin.Schedule(null!, "deagle"));
+        Assert.Null(Field("_scheduledMode").GetValue(plugin));
+        Assert.Same(reset, Field("_equipmentReset").GetValue(plugin));
+        plugin.OnCustomRoundPoststart(null!, null!);
+        Assert.Null(Field("_equipmentReset").GetValue(plugin));
+    }
+
     [Fact]
     public void StrictMajorityUsesOriginalElectorateAndEachSteamIdOnce()
     {

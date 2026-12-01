@@ -115,7 +115,7 @@ public partial class CS2_SimpleAdmin
     }
 
     // The native disconnect still has the slot when player_disconnect has lost its controller.
-    private static void ResetPanorama() { Hud.AdminHud.Reset(); Hud.Site.SiteHud.ResetMap(); }
+    private static void ResetPanorama() { Hud.AdminHud.Reset(keepLegacy: true); Hud.Site.SiteHud.ResetMap(); }
 
     internal static void ClearDisconnectedSilentSlot(int slot)
     {

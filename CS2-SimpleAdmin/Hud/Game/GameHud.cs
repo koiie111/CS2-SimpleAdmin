@@ -148,7 +148,7 @@ public static partial class GameHud
     private static void Rules(CCSPlayerController p)
     {
         var snapshot = SiteHud.RulesSnapshot;
-        if (snapshot.Count > 0)
+        if (snapshot != null)
         {
             Render(
                 p,

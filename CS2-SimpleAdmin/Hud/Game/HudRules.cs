@@ -306,23 +306,21 @@ internal static class HudRules
             false
         ),
     ];
-    public static bool UsingLive =>
-        SiteHud.RulesLoadedAt != DateTime.MinValue
-        && DateTime.UtcNow - SiteHud.RulesLoadedAt < TimeSpan.FromMinutes(2);
     public static string SourceLabel =>
-        UsingLive
+        SiteHud.RulesSnapshot != null
             ? "Основания и сроки с сайта"
             : "Санкции по правилам · снимок 01.12.2026 (сайт недоступен)";
 
     public static IEnumerable<HudRule> For(string kind)
     {
-        if (!UsingLive)
+        var rules = SiteHud.RulesSnapshot;
+        if (rules == null)
             return Snapshot.Where(r =>
                 kind == "silence" ? r.Id.StartsWith("2.")
                 : kind == "ban" ? r.Id.StartsWith("3.")
                 : r.Id is "3.5" or "3.6" or "3.10"
             );
-        return SiteHud.RulesSnapshot.SelectMany(rule =>
+        return rules.SelectMany(rule =>
             rule.Actions.Where(action =>
                     action.Type == kind && action.Current && action.Hash == rule.SourceHash
                 )
@@ -342,11 +340,10 @@ internal static class HudRules
 
     public static bool IsCurrent(HudRule selected)
     {
+        var rules = SiteHud.RulesSnapshot;
         if (selected.RuleId == 0)
-            return !UsingLive;
-        if (!UsingLive)
-            return false;
-        var rule = SiteHud.RulesSnapshot.FirstOrDefault(r => r.Id == selected.RuleId);
+            return rules == null;
+        var rule = rules?.FirstOrDefault(r => r.Id == selected.RuleId);
         return MatchesPolicy(selected, rule);
     }
 

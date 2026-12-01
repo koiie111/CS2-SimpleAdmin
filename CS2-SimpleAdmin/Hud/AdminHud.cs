@@ -101,7 +101,9 @@ internal static class AdminHud
             });
         fallback.AddMenuOption("Закрыть", (p, _) =>
         {
-            Forget(p.Slot);
+            if (Version(p) != version)
+                return;
+            CloseChatView(p.Slot);
             CounterStrikeSharp.API.Modules.Menu.MenuManager.CloseActiveMenu(p);
         });
         fallback.Open(player);
@@ -212,22 +214,28 @@ internal static class AdminHud
             prompt.Timeout.Kill();
     }
 
-    internal static void Forget(int slot)
+    internal static void CloseChatView(int slot)
     {
         Game.GameHud.Forget(slot);
         ClearPrompt(slot);
-        Legacy.Remove(slot);
         ChatViews.Remove(slot);
-        ConsumedChatTicks.Remove(slot);
     }
 
-    internal static void Reset()
+    internal static void Forget(int slot)
+    {
+        CloseChatView(slot);
+        ConsumedChatTicks.Remove(slot);
+        Legacy.Remove(slot);
+    }
+
+    internal static void Reset(bool keepLegacy = false)
     {
         Game.GameHud.Reset();
         foreach (var prompt in Prompts.Values)
             prompt.Timeout.Kill();
         Prompts.Clear();
-        Legacy.Clear();
+        if (!keepLegacy)
+            Legacy.Clear();
         ChatViews.Clear();
         ConsumedChatTicks.Clear();
         Surface?.CloseAll();
