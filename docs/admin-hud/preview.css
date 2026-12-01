@@ -681,12 +681,19 @@ a {
   padding: 8px 0;
   border-bottom: 1px solid #384043;
 }
-.command-alternatives {
-  display: flex;
-  gap: 8px;
+.command-examples {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
   align-items: baseline;
+  gap: 2px 12px;
+  margin: 0;
+}
+.command-examples dt {
   color: #a7b3b0;
   font-size: 13px;
+}
+.command-examples dd {
+  margin: 0;
 }
 .command-help code {
   color: #c2cfc8;

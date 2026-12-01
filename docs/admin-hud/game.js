@@ -804,8 +804,8 @@ function renderGame(v) {
       row("Справка по командам", "journal-text", () => go("help"));
       return;
     case "help":
-      head("Справка по командам", "Чат (!) · Консоль (css_)");
-      if (!v.index) intro("Для действий с игроком введите короткую команду и выберите игрока в меню.");
+      head("Справка по командам");
+      if (!v.index) intro("Короткая команда в чате открывает выбор игрока.");
       pageItems(
         Object.entries(actions).filter(
           ([key, a]) =>
@@ -817,14 +817,17 @@ function renderGame(v) {
         ([key, a]) => {
           const entry = el("article", "command-help");
           entry.append(el("strong", "", a.section === "offline" ? a.label + " по SteamID" : a.label));
-          if (opensPlayerPicker(key)) {
-            const line = el("div", "command-alternatives");
-            line.append(el("code", "", "!" + key), el("span", "", "или"), el("code", "", "css_" + key));
-            entry.append(line);
-          } else {
-            const args = a.exampleArgs ? " " + a.exampleArgs : "";
-            entry.append(el("code", "", "!" + key + args), el("code", "", "css_" + key + args));
+          const args = a.exampleArgs ? " " + a.exampleArgs : "";
+          const examples = el("dl", "command-examples");
+          for (const [label, command] of [
+            ["В чате", "!" + key + (opensPlayerPicker(key) ? "" : args)],
+            ["В консоли", "css_" + key + args],
+          ]) {
+            const value = el("dd");
+            value.append(el("code", "", command));
+            examples.append(el("dt", "", label), value);
           }
+          entry.append(examples);
           body().append(entry);
         },
         4,

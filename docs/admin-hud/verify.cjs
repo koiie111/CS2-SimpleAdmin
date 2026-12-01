@@ -154,16 +154,15 @@ const dir = __dirname;
       .locator(".command-help")
       .filter({ has: page.getByText("Замутить", { exact: true }) })
       .first();
-    const shortcuts = await silenceHelp.locator("code").allTextContents();
-    assert.deepEqual(shortcuts, ["!silence", "css_silence"]);
+    const examples = await silenceHelp.locator("code").allTextContents();
+    assert.deepEqual(await silenceHelp.locator("dt").allTextContents(), ["В чате", "В консоли"]);
+    assert.deepEqual(examples, ["!silence", 'css_silence "Nord" 60 "2.8 · Реклама или спам"']);
     await shot("help");
-    for (const command of shortcuts) {
-      await quick(command);
-      assert.equal(await text("#heading"), "Выберите игрока");
-      await card("Nord");
-      assert.equal(await text("#heading"), "Замутить");
-      assert.deepEqual(await availablePeriods(), periods);
-    }
+    await quick(examples[0]);
+    assert.equal(await text("#heading"), "Выберите игрока");
+    await card("Nord");
+    assert.equal(await text("#heading"), "Замутить");
+    assert.deepEqual(await availablePeriods(), periods);
     await home();
     await card("Репорты");
     await click("Взять следующий");
@@ -392,7 +391,18 @@ const dir = __dirname;
       for (const row of await page.locator(".command-help").all()) {
         const [chat, consoleCommand] = await row.locator("code").allTextContents();
         assert.match(chat, /^!\w+(?: |$)/);
-        assert.equal(consoleCommand, "css_" + chat.slice(1));
+        assert.deepEqual(await row.locator("dt").allTextContents(), ["В чате", "В консоли"]);
+        const key = chat.slice(1).split(" ")[0];
+        const expected = await page.evaluate(
+          (k) => ({
+            args: actions[k].exampleArgs,
+            picker: opensPlayerPicker(k),
+          }),
+          key,
+        );
+        const suffix = expected.args ? " " + expected.args : "";
+        assert.equal(consoleCommand, "css_" + key + suffix);
+        assert.equal(chat, "!" + key + (expected.picker ? "" : suffix));
         commands.push(consoleCommand);
       }
       const next = page.getByRole("button", { name: "Следующая страница" });
@@ -400,7 +410,10 @@ const dir = __dirname;
       await next.click();
     }
     for (const key of ["silence", "ban", "kick", "warn", "unsilence", "freeze", "history"]) {
-      assert.ok(commands.includes("css_" + key), key);
+      assert.ok(
+        commands.some((command) => command.startsWith("css_" + key + " ")),
+        key,
+      );
     }
     assert.ok(commands.includes('css_addban 76561198101000004 60 "3.6 · Грифинг"'));
     assert.ok(commands.includes("css_admin"));
