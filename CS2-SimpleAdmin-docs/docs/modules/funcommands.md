@@ -6,6 +6,63 @@ sidebar_position: 2
 
 Add entertaining and powerful player manipulation commands to your server.
 
+## Custom rounds / Кастомные раунды
+
+In the Fun menu, select **Custom rounds** and a preset, or enter `!customround <id>`.
+The proposal permission is `@fun/customround`. The usual `@css/generic` permission opens the Fun menu. Typing `!customround` lists the configured IDs.
+
+T and CT players vote in chat with `!roundvote yes` or `!roundvote no` (also `да` / `нет`). Typing `!roundvote` opens a two-option chat menu. A vote runs until the next round starts. It needs a strict majority of all eligible human players who were on T or CT when proposed. Each SteamID gets one vote, including across reconnects. A tie or an insufficient turnout keeps regular rules. Warmup and map changes discard pending votes. The engine applies an approved preset to both teams for one round.
+
+| Preset IDs | Rules |
+| --- | --- |
+| `moon`, `heavy`, `highjump`, `ice`, `bunnyhop` | Low or high gravity, higher jumps without fall damage, low friction, or automatic bunny hopping |
+| `headshots`, `precision` | Headshot damage only, or no weapon spread |
+| `knives`, `deagle`, `revolvers`, `scouts`, `awp`, `shotguns` | Knife round, or a fresh loadout with the same firearm for both teams |
+| `moon_scouts`, `deagle_hs` | Low gravity with SSG 08, or headshots with Desert Eagle |
+
+**Weapon rounds reset equipment.** The ballot warns players that their saved inventory is replaced. CS2 issues a fresh loadout at both the special and following regular spawn. Map objectives and knives stay in play. The ordinary money and round-reward rules still apply. Guns supplied separately by a map or another plugin follow that source's rules.
+
+### Configure your own round
+
+Edit `CustomRounds` in the FunCommands module JSON. The default is one accepted round per map, at least two human players and 90 seconds between proposals. Set `Enabled` to `false` to disable. Each key in `Presets` is an ID of up to 32 ASCII letters, digits, underscores or hyphens. To keep the shipped presets, add your own entry alongside them. This example replaces the catalog with two modes.
+
+```json
+{
+  "CustomRounds": {
+    "Enabled": true,
+    "MaxPerMap": 1,
+    "MinimumPlayers": 2,
+    "ProposalCooldownSeconds": 90,
+    "Presets": {
+      "moon_nova": {
+        "Name": "Лунная Nova",
+        "Weapon": "nova",
+        "Rules": { "sv_gravity": 320, "sv_falldamage_scale": 0 }
+      },
+      "ice_hs": {
+        "Name": "Ледяной тир",
+        "Rules": { "sv_friction": 1.2, "mp_damage_headshot_only": 1 }
+      }
+    }
+  }
+}
+```
+
+Omit `Weapon` to preserve equipment. Weapon IDs use the short engine names such as `knife`, `deagle`, `ssg08`, `nova` and `ak47`. The full list is in [CustomRoundOptions.cs](https://github.com/koiie111/CS2-SimpleAdmin/blob/main/Modules/CS2-SimpleAdmin_FunCommands/CS2-SimpleAdmin_FunCommands/CustomRounds/CustomRoundOptions.cs). Presets support these numeric rules:
+
+| Rule | Accepted values |
+| --- | --- |
+| `sv_gravity` | 100–1600 |
+| `sv_jump_impulse` | 100–500 |
+| `sv_falldamage_scale` | 0–2 |
+| `sv_airaccelerate` | 1–150 |
+| `sv_friction` | 0.5–10 |
+| `sv_enablebunnyhopping`, `sv_autobunnyhopping`, `mp_damage_headshot_only`, `weapon_accuracy_nospread` | 0 or 1 |
+
+A bad preset is skipped with a log entry. The module snapshots the actual server values and restores the ones it still owns on round end, map end or unload. Changes made independently by an administrator or another plugin during play take precedence. Reloading the module clears its ballot and in-memory map quota. For weapon rounds, allow the following normal spawn to complete before a planned reload so that survivors receive the normal starting equipment.
+
+The feature uses round events. There is no tick listener, repeating timer, damage hook or player scan while a round is running. It enumerates players when opening a vote and delivering its result and round announcements.
+
 ## Overview
 
 The Fun Commands module extends CS2-SimpleAdmin with commands for god mode, noclip, freeze, respawn, weapon management, and player attribute modification.

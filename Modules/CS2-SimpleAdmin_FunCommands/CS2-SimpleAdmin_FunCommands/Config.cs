@@ -6,6 +6,8 @@ public class Config : IBasePluginConfig
 {
     public int Version { get; set; } = 1;
 
+    public CustomRoundOptions CustomRounds { get; set; } = new();
+
     public List<string> NoclipCommands { get; set; } = ["css_noclip"];
     public List<string> GodCommands { get; set; } = ["css_god"];
     public List<string> FreezeCommands { get; set; } = ["css_freeze"];

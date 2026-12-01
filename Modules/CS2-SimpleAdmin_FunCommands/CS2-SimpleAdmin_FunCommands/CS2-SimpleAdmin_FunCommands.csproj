@@ -8,6 +8,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <InternalsVisibleTo Include="CS2-SimpleAdmin.Tests" />
       <Reference Include="CS2-SimpleAdminApi">
         <HintPath>..\CS2-SimpleAdminApi.dll</HintPath>
       </Reference>
