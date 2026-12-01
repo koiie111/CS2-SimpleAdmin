@@ -17,6 +17,12 @@ if (args.Contains("--stealth-only"))
     return;
 }
 
+if (args.Contains("--penalty-sync-only"))
+{
+    PenaltySyncBench.Run();
+    return;
+}
+
 var quick = args.Contains("--quick");
 var sb = new StringBuilder();
 void Line(string s = "") { Console.WriteLine(s); sb.AppendLine(s); }

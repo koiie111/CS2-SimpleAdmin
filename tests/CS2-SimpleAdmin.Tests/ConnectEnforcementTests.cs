@@ -486,6 +486,31 @@ public class ConnectEnforcementTests
     }
 
     [Fact]
+    public void EmptySyncPreservesWarnAndReleasesRemovedMute()
+    {
+        const int slot = 8;
+        PlayerPenaltyManager.RemoveAllPenalties(slot);
+        try
+        {
+            Assert.False(PlayerPenaltyManager.ReconcileWithDatabase(slot, 10, []));
+
+            var end = DateTime.UnixEpoch;
+            PlayerPenaltyManager.AddPenalty(slot, PenaltyType.Warn, end, 0, 1, 1);
+            Assert.False(PlayerPenaltyManager.ReconcileWithDatabase(slot, 10, []));
+            Assert.Single(PlayerPenaltyManager.GetPlayerPenalties(slot, PenaltyType.Warn));
+
+            PlayerPenaltyManager.AddPenalty(slot, PenaltyType.Mute, end, 0, 1, 2);
+            Assert.True(PlayerPenaltyManager.ReconcileWithDatabase(slot, 10, []));
+            Assert.Empty(PlayerPenaltyManager.GetPlayerPenalties(slot, PenaltyType.Mute));
+            Assert.Single(PlayerPenaltyManager.GetPlayerPenalties(slot, PenaltyType.Warn));
+        }
+        finally
+        {
+            PlayerPenaltyManager.RemoveAllPenalties(slot);
+        }
+    }
+
+    [Fact]
     public void ReconcileKeepsExternalAndNewerEntriesAndDoesNotDuplicate()
     {
         const int slot = 8;

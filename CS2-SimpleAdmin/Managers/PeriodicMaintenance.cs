@@ -261,16 +261,17 @@ internal static class PeriodicMaintenance
             return;
         }
 
-        var db = new List<PlayerPenaltyManager.DbPenalty>(rows.Count);
-        foreach (var mute in rows)
+        var db = rows.Count == 0 ? [] : new PlayerPenaltyManager.DbPenalty[rows.Count];
+        for (var i = 0; i < rows.Count; i++)
         {
+            var mute = rows[i];
             var type = mute.Type switch
             {
                 "GAG" => PenaltyType.Gag,
                 "MUTE" => PenaltyType.Mute,
                 _ => PenaltyType.Silence
             };
-            db.Add(new PlayerPenaltyManager.DbPenalty(mute.Id, type, mute.Ends ?? DateTime.MinValue, mute.Duration));
+            db[i] = new PlayerPenaltyManager.DbPenalty(mute.Id, type, mute.Ends ?? DateTime.MinValue, mute.Duration);
         }
 
         var released = PlayerPenaltyManager.ReconcileWithDatabase(session.Slot, readRevision, db);

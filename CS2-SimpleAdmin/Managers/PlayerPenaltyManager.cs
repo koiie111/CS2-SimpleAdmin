@@ -303,6 +303,15 @@ public static class PlayerPenaltyManager
     /// <returns>True when a MUTE/SILENCE restriction was in force before and none is now (voice may be released).</returns>
     internal static bool ReconcileWithDatabase(int slot, long readRevision, IReadOnlyList<DbPenalty> rows)
     {
+        if ((uint)slot >= Slots.Length ||
+            rows.Count == 0 && Volatile.Read(ref Slots[slot]) is null)
+            return false;
+
+        return ReconcileExistingOrNonEmpty(slot, readRevision, rows);
+    }
+
+    private static bool ReconcileExistingOrNonEmpty(int slot, long readRevision, IReadOnlyList<DbPenalty> rows)
+    {
         var releasedVoice = false;
         Update(slot, current =>
         {
@@ -311,6 +320,8 @@ public static class PlayerPenaltyManager
             foreach (var type in SyncedTypes)
             {
                 var existing = current.Get(type);
+                if (existing == null && rows.Count == 0) continue;
+
                 var kept = new List<Entry>();
                 var keptIds = new HashSet<long>();
                 if (existing != null)
