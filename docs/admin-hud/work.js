@@ -9,7 +9,8 @@ const siteLinks = [
   ["Заявки на админа", "/request_admin/view", 4],
   ["Аналитика команды", "/admin/management", 5],
 ];
-const siteLevel = () => (role === "root" ? 6 : role === "curator" ? 4 : hasSite() ? 2 : 0);
+const siteLevel = () =>
+  role === "root" ? 6 : role === "curator" ? 4 : role === "moderator" ? 3 : hasSite() ? 2 : 0;
 function websiteLink(label, path) {
   const line = el("div", "row"),
     a = el("a", "", label + " ↗");
@@ -20,7 +21,7 @@ function websiteLink(label, path) {
   body().append(line);
 }
 function reportQueue(v) {
-  head("Репорты", "4ill · Retake №17");
+  head("Репорты", store.server.name + " · " + store.server.address);
   const section = v.section || "waiting",
     sections = [
       ["waiting", "В очереди"],
@@ -35,7 +36,10 @@ function reportQueue(v) {
   const reports = store.reports.filter((r) => r.status === section);
   if (!reports.length) empty(section === "waiting" ? "Очередь пуста" : "Здесь пока нет проверок");
   pageItems(reports, v, (r) =>
-    row(r.name, "flag", () => go("report", { id: r.id }), { sub: r.reason, tail: "#" + r.id }),
+    row(r.name, "flag", () => go("report", { id: r.id }), {
+      sub: r.reason + " · " + r.server.name + " · " + r.server.address,
+      tail: "#" + r.id,
+    }),
   );
   if (section === "waiting" && reports.length) primary("Взять следующий", () => takeReport(reports[0]));
 }
@@ -50,7 +54,9 @@ function takeReport(r) {
 }
 function reportDetail(v) {
   const r = store.reports.find((x) => x.id === v.id);
-  head("Репорт #" + r.id, "4ill · Retake №17");
+  head("Репорт #" + r.id, r.server.name + " · " + r.server.address);
+  pair("Карта", r.map);
+  pair("Автор · время", r.author + " · " + r.opened);
   pair("Игрок", r.name);
   pair("Причина", r.reason);
   if (r.status === "waiting") {
@@ -100,6 +106,7 @@ function decision(v) {
     primary("Закрыть репорт", () => {
       if (r.status !== "mine") return;
       r.status = "closed";
+      store.week++;
       Object.assign(r, values);
       if (values.penalty !== "Без наказания") {
         if (scenario === "partial") {
@@ -113,9 +120,15 @@ function decision(v) {
         }
         const p = targetFor(r.player);
         if (p) {
-          const k = values.penalty === "Бан" ? "ban" : "mute";
+          const k = values.penalty === "Бан" ? "ban" : "silence";
           p.active[k] = values.penalty + " · " + values.duration;
-          p.log.unshift(p.active[k]);
+          p.log.unshift({
+            kind: k === "ban" ? "Бан" : "Мут",
+            actor: "Вы",
+            duration: values.duration,
+            reason: values.reason,
+            date: "Сейчас",
+          });
         }
       }
       complete(
@@ -144,7 +157,7 @@ function decision(v) {
   );
   const penalty = inputField("Игровое наказание", "penalty", values, [
     "Без наказания",
-    "Ограничение общения",
+    ...(can("silence") ? ["Мут"] : []),
     ...(can("ban") ? ["Бан"] : []),
   ]);
   const duration = inputField("Срок наказания", "duration", values, [
@@ -286,4 +299,36 @@ function renderWork(v) {
         if (siteLevel() >= level && (path !== "/admin/reviews" || siteLevel() <= 5)) websiteLink(label, path);
       return;
   }
+}
+
+function weeklyProgress() {
+  const tiers = [
+    [20, 100],
+    [40, 250],
+    [70, 500],
+    [100, 1000],
+  ];
+  const next = tiers.find(([goal]) => goal > store.week);
+  const box = el("section", "weekly");
+  box.append(
+    el("strong", "", "Репорты за неделю"),
+    el("b", "", next ? store.week + " / " + next[0] : String(store.week)),
+  );
+  const progress = el("progress");
+  progress.max = next?.[0] || 100;
+  progress.value = store.week;
+  progress.setAttribute("aria-label", "Репорты за неделю");
+  box.append(progress);
+  box.append(
+    el(
+      "small",
+      "",
+      scenario === "ineligible"
+        ? "Бонус недоступен по оценке качества"
+        : next
+          ? "Следующая награда · " + next[1] + " ₽"
+          : "Все цели недели выполнены",
+    ),
+  );
+  body().append(box);
 }

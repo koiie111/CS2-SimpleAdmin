@@ -55,7 +55,20 @@ const dir = __dirname;
       await page.setViewportSize({ width, height });
       const box = await page.locator("#panel").boundingBox();
       assert.ok(box.width <= 718 && box.x >= 0 && box.y + box.height <= height);
-      assert.equal(await page.locator("#content .tile").count(), 6);
+      assert.equal(await page.locator("#content .tile").count(), 5);
+      const offsets = await page.locator(".iconbtn,.well,.crest").evaluateAll((items) =>
+        items.flatMap((item) => {
+          const svg = item.querySelector("svg");
+          if (!svg) return [];
+          const b = item.getBoundingClientRect(),
+            g = svg.getBoundingClientRect();
+          return [
+            Math.abs(b.x + b.width / 2 - g.x - g.width / 2),
+            Math.abs(b.y + b.height / 2 - g.y - g.height / 2),
+          ];
+        }),
+      );
+      assert.ok(offsets.length > 0 && Math.max(...offsets) <= 1);
       if (width === 1280) await shot("home-720");
     }
     await page.setViewportSize({ width: 1280, height: 720 });
@@ -63,17 +76,19 @@ const dir = __dirname;
     await page.getByRole("searchbox").fill("mira");
     assert.equal(await page.locator("#content .row").count(), 2);
     await card("mira");
-    await card("Выключить микрофон");
+    assert.match(await text("#content"), /Музыка в микрофоне/);
+    await shot("player");
+    await click("Замутить");
     await page.getByRole("combobox", { name: "Причина", exact: true }).selectOption("Спам");
     await click("Проверить");
     assert.match(await text("#content"), /#10/);
     await shot("mute");
-    await click("Выключить микрофон на 30 минут");
-    assert.match(await text("#content"), /Микрофон выключен/);
+    await click("Замутить на 30 минут");
+    assert.match(await text("#content"), /Мут выдан/);
     await click(/Назад/);
-    await card("История и сведения");
-    await card("Активные наказания");
-    assert.match(await text("#content"), /Микрофон выключен/);
+    assert.match(await text("#content"), /Спам/);
+    await click("Активные наказания");
+    assert.match(await text("#content"), /Мут выдан/);
     await home();
     await card("Репорты");
     await click("Взять следующий");
@@ -84,6 +99,7 @@ const dir = __dirname;
     await click("Проверить решение");
     await click("Закрыть репорт");
     await home();
+    assert.match(await text("#content"), /18 \/ 20/);
     await card("Репорты");
     await click("Мои решения");
     assert.match(await text("#content"), /mira/);
@@ -96,17 +112,25 @@ const dir = __dirname;
     assert.match(await text("#content"), /@Ника Проверку завершил/);
     await shot("chat");
     await home();
+    await role("curator");
     await card("Развлечения");
     await card("Кастомные раунды");
     await click("Следующая страница");
     await card("Ножевой раунд");
     assert.match(await text("#content"), /Закуп обеих команд/);
-    await click("Предложить раунд");
+    assert.match(await text("#content"), /ножами/);
+    await click("Предложить голосование");
     await role("player");
-    assert.match(await text("#content"), /Ножевой/);
-    await card("За");
-    assert.match(await text("#content"), /Ваш голос учтён/);
+    assert.ok(await page.locator("#panel").isHidden());
+    await click("Завершить раунд");
+    assert.match(await text("#heading"), /Ножевой/);
+    assert.ok(await page.locator("#shade").isHidden());
+    assert.ok((await page.locator("#panel").boundingBox()).width <= 310);
     await shot("vote");
+    await click("1 · За");
+    assert.match(await text("#toast"), /Ваш голос учтён/);
+    await click("Начать раунд");
+    assert.ok(await page.locator("#panel").isHidden());
     await role("curator");
     await click("Показать уведомление");
     assert.ok(await page.locator("#panel").isHidden());
@@ -134,6 +158,8 @@ const dir = __dirname;
     await click(/Назад/);
     assert.match(await text("#content"), /2 \/ 11/);
     await page.setViewportSize({ width: 1024, height: 768 });
+    assert.ok((await page.locator(".avatar.initials").count()) > 0);
+    assert.ok((await page.locator(".avatar.portrait-ct,.avatar.portrait-t").count()) > 0);
     await shot("players-4x3");
     await scenario("outage");
     await card("Репорты");
@@ -144,16 +170,18 @@ const dir = __dirname;
     assert.match(await text("#heading"), /уже взяли/);
     await scenario("expired");
     await role("player");
-    assert.match(await text("#content"), /окончено/);
+    await click("Завершить раунд");
+    assert.ok(await page.locator("#panel").isHidden());
     await role("admin");
     for (const state of ["left", "revoked"]) {
       await scenario(state);
       await card("Игроки");
       await card("mira");
-      await card("Выключить микрофон");
+      await click("Замутить");
       await confirm();
       assert.match(await text("#content"), /изменился|отозвано/);
     }
+    await role("curator");
     await scenario("module");
     await card("Пример модуля");
     await card("Показать выдачу кредитов");
@@ -162,18 +190,11 @@ const dir = __dirname;
     assert.match(await text("#content"), /500 кредитов/);
     await scenario("nofun");
     assert.doesNotMatch(await text("#content"), /Развлечения/);
+    await role("admin");
     await scenario("overrides");
     await card("Игроки");
     await card("mira");
-    assert.doesNotMatch(await text("#content"), /Выключить микрофон/);
-    await home();
-    await card("Сервер");
-    await card("Служебные команды");
-    await card("Изменить переменную");
-    await page.locator('[name="cvar"]').fill("sv_cheats");
-    await page.locator('[name="value"]').fill("1");
-    await click("Проверить");
-    assert.match(await text("#content"), /Требуется право/);
+    assert.equal(await page.getByRole("button", { name: "Замутить", exact: true }).count(), 0);
     await scenario("partial");
     await card("Репорты");
     await click("Взять следующий");
@@ -199,8 +220,7 @@ const dir = __dirname;
     await click("По SteamID");
     await page.locator('[name="steam"]').fill("76561198000008888");
     await click("Открыть карточку");
-    await card("Офлайн-действия");
-    await card("Забанить");
+    await click("Забанить");
     await confirm();
     assert.match(await text("#content"), /Бан выдан/);
     await home();
@@ -221,6 +241,62 @@ const dir = __dirname;
     assert.equal(await page.locator('[name="group"]').inputValue(), "helpers");
     await confirm();
     assert.match(await text("#content"), /Группа удалена/);
+    for (const level of ["admin", "moderator", "local"]) {
+      await role(level);
+      assert.doesNotMatch(await text("#content"), /Развлечения/);
+      await card("Сервер");
+      assert.doesNotMatch(await text("#content"), /Настройки матча|Команды сервера|Служебные команды/);
+      await card("Игровая связь");
+      assert.doesNotMatch(await text("#content"), /слышимость/i);
+      await home();
+      await card("Игроки");
+      await card("mira");
+      assert.match(await text("#content"), /Север.*15 минут|15 минут.*Север/);
+      assert.match(await text("#content"), /Кикнуть/);
+      assert.doesNotMatch(
+        await text("#content"),
+        /Снять ограничение|Снять мут|Снять бан|Все ограничения|по IP/i,
+      );
+    }
+    await role("moderator");
+    await scenario("dm");
+    await card("Репорты");
+    await card("mira");
+    assert.match(await text("#context"), /DM №13.*109\.195\.19\.84:27130/);
+    await role("curator");
+    await scenario("normal");
+    await card("Игроки");
+    await card("mira");
+    assert.match(await text("#content"), /Снять мут/);
+    await home();
+    await card("Развлечения");
+    await card("Кастомные раунды");
+    await card("Лунная гравитация");
+    await shot("round");
+    await click("Назначить без голосования");
+    await click("Назначить на следующий раунд");
+    assert.match(await text("#heading"), /Раунд назначен/);
+    await role("player");
+    await click("Завершить раунд");
+    assert.ok(await page.locator("#panel").isHidden());
+    await click("Начать раунд");
+    assert.match(await text("#toast"), /Лунная гравитация/);
+    await role("admin");
+    await scenario("ineligible");
+    assert.match(await text("#content"), /Бонус недоступен/);
+    await role("curator");
+    await scenario("normal");
+    await card("Сервер");
+    await card("Настройки матча");
+    await card("Начать голосование");
+    await page.locator('[name="question"]').fill("Сыграем ещё?");
+    await confirm();
+    await role("player");
+    assert.ok(await page.locator("#panel").isHidden());
+    await click("Завершить раунд");
+    assert.match(await text("#heading"), /Сыграем ещё/);
+    await click("Начать раунд");
+    assert.ok(await page.locator("#panel").isHidden());
     const coverage = fs.readFileSync(path.join(dir, "COVERAGE.md"), "utf8");
     const catalog = fs.readFileSync(
       path.join(dir, "../../CS2-SimpleAdmin/Commands/CommandCatalog.cs"),
@@ -228,7 +304,19 @@ const dir = __dirname;
     );
     const expected = [...catalog.matchAll(/\("(css_\w+)", nameof\(/g)].map((m) => m[1]);
     const actual = await page.evaluate(() => Object.keys(actions).map((k) => "css_" + k));
-    for (const cmd of expected) {
+    // These engine commands intentionally have no HUD or help entry on 4ill.
+    const omitted = [
+      "css_banip",
+      "css_mute",
+      "css_gag",
+      "css_addmute",
+      "css_addgag",
+      "css_unmute",
+      "css_ungag",
+    ];
+    for (const cmd of omitted) assert.ok(!actual.includes(cmd));
+    const included = expected.filter((k) => !omitted.includes(k));
+    for (const cmd of included) {
       assert.ok(actual.includes(cmd), cmd);
       assert.ok(coverage.includes("|" + cmd), cmd);
     }
@@ -240,7 +328,7 @@ const dir = __dirname;
       ...config.matchAll(/Commands \{ get; set; \} = \["(css_\w+)"\]/g),
       ...rounds.matchAll(/ConsoleCommand\("(css_\w+)"/g),
     ].map((m) => m[1]);
-    assert.deepEqual(actual.sort(), [...expected, ...moduleKeys].sort());
+    assert.deepEqual(actual.sort(), [...included, ...moduleKeys].sort());
     const defaultModes = fs.readFileSync(path.join(funDir, "CustomRounds/CustomRoundOptions.cs"), "utf8");
     const presetKeys = [...defaultModes.matchAll(/\["(\w+)"\] = new\(\) \{ (?:Rules|Weapon)/g)].map(
       (m) => m[1],
@@ -249,7 +337,7 @@ const dir = __dirname;
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
     console.log(
-      "Passed: 3 viewports, 5 roles, moderation, reports, team chat, rounds, private notices, RCON, stale targets, permissions, external module and 66 command entries.",
+      "Passed: 3 viewports, 6 roles, moderation, reports, team chat, rounds, private notices, RCON, stale targets, permissions, external module and 4ill command policy.",
     );
   } finally {
     await browser.close();

@@ -2,7 +2,6 @@
 const fieldNames = {
   duration: "Срок",
   reason: "Причина",
-  ip: "IP игрока",
   note: "Комментарий",
   team: "Команда",
   damage: "Урон",
@@ -67,7 +66,6 @@ const defaults = {
   size: "1",
   money: "1000",
   duration: "30 минут",
-  ip: "192.0.2.10",
   answers: "За\nПротив",
 };
 const numeric = new Set(["damage", "seconds", "hp", "speed", "size", "money", "immunity", "days", "gravity"]);
@@ -147,13 +145,12 @@ function keys(section) {
 function actionIcon(key) {
   return (
     {
-      mute: "mic-mute",
+      silence: "mic-mute",
       ban: "shield",
-      gag: "chat-square-text",
       warn: "exclamation-triangle",
       kick: "arrow-return-left",
       history: "clock",
-      silence: "volume-up",
+
       psay: "envelope",
     }[key] || "sliders"
   );
@@ -164,7 +161,6 @@ function chooseAction(key, target) {
   if (a.section === "detail") return go("info", { key, target });
   const fields = {};
   for (const f of a.fields) if (f in defaults) fields[f] = defaults[f];
-  if (key === "banip") fields.ip = "192.0.2." + ((target?.slot || 10) % 250);
   if (["deladmin", "delgroup"].includes(key)) {
     const list = key === "deladmin" ? store.admins : store.groups;
     if (list.size) fields[a.fields[0]] = list.keys().next().value;
@@ -190,7 +186,7 @@ function playerList(v) {
   ];
   if (v.pick === "module" || v.pick === "credits") modes.splice(1, 2);
   else if (v.pick === "effect") modes.splice(1, 2, ["group", "Группы"]);
-  else modes.push(["group", "Группы"]);
+  else if (keys("move").some((k) => groupKeys.has(k))) modes.push(["group", "Группы"]);
   tabs(modes, mode, (id) => {
     v.mode = id;
     v.index = 0;
@@ -257,7 +253,7 @@ function playerList(v) {
             v.pick === "module" ? "info" : v.pick === "credits" ? "credits" : v.pick ? "actions" : "profile",
             { target: p, section: v.pick, key: "who" },
           ),
-        { sub: p.team + (p.immune ? " · иммунитет" : ""), tail: "#" + p.slot },
+        { player: p, sub: p.team + (p.immune ? " · иммунитет" : ""), tail: "#" + p.slot },
       ),
     );
   }
@@ -272,25 +268,28 @@ function profile(v) {
   const t = v.target;
   head(t.name, t.online ? t.team + " · #" + t.slot : "Вне сервера");
   pair("SteamID64", t.id);
-  if (t.immune && !isRoot()) {
-    intro("Игрок защищён иммунитетом.");
-    return;
+  const history = el("div", "record");
+  history.append(el("strong", "", "Последняя блокировка"));
+  const last = t.log.find((entry) => entry.kind === "Бан" || entry.kind === "Мут");
+  history.append(el("span", "", last ? describeRecord(last) : "Блокировок не было"));
+  body().append(history);
+  const groups = [
+    [t.online ? "player" : "offline", t.online ? "Модерация" : "Офлайн"],
+    ["release", "Снять ограничение"],
+    ["move", "Действия"],
+    ["effect", "Развлечения"],
+    ["detail", "Информация"],
+  ];
+  for (const [section, label] of groups) {
+    if (!t.online && ["move", "effect"].includes(section)) continue;
+    if (section !== "detail" && t.immune && !isRoot()) continue;
+    const available = keys(section).filter((k) => t.online || !["who", "warns", "penalties"].includes(k));
+    if (!available.length) continue;
+    body().append(el("h2", "section-label", label));
+    const links = el("div", "direct-actions");
+    for (const key of available) links.append(button(actions[key].label, () => chooseAction(key, t), "btn"));
+    body().append(links);
   }
-  const quick = [];
-  if (t.online && can("mute"))
-    quick.push(card("Выключить микрофон", "mic-mute", () => chooseAction("mute", t)));
-  if (t.online && can("gag"))
-    quick.push(card("Запретить писать", "chat-square-text", () => chooseAction("gag", t)));
-  grid([
-    ...quick,
-    category(t.online ? "Все ограничения" : "Офлайн-действия", "shield", "actions", {
-      section: t.online ? "player" : "offline",
-      target: t,
-    }),
-    category("Снять ограничение", "volume-up", "actions", { section: "release", target: t }),
-    ...(t.online ? [category("Игровые действия", "sliders", "actions", { section: "move", target: t })] : []),
-    category("История и сведения", "clock", "actions", { section: "detail", target: t }),
-  ]);
 }
 function editAction(v) {
   const a = actions[v.key];
@@ -302,7 +301,8 @@ function editAction(v) {
     let options = choices[key];
     if (key === "pluginAction")
       options = store.pluginStates[v.values.plugin || "ExampleModule"] ? ["Выгрузить"] : ["Загрузить"];
-    if (key === "duration" && v.key.includes("ban") && !isRoot()) options = durations.slice(0, 7);
+    if (key === "duration" && v.key.includes("ban") && !isRoot() && !roles[role].includes("permban"))
+      options = durations.slice(0, 7);
 
     if (key === "flags")
       options = [
@@ -410,7 +410,7 @@ function confirmAction(v) {
   primary(
     label,
     () => applyAction(v),
-    ["ban", "addban", "banip", "rr", "deladmin", "delgroup", "slay", "kick", "rcon", "cvar"].includes(v.key),
+    ["ban", "addban", "rr", "deladmin", "delgroup", "slay", "kick", "rcon", "cvar"].includes(v.key),
   );
 }
 function applyAction(v) {
@@ -434,8 +434,6 @@ function applyAction(v) {
     )
   )
     return finish("Цель недоступна", "Состав игроков изменился. Выберите цель заново.");
-  if (key === "banip" && values.ip !== "192.0.2." + t.slot)
-    return finish("Игрок не найден", "На сервере нет игрока с таким IP.");
   if (a.section === "release" && !t?.active[key.slice(2)])
     return finish("Ограничение отсутствует", "Снимать нечего.", targetName(t));
   if (key === "map" || key === "wsmap") store.map = values.map || values.workshop;
@@ -446,6 +444,8 @@ function applyAction(v) {
   if (key === "addgroup") store.groups.set(values.group, values.flags);
   if (key === "delgroup" && !store.groups.delete(values.group))
     return finish("Группа не найдена", "Права не изменены.");
+  if (key === "vote" && (store.ballot || store.scheduled || store.serverVote))
+    return finish("Есть голосование", "Дождитесь следующего раунда.");
   if (key === "vote")
     store.serverVote = {
       question: values.question,
@@ -461,17 +461,26 @@ function applyAction(v) {
   for (const p of targets) {
     if (["rename", "prename"].includes(key)) p.name = values.name;
     if (key === "team") p.team = values.team;
-    if (["kick", "ban", "banip"].includes(key)) p.online = false;
+    if (["kick", "ban"].includes(key)) p.online = false;
     if (key === "slay") p.alive = false;
-    const type = key.replace(/^add/, "").replace("banip", "ban");
-    if (["mute", "ban", "gag", "silence", "warn"].includes(type)) p.active[type] = result;
+    const type = key.replace(/^add/, "");
+    if (["ban", "silence", "warn"].includes(type)) p.active[type] = result;
     if (key.startsWith("un")) delete p.active[key.slice(2)];
     if (a.section === "effect") {
       p.effects ??= {};
       p.effects[key] = Object.values(values)[0] ?? !p.effects[key];
       if (key === "unfreeze") delete p.effects.freeze;
     }
-    p.log.unshift(result);
+    if (["player", "offline", "release"].includes(a.section)) {
+      p.log.unshift({
+        kind: { ban: "Бан", silence: "Мут", warn: "Предупреждение", kick: "Кик" }[type] || a.label,
+        actor: "Вы",
+        duration: values.duration || "—",
+        reason:
+          values.reason === "Другая причина" ? values.customReason : values.reason || values.note || "—",
+        date: "Сейчас",
+      });
+    }
     if (!targetFor(p.id)) {
       store.players.push(p);
     }
@@ -479,44 +488,136 @@ function applyAction(v) {
   store.serverLog.push({ key, values: { ...values } });
   finish("Готово", result, targetName(t));
 }
+function describeRecord(r) {
+  return [r.kind + " · " + r.duration, r.actor, r.date, r.reason].join(" · ");
+}
+const roundDescriptions = {
+  moon: "Пониженная гравитация. Прыжки выше и длиннее обычных.",
+  heavy: "Повышенная гравитация. Прыжки ниже, приземление быстрее.",
+  highjump: "Усиленный прыжок без урона от падения.",
+  ice: "Пониженное трение. После разгона сложнее остановиться.",
+  bunnyhop: "Автоматические повторные прыжки и усиленный разгон в воздухе.",
+  headshots: "Урон проходит только при попадании в голову.",
+  precision: "У оружия отключён разброс пуль.",
+  knives: "Обе команды играют только с ножами.",
+  deagle: "Каждый игрок начинает с Desert Eagle.",
+  scouts: "Каждый игрок получает снайперскую винтовку SSG 08.",
+  awp: "Каждый игрок получает AWP.",
+  shotguns: "Обе команды начинают с дробовиком Nova.",
+  revolvers: "Обе команды получают револьвер R8.",
+  flying_scoutsman: "SSG 08 для обеих команд и пониженная гравитация.",
+  deagle_hs: "Desert Eagle для всех. Урон проходит только в голову.",
+};
 function roundScreen(v) {
-  const name = presets[v.preset];
-  head(name, "Кастомный раунд");
+  head(presets[v.preset], "Кастомный раунд");
+  intro(roundDescriptions[v.preset]);
+  const weapon = [
+    "knives",
+    "deagle",
+    "scouts",
+    "awp",
+    "shotguns",
+    "revolvers",
+    "flying_scoutsman",
+    "deagle_hs",
+  ].includes(v.preset);
+  if (weapon) body().append(el("p", "sub", "Закуп обеих команд заменится на один раунд."));
+  if (store.scheduled || store.ballot || store.usedRound || store.serverVote)
+    return empty("На эту карту уже назначен раунд или идёт голосование.");
   const n = store.players.filter((p) => p.online && p.team !== "Наблюдатели").length;
-  pair("До следующего раунда", "Нужно " + (Math.floor(n / 2) + 1) + " из " + n + " голосов");
-  intro(
-    ["knives", "deagle", "scouts", "awp", "shotguns", "revolvers", "flying_scoutsman", "deagle_hs"].includes(
-      v.preset,
+  if (n >= 2) {
+    pair("Для голосования", Math.floor(n / 2) + 1 + " из " + n + " голосов");
+    body().append(
+      button("Предложить голосование", () => {
+        if (!can("customround") || store.ballot || store.scheduled) return;
+        store.ballot = { preset: v.preset, eligible: n, yes: 0 };
+        store.voted = false;
+        complete("Предложение принято", "Голосование откроется после завершения раунда.");
+      }),
+    );
+  }
+  primary("Назначить без голосования", () => go("roundDirect", { preset: v.preset }));
+}
+function directRound(v) {
+  head("Назначить раунд", presets[v.preset]);
+  intro("Режим включится с начала следующего раунда. Игроки не голосуют.");
+  primary("Назначить на следующий раунд", () => {
+    if (
+      !senior() ||
+      !can("customround") ||
+      store.ballot ||
+      store.scheduled ||
+      store.usedRound ||
+      store.serverVote
     )
-      ? "Закуп обеих команд заменится. Через раунд вернётся обычный стартовый комплект."
-      : "Сохранённый закуп обеих команд останется у игроков.",
-  );
-  if (store.ballot) return empty("На этой карте уже есть предложение.");
-  if (n < 2) return empty("Для голосования нужны хотя бы два игрока.");
-  primary("Предложить раунд", () => {
-    store.ballot = { preset: v.preset, eligible: n, yes: 0 };
-    go("ballot");
+      return;
+    store.scheduled = v.preset;
+    complete("Раунд назначен", presets[v.preset] + " · со следующего раунда");
   });
+}
+function switchPhase() {
+  if (store.phase === "live") {
+    store.phase = "break";
+    if (role === "player" && (store.ballot || store.serverVote)) {
+      stack = [{ page: store.ballot ? "ballot" : "serverVote" }];
+      isOpen = true;
+    }
+    render();
+    return;
+  }
+  store.phase = "live";
+  const b = store.ballot,
+    mode = store.scheduled || (b && b.yes >= Math.floor(b.eligible / 2) + 1 ? b.preset : null);
+  store.ballot = null;
+  store.serverVote = null;
+  store.scheduled = null;
+  store.voted = false;
+  if (mode) store.usedRound = true;
+  if (role === "player" || ["ballot", "serverVote"].includes(view().page)) closeMenu();
+  else render();
+  if (mode) toast("Начался раунд · " + presets[mode]);
+}
+function castRoundVote(yes) {
+  const b = store.ballot;
+  if (!b || scenario === "expired" || store.phase !== "break" || store.voted) return;
+  store.voted = true;
+  if (yes) b.yes++;
+  closeMenu();
+  toast("Ваш голос учтён");
 }
 function ballot() {
   const b = store.ballot;
-  head("Голосование", "Кастомный раунд");
-  if (!b || scenario === "expired") return empty("Голосование окончено.");
-  intro(presets[b.preset]);
-  pair("Голосов за", b.yes + " из " + (Math.floor(b.eligible / 2) + 1) + " необходимых");
-  if (store.voted) return empty("Ваш голос учтён.");
-  const cast = (yes) => {
-    if (store.voted) return;
-    store.voted = true;
-    if (yes) b.yes++;
-    render();
-  };
-  grid([
-    card("За", "check2", () => cast(true), { featured: true }),
-    card("Против", "x-lg", () => cast(false)),
-  ]);
+  if (!b) return;
+  head(presets[b.preset], "Голосование · между раундами");
+  body().append(el("p", "ballot-desc", roundDescriptions[b.preset]));
+  const votes = el("div", "choices");
+  votes.append(
+    button("1 · За", () => castRoundVote(true), "btn primary"),
+    button("2 · Против", () => castRoundVote(false)),
+  );
+  body().append(votes);
 }
 function renderGame(v) {
+  if (
+    ([
+      "configured",
+      "preset",
+      "fun",
+      "rounds",
+      "round",
+      "roundDirect",
+      "module",
+      "credits",
+      "moduleTest",
+      "moduleInfo",
+    ].includes(v.page) &&
+      !senior()) ||
+    (["edit", "confirm", "info"].includes(v.page) && !can(v.key))
+  ) {
+    head("Нет доступа");
+    return;
+  }
+
   switch (v.page) {
     case "players":
       return playerList(v);
@@ -541,7 +642,10 @@ function renderGame(v) {
             ? [p.active.warn].filter(Boolean)
             : Object.values(p.active);
       if (!lines.length) empty("Записей пока нет");
-      else pageItems(lines, v, (s) => body().append(el("p", "msg", s)));
+      else
+        pageItems(lines, v, (s) =>
+          body().append(el("p", "msg", typeof s === "string" ? s : describeRecord(s))),
+        );
       return;
     }
     case "edit":
@@ -551,13 +655,16 @@ function renderGame(v) {
     case "server": {
       head("Сервер");
       const cards = [
-        category("Настройки матча", "hdd-stack", "actions", { section: "server" }),
+        ...(keys("server").length
+          ? [category("Настройки матча", "hdd-stack", "actions", { section: "server" })]
+          : []),
         category("Игровая связь", "chat-square-text", "actions", { section: "chat" }),
-        category("Команды сервера", "sliders", "configured"),
+        ...(senior() ? [category("Команды сервера", "sliders", "configured")] : []),
       ];
       if (keys("expert").length)
         cards.push(category("Служебные команды", "shield", "actions", { section: "expert" }));
-      if (store.serverVote) cards.push(category("Открытое голосование", "flag", "serverVote"));
+      if (store.serverVote && store.phase === "break" && !store.voted)
+        cards.push(category("Открытое голосование", "flag", "serverVote"));
       grid(cards);
       return;
     }
@@ -568,7 +675,9 @@ function renderGame(v) {
       poll.answers.forEach((answer) =>
         row(answer, "flag", () => {
           poll.answer = answer;
-          render();
+          store.voted = true;
+          closeMenu();
+          toast("Ваш голос учтён");
         }),
       );
       return;
@@ -616,6 +725,8 @@ function renderGame(v) {
         row(name, "controller", () => go("round", { preset: id })),
       );
       return;
+    case "roundDirect":
+      return directRound(v);
     case "round":
       return roundScreen(v);
     case "ballot":
@@ -644,7 +755,7 @@ function renderGame(v) {
     case "moduleInfo":
       head("Информация о сервере", "Пример модуля");
       pair("Карта", store.map);
-      pair("Сервер", "Retake №17");
+      pair("Сервер", store.server.name);
       pair("Скрытый режим", store.switches.hide ? "Включён" : "Выключен");
       pair("Действий за сессию", store.serverLog.length);
       return;

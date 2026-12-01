@@ -516,3 +516,161 @@ a {
     display: none;
   }
 }
+
+.glyph {
+  display: block;
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+  flex: none;
+  pointer-events: none;
+}
+.iconbtn {
+  padding: 0;
+  line-height: 1;
+}
+.iconbtn .glyph {
+  width: 18px;
+  height: 18px;
+}
+.crest,
+.well {
+  line-height: 1;
+}
+.row .well.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+}
+.portrait-ct {
+  background-image: url("assets/player-ct.webp");
+}
+.portrait-t {
+  background-image: url("assets/player-t.webp");
+}
+.initials {
+  color: #d5e9bb;
+  font-weight: 700;
+  background: #34443a;
+}
+.weekly {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  background: #222a25;
+  border: 1px solid #3e4c40;
+  border-radius: 9px;
+}
+.weekly b {
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+}
+.weekly progress,
+.weekly small {
+  grid-column: 1/-1;
+}
+.weekly small {
+  color: #b6c3b4;
+}
+.weekly progress {
+  width: 100%;
+  height: 4px;
+  appearance: none;
+  border: 0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.weekly progress::-webkit-progress-bar {
+  background: #475049;
+}
+.weekly progress::-webkit-progress-value {
+  background: var(--lime);
+}
+.record {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  margin-top: 8px;
+  background: #26302d;
+  border-left: 3px solid #75866a;
+  border-radius: 4px;
+}
+.record span {
+  font-size: 14px;
+  color: #c2cfc8;
+}
+.direct-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.direct-actions .btn {
+  font-size: 14px;
+}
+.section-label {
+  font-size: 13px;
+  color: var(--soft);
+  margin: 14px 0 6px;
+}
+#panel.ballot {
+  position: absolute;
+  right: 2%;
+  bottom: 22%;
+  width: min(310px, 94%);
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #182021f5;
+}
+.ballot .panel-head {
+  padding-bottom: 0;
+  border: 0;
+  gap: 4px;
+}
+.ballot .crest,
+.ballot #footer {
+  display: none;
+}
+.ballot h1 {
+  font-size: 20px;
+  letter-spacing: -0.3px;
+}
+.ballot #context {
+  font-size: 10px;
+}
+.ballot #content {
+  padding: 6px 0 0;
+}
+.ballot #head-actions .iconbtn {
+  width: 26px;
+  height: 26px;
+}
+.ballot .ballot-desc {
+  margin: 0 0 8px;
+  color: #c6d0ca;
+  font-size: 13px;
+}
+.choices {
+  display: flex;
+  gap: 7px;
+}
+.choices .btn {
+  font-size: 13px;
+  padding: 5px 14px;
+}
+#toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#toast .glyph {
+  color: var(--lime);
+}
+
+#content > .grid:not(:has(.row)) > .tile:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}

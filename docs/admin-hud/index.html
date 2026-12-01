@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>4ill · Панель администратора CS2</title>
-    <link rel="stylesheet" href="assets/icons.css" />
+    <script defer src="icons.js"></script>
     <link rel="stylesheet" href="preview.css" />
     <script defer src="catalog.js"></script>
     <script defer src="preview.js"></script>
@@ -19,8 +19,9 @@
         >Роль
         <select id="role">
           <option value="admin">Администратор</option>
+          <option value="moderator">Модератор</option>
           <option value="curator">Куратор</option>
-          <option value="root">Администратор с RCON</option>
+          <option value="root">Основатель</option>
           <option value="player">Игрок на голосовании</option>
           <option value="local">Без доступа к сайту</option>
         </select></label
@@ -35,6 +36,8 @@
           <option value="module">Внешний модуль</option>
           <option value="nofun">Без FunCommands</option>
           <option value="overrides">Переопределённые права</option>
+          <option value="ineligible">Бонус по качеству недоступен</option>
+          <option value="dm">DM №13</option>
           <option value="partial">Сбой выдачи наказания</option>
           <option value="conflict">Репорт уже взяли</option>
           <option value="expired">Голосование окончено</option>
@@ -42,13 +45,13 @@
           <option value="left">Выход цели при подтверждении</option>
         </select></label
       >
-      <button id="demo-notice">Показать уведомление</button>
+      <button id="phase" hidden>Завершить раунд</button><button id="demo-notice">Показать уведомление</button>
     </header>
     <main id="game">
       <div id="shade"></div>
       <section id="panel" role="dialog" aria-labelledby="heading">
         <header class="panel-head">
-          <div class="crest" aria-hidden="true"><i class="bi bi-shield-shaded"></i></div>
+          <div class="crest" aria-hidden="true"></div>
           <div class="head-copy">
             <small id="context"></small>
             <h1 id="heading" tabindex="-1"></h1>

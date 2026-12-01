@@ -1,24 +1,10 @@
 // Snapshot of commands and configuration used by the offline preview.
 const actions = {
-  mute: {
-    section: "player",
-    label: "Выключить микрофон",
-    fields: ["duration", "reason"],
-    result: "Микрофон выключен",
-    perm: "@css/chat",
-  },
-  gag: {
-    section: "player",
-    label: "Запретить писать",
-    fields: ["duration", "reason"],
-    result: "Текстовый чат ограничен",
-    perm: "@css/chat",
-  },
   silence: {
     section: "player",
-    label: "Запретить голос и чат",
+    label: "Замутить",
     fields: ["duration", "reason"],
-    result: "Голос и чат ограничены",
+    result: "Мут выдан",
     perm: "@css/chat",
   },
   warn: {
@@ -30,7 +16,7 @@ const actions = {
   },
   kick: {
     section: "player",
-    label: "Отключить от сервера",
+    label: "Кикнуть",
     fields: ["reason"],
     result: "Игрок отключён",
     perm: "@css/kick",
@@ -40,13 +26,6 @@ const actions = {
     label: "Забанить",
     fields: ["duration", "reason"],
     result: "Бан выдан",
-    perm: "@css/ban",
-  },
-  banip: {
-    section: "player",
-    label: "Найти по IP и забанить",
-    fields: ["ip", "duration", "reason"],
-    result: "Бан выдан по SteamID",
     perm: "@css/ban",
   },
   unwarn: {
@@ -63,23 +42,9 @@ const actions = {
     result: "Бан снят",
     perm: "@css/unban",
   },
-  ungag: {
-    section: "release",
-    label: "Разрешить писать",
-    fields: ["note"],
-    result: "Текстовый чат доступен",
-    perm: "@css/chat",
-  },
-  unmute: {
-    section: "release",
-    label: "Включить микрофон",
-    fields: [],
-    result: "Микрофон доступен",
-    perm: "@css/chat",
-  },
   unsilence: {
     section: "release",
-    label: "Разрешить голос и чат",
+    label: "Снять мут",
     fields: ["note"],
     result: "Голос и чат доступны",
     perm: "@css/chat",
@@ -91,25 +56,11 @@ const actions = {
     result: "Бан выдан",
     perm: "@css/ban",
   },
-  addmute: {
-    section: "offline",
-    label: "Выключить микрофон",
-    fields: ["duration", "reason"],
-    result: "Микрофон выключен",
-    perm: "@css/chat",
-  },
-  addgag: {
-    section: "offline",
-    label: "Запретить писать",
-    fields: ["duration", "reason"],
-    result: "Текстовый чат ограничен",
-    perm: "@css/chat",
-  },
   addsilence: {
     section: "offline",
-    label: "Запретить голос и чат",
+    label: "Замутить",
     fields: ["duration", "reason"],
-    result: "Голос и чат ограничены",
+    result: "Мут выдан",
     perm: "@css/chat",
   },
   team: {

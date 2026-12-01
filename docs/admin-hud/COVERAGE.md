@@ -4,22 +4,15 @@
 
 |Команда / алиасы|Экран и действие|Право|Цель и параметры обработчика|Подтверждение / результат|Источник|
 |---|---|---|---|---|---|
-|css_mute|Карточка игрока · Выключить микрофон|@css/chat|&lt;#userid or name&gt; [time in minutes/0 perm] [reason]|подтвердить · Микрофон выключен|[basecomms.cs / OnMuteCommand](../../CS2-SimpleAdmin/Commands/basecomms.cs#L321)|
-|css_gag|Карточка игрока · Запретить писать|@css/chat|&lt;#userid or name&gt; [time in minutes/0 perm] [reason]|подтвердить · Текстовый чат ограничен|[basecomms.cs / OnGagCommand](../../CS2-SimpleAdmin/Commands/basecomms.cs#L22)|
-|css_silence|Карточка игрока · Запретить голос и чат|@css/chat|&lt;#userid or name&gt; [time in minutes/0 perm] [reason]|подтвердить · Голос и чат ограничены|[basecomms.cs / OnSilenceCommand](../../CS2-SimpleAdmin/Commands/basecomms.cs#L623)|
+|css_silence|Карточка игрока · Замутить|@css/chat|&lt;#userid or name&gt; [time in minutes/0 perm] [reason]|подтвердить · Мут выдан|[basecomms.cs / OnSilenceCommand](../../CS2-SimpleAdmin/Commands/basecomms.cs#L623)|
 |css_warn|Карточка игрока · Предупредить|@css/kick|&lt;#userid or name&gt; [time in minutes/0 perm] [reason]|подтвердить · Предупреждение выдано|[basebans.cs / OnWarnCommand](../../CS2-SimpleAdmin/Commands/basebans.cs#L374)|
-|css_kick|Карточка игрока · Отключить от сервера|@css/kick|&lt;#userid or name&gt; [reason]|подтвердить · Игрок отключён|[basecommands.cs / OnKickCommand](../../CS2-SimpleAdmin/Commands/basecommands.cs#L1238)|
+|css_kick|Карточка игрока · Кикнуть|@css/kick|&lt;#userid or name&gt; [reason]|подтвердить · Игрок отключён|[basecommands.cs / OnKickCommand](../../CS2-SimpleAdmin/Commands/basecommands.cs#L1238)|
 |css_ban|Карточка игрока · Забанить|@css/ban|&lt;#userid or name&gt; [time in minutes/0 perm] [reason]|подтвердить · Бан выдан|[basebans.cs / OnBanCommand](../../CS2-SimpleAdmin/Commands/basebans.cs#L23)|
-|css_banip|Карточка игрока · Найти по IP и забанить|@css/ban|&lt;ip&gt; [time in minutes/0 perm] [reason]|подтвердить · Бан выдан по SteamID|[basebans.cs / OnBanIpCommand](../../CS2-SimpleAdmin/Commands/basebans.cs#L266)|
-|css_unwarn|Снять ограничение · Снять предупреждение|@css/kick|&lt;steamid or name or ip&gt;|подтвердить · Предупреждение снято|[basebans.cs / OnUnwarnCommand](../../CS2-SimpleAdmin/Commands/basebans.cs#L575)|
-|css_unban|Снять ограничение · Снять бан|@css/unban|&lt;steamid or name or ip&gt; [reason]|подтвердить · Бан снят|[basebans.cs / OnUnbanCommand](../../CS2-SimpleAdmin/Commands/basebans.cs#L346)|
-|css_ungag|Снять ограничение · Разрешить писать|@css/chat|&lt;steamid or name&gt; [reason]|подтвердить · Текстовый чат доступен|[basecomms.cs / OnUngagCommand](../../CS2-SimpleAdmin/Commands/basecomms.cs#L255)|
-|css_unmute|Снять ограничение · Включить микрофон|@css/chat|&lt;steamid or name&gt;|подтвердить · Микрофон доступен|[basecomms.cs / OnUnmuteCommand](../../CS2-SimpleAdmin/Commands/basecomms.cs#L556)|
-|css_unsilence|Снять ограничение · Разрешить голос и чат|@css/chat|&lt;steamid or name&gt; [reason]|подтвердить · Голос и чат доступны|[basecomms.cs / OnUnsilenceCommand](../../CS2-SimpleAdmin/Commands/basecomms.cs#L859)|
+|css_unwarn|Снять ограничение · Снять предупреждение|@css/kick|&lt;steamid or name&gt;|подтвердить · Предупреждение снято|[basebans.cs / OnUnwarnCommand](../../CS2-SimpleAdmin/Commands/basebans.cs#L575)|
+|css_unban|Снять ограничение · Снять бан|@css/unban|&lt;steamid or name&gt; [reason]|подтвердить · Бан снят|[basebans.cs / OnUnbanCommand](../../CS2-SimpleAdmin/Commands/basebans.cs#L346)|
+|css_unsilence|Снять ограничение · Снять мут|@css/chat|&lt;steamid or name&gt; [reason]|подтвердить · Голос и чат доступны|[basecomms.cs / OnUnsilenceCommand](../../CS2-SimpleAdmin/Commands/basecomms.cs#L859)|
 |css_addban|По SteamID / недавно вышли · Забанить|@css/ban|&lt;steamid&gt; [time in minutes/0 perm] [reason]|подтвердить · Бан выдан|[basebans.cs / OnAddBanCommand](../../CS2-SimpleAdmin/Commands/basebans.cs#L197)|
-|css_addmute|По SteamID / недавно вышли · Выключить микрофон|@css/chat|&lt;steamid&gt; [time in minutes/0 perm] [reason]|подтвердить · Микрофон выключен|[basecomms.cs / OnAddMuteCommand](../../CS2-SimpleAdmin/Commands/basecomms.cs#L434)|
-|css_addgag|По SteamID / недавно вышли · Запретить писать|@css/chat|&lt;steamid&gt; [time in minutes/0 perm] [reason]|подтвердить · Текстовый чат ограничен|[basecomms.cs / OnAddGagCommand](../../CS2-SimpleAdmin/Commands/basecomms.cs#L181)|
-|css_addsilence|По SteamID / недавно вышли · Запретить голос и чат|@css/chat|&lt;#userid or name&gt; [time in minutes/0 perm] [reason]|подтвердить · Голос и чат ограничены|[basecomms.cs / OnAddSilenceCommand](../../CS2-SimpleAdmin/Commands/basecomms.cs#L737)|
+|css_addsilence|По SteamID / недавно вышли · Замутить|@css/chat|&lt;steamid&gt; [time in minutes/0 perm] [reason]|подтвердить · Мут выдан|[basecomms.cs / OnAddSilenceCommand](../../CS2-SimpleAdmin/Commands/basecomms.cs#L737)|
 |css_team|Действия с игроком · Сменить команду|@css/kick|&lt;#userid or name&gt; [&lt;ct/tt/spec&gt;] [-k]|подтвердить · Команда изменена|[playercommands.cs / OnTeamCommand](../../CS2-SimpleAdmin/Commands/playercommands.cs#L151)|
 |css_slap|Действия с игроком · Ударить|@css/slay|&lt;#userid or name&gt; [damage]|подтвердить · Удар нанесён|[playercommands.cs / OnSlapCommand](../../CS2-SimpleAdmin/Commands/playercommands.cs#L80)|
 |css_slay|Действия с игроком · Убить в раунде|@css/slay|&lt;#userid or name&gt;|подтвердить · Игрок выбыл из раунда|[playercommands.cs / OnSlayCommand](../../CS2-SimpleAdmin/Commands/playercommands.cs#L22)|
@@ -76,7 +69,7 @@
 |Вход|Данные и право|Путь и результат|
 |---|---|---|
 |MenuConfigs / BasicMenu|Durations, BanReasons, KickReasons, WarnReasons, MuteReasons, флаги, иммунитет, лимиты|Карточка → ограничение → срок и причина → подтверждение с целью. Для демонстрации в список сроков добавлены 30 минут. Штатный лимит бана без права постоянного бана — 7 дней.|
-|Commands.json / CommandCatalog.DefaultAliases|Алиасы одного ключа; override проверяется для команды|Один путь на каноническое действие. В сценарии «Переопределённые права» обычный администратор теряет mute, получает RCON/cvar, для sv_cheats сохраняется отдельная проверка cheats.|
+|Commands.json / CommandCatalog.DefaultAliases|Алиасы одного ключа; override проверяется для команды|Один путь на каноническое действие. В сценарии «Переопределённые права» обычный администратор теряет silence. Ограничения должности применяются дополнительно к флагам.|
 |CustomServerCommands|DisplayName, Flag, Command, ExecuteOnClient|Сервер → Команды сервера → Разминка → подтвердить. Это демонстрационная серверная запись с правом generic.|
 |FunCommands / CustomRoundOptions|15 стандартных пресетов, словарь именованных настроек, право @fun/customround|Предложение с последствиями для оружия. Бюллетень доступен игроку команды. Порог — больше половины, один голос на игрока. Сценарий «Без FunCommands» скрывает раздел.|
 |ExampleModule / RegisterMenuCategory, RegisterMenu|Категория example, фабрики simple_action, player_selection, nested_menu, test_command; последняя использует override css_test|Сценарий «Внешний модуль» добавляет категорию. Показ данных, выбор игрока, вложенный выбор суммы и тестовая команда. Кредиты — объявление из примера.|
@@ -108,3 +101,12 @@
 ## Навигация
 
 Назад сохраняет страницу и фильтр списка. Закрытие возвращает в игру и отменяет незавершённый ввод. Переключатели над игровым кадром управляют только демонстрацией. Открытие браузерной вкладки, отметка прочтения и голос игрока выполняются по одному нажатию. Запись наказания, изменение сервера и закрытие репорта имеют отдельный шаг подтверждения.
+## Права 4ill и сценарии этого макета
+
+В центральной БД SimpleAdmin на 1 декабря уровни сайта 2 и 3 используют группу #css/admin (generic, kick, ban, chat, vote, permban и проектные флаги). Уровни 4 и 6 используют #css/root. Макет применяет эффективное право команды вместе с нижней границей должности. При переносе использовать актуальные группы, индивидуальные флаги и override конкретного сервера. Настройки матча, снятие наказаний, общая слышимость, игровые эффекты и раунды требуют уровня куратора. Любые открытые формы перепроверяют разрешение при записи.
+
+В карточке игрока команды доступны сразу. Мут охватывает голос и чат, для офлайн-цели используется addsilence. Последняя блокировка и история показывают автора, время, срок и причину. Портреты в HTML — локальные примеры, при отсутствии картинки отображается инициал. Штатный тег Steam-аватара исключён из списка разрешённых элементов custom_hud_layout; для игрового клиента предусмотреть инициалы или поставляемые с аддоном изображения.
+
+Недельный виджет использует модель сайта: закрытые репорты за неделю, следующая цель, награда и допуск по оценке качества. В демонстрации начальное число закрытых репортов вымышленное. Для репорта сохраняются игровой адрес, название сервера и карта при подаче.
+
+Назначение раунда без голосования — новая проектируемая операция для куратора и выше. После подтверждения выбор фиксируется сразу и применяется на границе следующего раунда. Обычное предложение собирает голоса в паузе между раундами. В браузере «Завершить раунд» и «Начать раунд» моделируют события CS2. Ограничение голосования и назначение ещё предстоит реализовать в плагине после утверждения HTML.

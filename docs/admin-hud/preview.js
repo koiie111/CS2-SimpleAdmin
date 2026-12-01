@@ -7,9 +7,17 @@ function el(tag, cls, text) {
   return item;
 }
 const glyph = (name) => {
-  const i = el("i", "bi bi-" + name);
-  i.setAttribute("aria-hidden", "true");
-  return i;
+  const ns = "http://www.w3.org/2000/svg";
+  const [box, shape] = icons[name] || icons.grid;
+  const svg = document.createElementNS(ns, "svg"),
+    path = document.createElementNS(ns, "path");
+  svg.setAttribute("class", "glyph");
+  svg.setAttribute("viewBox", box);
+  svg.setAttribute("aria-hidden", "true");
+  path.setAttribute("d", shape);
+  path.setAttribute("transform", "scale(1,-1)");
+  svg.append(path);
+  return svg;
 };
 function button(text, fn, cls = "btn") {
   const b = el("button", cls, text);
@@ -38,11 +46,14 @@ const names = [
   "Spark",
   "Nika",
 ];
+// Production sa_groups_flags. Site weight also gates sensitive HUD operations.
+const adminFlags = ["reservation", "generic", "kick", "ban", "chat", "vote", "permban", "votebkm"];
 const roles = {
-  admin: ["generic", "kick", "chat", "ban", "slay", "changemap", "customround"],
-  curator: ["generic", "kick", "chat", "ban", "slay", "changemap", "customround", "unban", "cheats"],
+  admin: adminFlags,
+  moderator: adminFlags,
+  local: adminFlags,
+  curator: ["root"],
   root: ["root"],
-  local: ["generic", "kick", "chat", "ban", "slay"],
   player: [],
 };
 let role = "admin",
@@ -52,12 +63,22 @@ let role = "admin",
   isOpen,
   toastTimer;
 const hasSite = () => role !== "local" && role !== "player";
-const isRoot = () => role === "root";
+const isRoot = () => roles[role].includes("root");
+const senior = () => role === "curator" || role === "root";
 const can = (key) => {
-  const overrides =
-    scenario === "overrides" ? { mute: "@css/root", rcon: "@css/generic", cvar: "@css/generic" } : {};
-  const right = overrides[key] || actions[key]?.perm;
-  return isRoot() || !right || roles[role].includes(right.split("/").pop()) || right === "voter";
+  const action = actions[key];
+  if (!action) return false;
+  if (key === "roundvote") return true;
+  if (role === "player") return false;
+  if (
+    !senior() &&
+    (["release", "server", "effect", "expert", "admin"].includes(action.section) ||
+      ["adminvoice", "customround"].includes(key))
+  )
+    return false;
+  if (scenario === "nofun" && (action.section === "effect" || key === "customround")) return false;
+  const right = scenario === "overrides" && key === "silence" ? "@css/root" : action.perm;
+  return isRoot() || !right || roles[role].includes(right.split("/").pop());
 };
 const view = () => stack.at(-1);
 const body = () => $("content");
@@ -70,14 +91,37 @@ function reset() {
     slot: 10 + i,
     online: i < n,
     immune: i === 4,
+    avatar: i % 3 === 2 ? null : i % 2 ? "t" : "ct",
     active: {},
     log: [],
     alive: true,
   }));
   players[1].active.warn = "Предупреждение за спам";
-  players[1].log.push(players[1].active.warn);
+  players[1].log.push({
+    kind: "Предупреждение",
+    actor: "Ника",
+    duration: "1 час",
+    reason: "Спам",
+    date: "Сегодня, 11:30",
+  });
+  players[0].log.push({
+    kind: "Мут",
+    actor: "Север",
+    duration: "15 минут",
+    reason: "Музыка в микрофоне",
+    date: "Вчера, 19:42",
+  });
+  const server =
+    scenario === "dm"
+      ? { name: "DM №13", address: "109.195.19.84:27130" }
+      : { name: "Retake №17", address: "109.195.19.84:27022" };
   store = {
     players,
+    server,
+    week: 17,
+    phase: "live",
+    scheduled: null,
+    usedRound: false,
     map: "de_mirage",
     messages: [
       { by: "Ника", time: "12:04", text: "Посмотри, пожалуйста, репорт на mira." },
@@ -88,6 +132,10 @@ function reset() {
       name: players[i].name,
       player: players[i].id,
       reason,
+      server,
+      map: "de_mirage",
+      opened: ["12:02", "12:04", "12:06"][i],
+      author: ["Alma", "Kaktus", "Лимон"][i],
       status: scenario === "empty" ? "closed" : "waiting",
       proof: i === 2,
       progress: "",
@@ -151,7 +199,7 @@ function simulateNotice() {
   closeMenu();
   if (store.showNotices) toast(title);
 }
-function head(title, context = "4ill · Retake №17") {
+function head(title, context = "4ill · " + store.server.name) {
   $("heading").textContent = title;
   $("context").textContent = context;
 }
@@ -178,7 +226,10 @@ function complete(title, result, target) {
 function card(label, icon, fn, opts = {}) {
   const b = button("", fn, opts.row ? "row" : "tile" + (opts.featured ? " featured" : ""));
   const well = el("span", "well");
-  well.append(glyph(icon));
+  if (opts.player) {
+    well.classList.add("avatar", opts.player.avatar ? "portrait-" + opts.player.avatar : "initials");
+    if (!opts.player.avatar) well.textContent = Array.from(opts.player.name)[0].toUpperCase();
+  } else well.append(glyph(icon));
   const copy = el("span");
   copy.append(el("strong", "", label));
   if (opts.sub) copy.append(el("small", "sub", opts.sub));
@@ -257,11 +308,16 @@ function mainScreen() {
       }),
     );
   cards.push(category("Сервер", "hdd-stack", "server"));
-  if (scenario !== "nofun") cards.push(category("Развлечения", "controller", "fun"));
+  if (can("customround") || keys("effect").length) cards.push(category("Развлечения", "controller", "fun"));
   if (hasSite()) cards.push(category("Команда", "chat-square-text", "team"));
-  cards.push(category("Администраторы", "person-badge", "admins"));
-  if (scenario === "module") cards.push(category("Пример модуля", "box", "module"));
+  cards.push(
+    senior()
+      ? category("Администраторы", "person-badge", "admins")
+      : category("Справка по командам", "journal-text", "help"),
+  );
+  if (scenario === "module" && senior()) cards.push(category("Пример модуля", "box", "module"));
   grid(cards);
+  if (hasSite() && scenario !== "outage") weeklyProgress();
   const status = el("span", "brandline");
   status.append(
     el("span", "online"),
@@ -277,21 +333,38 @@ function mainScreen() {
 }
 function render() {
   const v = view();
-  $("panel").hidden = $("shade").hidden = !isOpen;
-  $("reopen").hidden = isOpen;
+  const voting = v.page === "ballot" || v.page === "serverVote";
+  const showVote =
+    voting &&
+    store.phase === "break" &&
+    scenario !== "expired" &&
+    !store.voted &&
+    isOpen &&
+    !!(store.ballot || store.serverVote);
+  const showPanel = isOpen && (!voting || showVote);
+  $("panel").hidden = !showPanel;
+  $("panel").classList.toggle("ballot", voting);
+  $("panel").setAttribute("role", voting ? "region" : "dialog");
+  $("shade").hidden = !showPanel || voting;
+  $("phase").hidden = !(store.ballot || store.scheduled || store.serverVote || store.phase === "break");
+  $("phase").textContent = store.phase === "live" ? "Завершить раунд" : "Начать раунд";
+
+  $("reopen").hidden =
+    isOpen ||
+    (role === "player" && (store.phase === "live" || store.voted || (!store.ballot && !store.serverVote)));
   $("reopen").textContent = role === "player" ? "!roundvote · Голосование" : "!admin · Открыть панель";
   $("demo-notice").disabled = !hasSite() || scenario === "outage";
-  if (!isOpen) return;
+  if (!showPanel) return;
   body().replaceChildren();
   $("footer").replaceChildren();
   $("head-actions").replaceChildren();
-  if (hasSite() && v.page !== "notices") {
+  if (!voting && hasSite() && v.page !== "notices") {
     const b = iconButton("bell", "Личные уведомления", () => go("notices"));
     if (scenario !== "outage" && store.notices.some((n) => !n.read)) b.append(el("i", "dot"));
     $("head-actions").append(b);
   }
   $("head-actions").append(iconButton("x-lg", "Закрыть", closeMenu));
-  if (stack.length > 1) footLeft(button("‹  Назад", back, "btn ghost"));
+  if (!voting && stack.length > 1) footLeft(button("‹  Назад", back, "btn ghost"));
   const sitePages = [
     "reports",
     "report",
@@ -319,12 +392,23 @@ function render() {
   body().scrollTop = v.scroll || 0;
 }
 document.addEventListener("DOMContentLoaded", () => {
+  document.querySelector(".crest").append(glyph("shield-shaded"));
+  $("phase").onclick = switchPhase;
   $("role").onchange = (e) => {
-    const previousBallot = store.ballot;
+    const previousBallot = store.ballot,
+      scheduled = store.scheduled,
+      phase = store.phase,
+      used = store.usedRound,
+      poll = store.serverVote;
     role = e.target.value;
     reset();
-    if (role === "player" && previousBallot) {
-      store.ballot = { ...previousBallot };
+    if (role === "player" && (previousBallot || scheduled || poll || used)) {
+      store.ballot = previousBallot;
+      store.phase = phase;
+      store.scheduled = scheduled;
+      store.usedRound = used;
+      store.serverVote = poll;
+      if (poll && !previousBallot) stack = [{ page: "serverVote" }];
       render();
     }
   };
@@ -338,6 +422,16 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.style.setProperty("--bench-height", entries[0].target.offsetHeight + "px"),
   ).observe(document.querySelector(".bench"));
   document.addEventListener("keydown", (e) => {
+    if (
+      store.phase === "break" &&
+      isOpen &&
+      view().page === "ballot" &&
+      ["1", "2"].includes(e.key) &&
+      !["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)
+    ) {
+      castRoundVote(e.key === "1");
+      return;
+    }
     if (e.key === "Escape" && isOpen) closeMenu();
   });
   reset();
