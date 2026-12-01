@@ -18,7 +18,7 @@ T and CT players vote in chat with `!roundvote yes` or `!roundvote no` (also `д
 | `moon`, `heavy`, `highjump`, `ice`, `bunnyhop` | Low or high gravity, higher jumps without fall damage, low friction, or automatic bunny hopping |
 | `headshots`, `precision` | Headshot damage only, or no weapon spread |
 | `knives`, `deagle`, `revolvers`, `scouts`, `awp`, `shotguns` | Knife round, or a fresh loadout with the same firearm for both teams |
-| `moon_scouts`, `deagle_hs` | Low gravity with SSG 08, or headshots with Desert Eagle |
+| `flying_scoutsman`, `deagle_hs` | Low gravity with SSG 08, or headshots with Desert Eagle |
 
 **Weapon rounds reset equipment.** The ballot warns players that their saved inventory is replaced. CS2 issues a fresh loadout at both the special and following regular spawn. Map objectives and knives stay in play. The ordinary money and round-reward rules still apply. Guns supplied separately by a map or another plugin follow that source's rules.
 

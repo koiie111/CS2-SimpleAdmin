@@ -38,6 +38,17 @@ public class CustomRoundsTests
     }
 
     [Theory]
+    [InlineData("""{"moon_scouts":{"Weapon":"nova"}}""", "nova")]
+    [InlineData("""{"moon_scouts":{"Weapon":"nova"},"flying_scoutsman":{"Weapon":"awp"}}""", "awp")]
+    public void FlyingScoutsmanUsesNewCommandInExistingCatalogs(string presets, string expectedWeapon)
+    {
+        var options = JsonSerializer.Deserialize<CustomRoundOptions>("{\"Presets\":" + presets + "}")!;
+        var entry = Assert.Single(options.Presets);
+        Assert.Equal("flying_scoutsman", entry.Key);
+        Assert.Equal(expectedWeapon, entry.Value.Weapon);
+    }
+
+    [Theory]
     [InlineData("sv_gravity", double.NaN)]
     [InlineData("sv_gravity", 0)]
     [InlineData("mp_damage_headshot_only", 0.5)]

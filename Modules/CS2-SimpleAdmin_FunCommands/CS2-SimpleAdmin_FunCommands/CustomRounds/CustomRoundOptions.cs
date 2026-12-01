@@ -1,14 +1,22 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 
 namespace CS2_SimpleAdmin_FunCommands;
 
-public sealed class CustomRoundOptions
+public sealed class CustomRoundOptions : IJsonOnDeserialized
 {
     public bool Enabled { get; set; } = true;
     public int MaxPerMap { get; set; } = 1;
     public int MinimumPlayers { get; set; } = 2;
     public int ProposalCooldownSeconds { get; set; } = 90;
     public Dictionary<string, CustomRoundPreset> Presets { get; set; } = CustomRoundPreset.Defaults();
+
+    void IJsonOnDeserialized.OnDeserialized()
+    {
+        if (Presets != null && Presets.Remove("moon_scouts", out var previous) &&
+            !Presets.Keys.Contains("flying_scoutsman", StringComparer.OrdinalIgnoreCase))
+            Presets.Add("flying_scoutsman", previous);
+    }
 }
 
 public sealed class CustomRoundPreset
@@ -33,7 +41,7 @@ public sealed class CustomRoundPreset
         ["awp"] = new() { Weapon = "awp" },
         ["shotguns"] = new() { Weapon = "nova" },
         ["revolvers"] = new() { Weapon = "revolver" },
-        ["moon_scouts"] = new() { Weapon = "ssg08", Rules = new() { ["sv_gravity"] = 320 } },
+        ["flying_scoutsman"] = new() { Weapon = "ssg08", Rules = new() { ["sv_gravity"] = 320 } },
         ["deagle_hs"] = new() { Weapon = "deagle", Rules = new() { ["mp_damage_headshot_only"] = 1 } }
     };
 
