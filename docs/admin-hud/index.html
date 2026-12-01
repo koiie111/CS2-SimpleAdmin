@@ -7,6 +7,7 @@
     <script defer src="icons.js"></script>
     <link rel="stylesheet" href="preview.css" />
     <script defer src="catalog.js"></script>
+    <script defer src="rules.js"></script>
     <script defer src="preview.js"></script>
     <script defer src="game.js"></script>
     <script defer src="work.js"></script>
@@ -45,6 +46,10 @@
           <option value="left">Выход цели при подтверждении</option>
         </select></label
       >
+      <form id="command-demo">
+        <label>Команда <input id="chat-command" placeholder="!silence" autocomplete="off" required /></label>
+        <button type="submit">Ввести</button>
+      </form>
       <button id="phase" hidden>Завершить раунд</button><button id="demo-notice">Показать уведомление</button>
     </header>
     <main id="game">

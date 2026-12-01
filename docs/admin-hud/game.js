@@ -32,18 +32,8 @@ const fieldNames = {
   scope: "Область действия",
   customFlags: "Флаги или группы",
 };
-const durations = [
-  "1 минуту",
-  "5 минут",
-  "15 минут",
-  "30 минут",
-  "1 час",
-  "1 день",
-  "7 дней",
-  "14 дней",
-  "30 дней",
-  "Навсегда",
-];
+const durationMinutes = { "1 час": 60, "1 день": 1440, "1 неделя": 10080, "1 месяц": 43200, Навсегда: 0 };
+const durations = Object.keys(durationMinutes);
 const choices = {
   duration: durations,
   team: ["Защита", "Атака", "Наблюдатели"],
@@ -65,7 +55,7 @@ const defaults = {
   gravity: "1",
   size: "1",
   money: "1000",
-  duration: "30 минут",
+  duration: durations[0],
   answers: "За\nПротив",
 };
 const numeric = new Set(["damage", "seconds", "hp", "speed", "size", "money", "immunity", "days", "gravity"]);
@@ -119,6 +109,84 @@ function inputField(label, key, values, options = null, settings = {}) {
   };
   wrap.append(control);
   return wrap;
+}
+// Labels shown on a small HUD. Each points to the full site rule displayed below the selector.
+const penaltyRules = {
+  silence: [
+    ["2.2", "Оскорбления"],
+    ["2.3", "Попрошайничество", durations.slice(2)],
+    ["2.4", "Шум, музыка или изменение голоса"],
+    ["2.5", "Критика действий админа в игровом чате"],
+    ["2.6", "Дискриминация или политические споры"],
+    ["2.7", "Флуд в чате"],
+    ["2.8", "Реклама или спам"],
+    ["2.9", "Клевета или обман администрации"],
+    ["2.10", "Подсказки мёртвого игрока после 7 секунд"],
+    ["2.11", "Сбор игроков на сторонний сервер"],
+    ["2.12", "Призыв или обман с целью выхода с сервера"],
+    ["2.13", "Нарушение закона или призывы к нему"],
+    ["2.14", "Разглашение личных данных"],
+    ["2.15", "Разглашение присутствия администратора"],
+    ["2.16", "Навязывание промокода"],
+    ["2.17", "Обман по вопросам работы проекта"],
+  ],
+  ban: [
+    ["3.1", "Ник администратора"],
+    ["3.2", "Признание в использовании читов"],
+    ["3.3", "Использование или хранение читов и скриптов", ["Навсегда"]],
+    ["3.3", "Запрещённые бинды"],
+    ["3.4", "Отказ от проверки", ["Навсегда"]],
+    ["3.5", "Оскорбление или реклама в нике и клантеге"],
+    ["3.6", "Грифинг"],
+    ["3.7", "Использование багов"],
+    ["3.8", "Нарушение работы сервера", ["Навсегда"]],
+    ["3.9", "Обход блокировки · дополнительный аккаунт", ["Навсегда"]],
+    ["3.9", "Обход блокировки · основной аккаунт"],
+    ["3.10", "Кемперство"],
+    ["3.11", "Тимминг"],
+    ["3.12", "Лаггер", ["1 час"]],
+    ["3.13", "Админская должность в другом проекте", ["Навсегда"]],
+    ["3.14", "Игра на серверах другого проекта"],
+    ["3.14", "Спам или перевод аудитории в другой проект", ["Навсегда"]],
+    ["3.15", "Выдача себя за администратора"],
+    ["3.16", "Злоупотребление голосованием"],
+    ["3.17", "Перезаход ради повторного появления"],
+    ["3.18", "Обман реферальной системы"],
+  ],
+};
+const fullRule = new Map(rulebook.flatMap((section) => section.items));
+function penaltyFields(container, key, values) {
+  const type = key.replace(/^add/, "");
+  const entries =
+    penaltyRules[type] || penaltyRules.ban.filter(([id]) => ["3.5", "3.6", "3.10"].includes(id));
+  const labels = entries.map(([id, title]) => id + " · " + title);
+  if (!labels.includes(values.reason)) values.reason = labels[0];
+  const reason = inputField("Причина", "reason", values, labels);
+  const note = el("p", "rule-copy rule-note");
+  const period = el("div");
+  let preferredDuration = values.duration;
+  function sync() {
+    const [id, , periods = durations] = entries[labels.indexOf(values.reason)];
+    note.textContent = fullRule.get(id);
+    if (type === "kick") return;
+    const allowed = periods.filter(
+      (d) =>
+        type !== "ban" ||
+        isRoot() ||
+        roles[role].includes("permban") ||
+        (durationMinutes[d] > 0 && durationMinutes[d] <= 10080),
+    );
+    values.duration = allowed.includes(preferredDuration) ? preferredDuration : allowed[0];
+    const duration = inputField("Срок", "duration", values, allowed);
+    duration.lastChild.addEventListener("input", () => {
+      preferredDuration = values.duration;
+    });
+    if (!allowed.length) duration.lastChild.setCustomValidity("Нет права на бессрочный бан.");
+    period.replaceChildren(duration);
+  }
+  reason.lastChild.addEventListener("input", sync);
+  sync();
+  container.append(reason, note, period);
 }
 function formElement() {
   const form = el("form");
@@ -175,8 +243,14 @@ function actionList(section, target) {
 }
 function playerList(v) {
   head(
-    v.pick ? "Выберите цель" : "Игроки",
-    v.pick === "effect" ? "Развлечения" : v.pick ? "Пример модуля" : "Админ-панель",
+    v.command ? "Выберите игрока" : v.pick ? "Выберите цель" : "Игроки",
+    v.command
+      ? actions[v.command].label
+      : v.pick === "effect"
+        ? "Развлечения"
+        : v.pick
+          ? "Пример модуля"
+          : "Админ-панель",
   );
   const mode = v.mode || "online";
   const modes = [
@@ -184,15 +258,16 @@ function playerList(v) {
     ["recent", "Недавно вышли"],
     ["steam", "По SteamID"],
   ];
-  if (v.pick === "module" || v.pick === "credits") modes.splice(1, 2);
+  if (v.command || v.pick === "module" || v.pick === "credits") modes.splice(1, 2);
   else if (v.pick === "effect") modes.splice(1, 2, ["group", "Группы"]);
   else if (keys("move").some((k) => groupKeys.has(k))) modes.push(["group", "Группы"]);
-  tabs(modes, mode, (id) => {
-    v.mode = id;
-    v.index = 0;
-    v.query = "";
-    render();
-  });
+  if (modes.length > 1)
+    tabs(modes, mode, (id) => {
+      v.mode = id;
+      v.index = 0;
+      v.query = "";
+      render();
+    });
   if (mode === "steam") {
     const values = (v.values ||= {});
     const f = formElement();
@@ -235,9 +310,11 @@ function playerList(v) {
   body().append(list);
   function paintList() {
     while (list.nextSibling) list.nextSibling.remove();
+    list.replaceChildren();
     const filtered = store.players.filter(
       (p) =>
         p.online === (mode === "online") &&
+        (!v.command || !p.immune || isRoot() || actions[v.command].section === "detail") &&
         [p.name, "#" + p.slot, p.id]
           .join(" ")
           .toLowerCase()
@@ -249,10 +326,18 @@ function playerList(v) {
         p.name,
         "person",
         () =>
-          go(
-            v.pick === "module" ? "info" : v.pick === "credits" ? "credits" : v.pick ? "actions" : "profile",
-            { target: p, section: v.pick, key: "who" },
-          ),
+          v.command
+            ? chooseAction(v.command, p)
+            : go(
+                v.pick === "module"
+                  ? "info"
+                  : v.pick === "credits"
+                    ? "credits"
+                    : v.pick
+                      ? "actions"
+                      : "profile",
+                { target: p, section: v.pick, key: "who" },
+              ),
         { player: p, sub: p.team + (p.immune ? " · иммунитет" : ""), tail: "#" + p.slot },
       ),
     );
@@ -316,9 +401,11 @@ function editAction(v) {
     let options = choices[key];
     if (key === "pluginAction")
       options = store.pluginStates[v.values.plugin || "ExampleModule"] ? ["Выгрузить"] : ["Загрузить"];
-    if (key === "duration" && v.key.includes("ban") && !isRoot() && !roles[role].includes("permban"))
-      options = durations.slice(0, 7);
-
+    if (key === "duration") continue;
+    if (key === "reason") {
+      penaltyFields(f, v.key, v.values);
+      continue;
+    }
     if (key === "flags")
       options = [
         "@css/generic",
@@ -326,16 +413,6 @@ function editAction(v) {
         "@css/generic,@css/kick,@css/ban",
         "Свои флаги или группы",
       ];
-    if (key === "reason") {
-      const type = v.key.includes("ban")
-        ? "Ban"
-        : v.key === "warn"
-          ? "Warn"
-          : v.key === "kick"
-            ? "Kick"
-            : "Mute";
-      options = reasons[type];
-    }
     const field = inputField(fieldNames[key], key, v.values, options, {
       optional: key === "note",
       multi: ["message", "answers", "command"].includes(key),
@@ -361,16 +438,6 @@ function editAction(v) {
       const own = inputField("Флаги или группы через запятую", "customFlags", v.values, null, { max: 200 });
       const refresh = () => {
         own.hidden = v.values.flags !== "Свои флаги или группы";
-        own.lastChild.disabled = own.hidden;
-      };
-      field.lastChild.addEventListener("input", refresh);
-      f.append(own);
-      refresh();
-    }
-    if (key === "reason") {
-      const own = inputField("Своя причина", "customReason", v.values, null, { max: 160 });
-      const refresh = () => {
-        own.hidden = v.values.reason !== "Другая причина";
         own.lastChild.disabled = own.hidden;
       };
       field.lastChild.addEventListener("input", refresh);
@@ -403,14 +470,10 @@ function editAction(v) {
 }
 function shownValues(v) {
   return Object.entries(v.values)
-    .filter(([k, val]) => val && !["customReason", "customFlags"].includes(k))
+    .filter(([k, val]) => val && k !== "customFlags")
     .map(([key, val]) => [
       fieldNames[key] || key,
-      key === "reason" && val === "Другая причина"
-        ? v.values.customReason
-        : key === "flags" && val === "Свои флаги или группы"
-          ? v.values.customFlags
-          : val,
+      key === "flags" && val === "Свои флаги или группы" ? v.values.customFlags : val,
     ]);
 }
 function confirmAction(v) {
@@ -421,7 +484,11 @@ function confirmAction(v) {
   shownValues(v).forEach(([k, val]) => pair(k, val));
   if (v.values.duration) pair("Область", "Все серверы 4ill");
   let label = a.label;
-  if (v.values.duration) label += v.values.duration === "Навсегда" ? " навсегда" : " на " + v.values.duration;
+  if (v.values.duration)
+    label +=
+      v.values.duration === "Навсегда"
+        ? " навсегда"
+        : " на " + (v.values.duration === "1 неделя" ? "1 неделю" : v.values.duration);
   primary(
     label,
     () => applyAction(v),
@@ -491,8 +558,7 @@ function applyAction(v) {
         kind: { ban: "Бан", silence: "Мут", warn: "Предупреждение", kick: "Кик" }[type] || a.label,
         actor: "Вы",
         duration: values.duration || "—",
-        reason:
-          values.reason === "Другая причина" ? values.customReason : values.reason || values.note || "—",
+        reason: values.reason || values.note || "—",
         date: "Сейчас",
       });
     }
@@ -634,6 +700,29 @@ function renderGame(v) {
   }
 
   switch (v.page) {
+    case "rules":
+      head("Правила", "4ill · CS2");
+      for (const [index, section] of rulebook.entries())
+        row(section.title, "journal-text", () => go("ruleSection", { section: index }), {
+          tail: String(section.items.length),
+        });
+      websiteLink("Правила на сайте", "/rules");
+      return;
+    case "ruleSection": {
+      const section = rulebook[v.section];
+      head(section.title, "Правила · CS2");
+      pageItems(
+        section.items,
+        v,
+        ([number, text]) => {
+          const item = el("article", "command-help");
+          item.append(el("strong", "", number), el("span", "rule-copy", text));
+          body().append(item);
+        },
+        4,
+      );
+      return;
+    }
     case "players":
       return playerList(v);
     case "profile":

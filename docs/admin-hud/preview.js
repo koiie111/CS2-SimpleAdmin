@@ -320,6 +320,7 @@ function mainScreen() {
       : category("Справка по командам", "journal-text", "help"),
   );
   if (scenario === "module" && senior()) cards.push(category("Пример модуля", "box", "module"));
+  cards.push(category("Правила", "journal-text", "rules"));
   grid(cards);
   if (hasSite() && scenario !== "outage") weeklyProgress();
   const status = el("span", "brandline");
@@ -418,6 +419,27 @@ document.addEventListener("DOMContentLoaded", () => {
   $("scenario").onchange = (e) => {
     scenario = e.target.value;
     reset();
+  };
+  const command = $("chat-command");
+  command.oninput = () => command.setCustomValidity("");
+  $("command-demo").onsubmit = (event) => {
+    event.preventDefault();
+    const key = command.value
+      .trim()
+      .toLowerCase()
+      .match(/^(?:!|css_)([a-z]+)$/)?.[1];
+    const action = actions[key];
+    if (!action || !["player", "move", "effect", "release", "detail"].includes(action.section) || !can(key)) {
+      command.setCustomValidity("Введите доступную команду для игрока без аргументов, например !silence.");
+      command.reportValidity();
+      return;
+    }
+    command.value = "";
+    command.blur();
+    clearToast();
+    isOpen = true;
+    stack = [{ page: "players", command: key }];
+    render();
   };
   $("reopen").onclick = openMenu;
   $("demo-notice").onclick = simulateNotice;

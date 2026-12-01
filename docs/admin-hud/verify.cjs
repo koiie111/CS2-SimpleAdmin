@@ -55,7 +55,7 @@ const dir = __dirname;
       await page.setViewportSize({ width, height });
       const box = await page.locator("#panel").boundingBox();
       assert.ok(box.width <= 718 && box.x >= 0 && box.y + box.height <= height);
-      assert.equal(await page.locator("#content .tile").count(), 5);
+      assert.equal(await page.locator("#content .tile").count(), 6);
       const offsets = await page.locator(".iconbtn,.well,.crest").evaluateAll((items) =>
         items.flatMap((item) => {
           const svg = item.querySelector("svg");
@@ -72,6 +72,54 @@ const dir = __dirname;
       if (width === 1280) await shot("home-720");
     }
     await page.setViewportSize({ width: 1280, height: 720 });
+    const quick = async (command) => {
+      await page.locator("#chat-command").fill(command);
+      await page.locator("#chat-command").press("Enter");
+    };
+    const periods = ["1 час", "1 день", "1 неделя", "1 месяц", "Навсегда"];
+    const availablePeriods = () => page.locator('select[name="duration"] option').allTextContents();
+    await card("Правила");
+    assert.equal(await page.locator("#content button.row").count(), 6);
+    await card("За что можно получить мут");
+    assert.match(await text("#content"), /2\.1/);
+    await click("Следующая страница");
+    assert.match(await text("#content"), /2\.8/);
+    await shot("rules");
+    await page.keyboard.press("Escape");
+    await quick("!silence");
+    assert.equal(await text("#heading"), "Выберите игрока");
+    await page.getByRole("searchbox").fill("mira");
+    await page.locator("#content button.row").last().click();
+    assert.match(await text("#context"), /#13/);
+    assert.deepEqual(await availablePeriods(), periods);
+    const reason = page.locator('select[name="reason"]');
+    await reason.selectOption("2.3 · Попрошайничество");
+    assert.deepEqual(await availablePeriods(), periods.slice(2));
+    assert.match(await text("#content"), /Минимальный срок мута/);
+    await click("Проверить");
+    assert.match(await text("#content"), /#13/);
+    await click(/Назад/);
+    await click(/Назад/);
+    assert.equal(await page.getByRole("searchbox").inputValue(), "mira");
+    await quick("css_ban");
+    await card("Nord");
+    await reason.selectOption("3.4 · Отказ от проверки");
+    assert.deepEqual(await availablePeriods(), ["Навсегда"]);
+    await reason.selectOption("3.12 · Лаггер");
+    assert.deepEqual(await availablePeriods(), ["1 час"]);
+    await reason.selectOption("3.3 · Запрещённые бинды");
+    assert.deepEqual(await availablePeriods(), periods);
+    await quick("!kick");
+    await card("Nord");
+    assert.equal(await reason.locator("option").count(), 3);
+    assert.deepEqual(await availablePeriods(), []);
+    await quick("!warn");
+    await card("Nord");
+    assert.deepEqual(await availablePeriods(), periods);
+    await quick("!unsilence");
+    assert.equal(await page.locator("#chat-command:invalid").count(), 1);
+    await page.locator("#chat-command").fill("");
+    await home();
     await card("Игроки");
     await page.getByRole("searchbox").fill("mira");
     assert.equal(await page.locator("#content .row").count(), 2);
@@ -80,14 +128,14 @@ const dir = __dirname;
     assert.equal(await text(".record strong"), "2 мута · 1 бан");
     await shot("player");
     await click("Замутить");
-    await page.getByRole("combobox", { name: "Причина", exact: true }).selectOption("Спам");
+    await page.getByRole("combobox", { name: "Причина", exact: true }).selectOption("2.8 · Реклама или спам");
     await click("Проверить");
     assert.match(await text("#content"), /#10/);
     await shot("mute");
-    await click("Замутить на 30 минут");
+    await click("Замутить на 1 час");
     assert.match(await text("#content"), /Мут выдан/);
     await click(/Назад/);
-    assert.match(await text("#content"), /Спам/);
+    assert.match(await text("#content"), /Реклама или спам/);
     assert.equal(await text(".record strong"), "3 мута · 1 бан");
     await click("Активные наказания");
     assert.match(await text("#content"), /Мут выдан/);
@@ -107,8 +155,8 @@ const dir = __dirname;
       .filter({ has: page.getByText("Замутить", { exact: true }) })
       .first();
     assert.deepEqual(await silenceHelp.locator("code").allTextContents(), [
-      '!silence "Nord" 60 "Спам"',
-      'css_silence "Nord" 60 "Спам"',
+      '!silence "Nord" 60 "2.8 · Реклама или спам"',
+      'css_silence "Nord" 60 "2.8 · Реклама или спам"',
     ]);
     await shot("help");
     await home();
@@ -224,7 +272,8 @@ const dir = __dirname;
     await click("Взять следующий");
     await click("Вынести решение");
     await page.locator('[name="penalty"]').selectOption("Бан");
-    await page.locator('[name="reason"]').fill("Читы");
+    await page.locator('[name="reason"]').selectOption("3.3 · Использование или хранение читов и скриптов");
+    assert.deepEqual(await availablePeriods(), ["Навсегда"]);
     await click("Проверить решение");
     await click("Закрыть репорт");
     assert.match(await text("#content"), /Наказание выдать не удалось/);

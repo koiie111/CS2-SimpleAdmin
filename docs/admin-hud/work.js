@@ -160,21 +160,19 @@ function decision(v) {
     ...(can("silence") ? ["Мут"] : []),
     ...(can("ban") ? ["Бан"] : []),
   ]);
-  const duration = inputField("Срок наказания", "duration", values, [
-    "1 час",
-    "1 день",
-    "7 дней",
-    "30 дней",
-    "Навсегда",
-  ]);
-  const reason = inputField("Причина наказания", "reason", values, null, { max: 160 });
+  const fields = el("div");
   const sync = () => {
-    duration.hidden = reason.hidden = values.penalty === "Без наказания";
-    duration.lastChild.disabled = reason.lastChild.disabled = reason.hidden;
+    fields.replaceChildren();
+    if (values.penalty === "Без наказания") {
+      delete values.reason;
+      delete values.duration;
+    } else {
+      penaltyFields(fields, values.penalty === "Бан" ? "ban" : "silence", values);
+    }
   };
   penalty.lastChild.addEventListener("input", sync);
   sync();
-  f.append(penalty, duration, reason);
+  f.append(penalty, fields);
   submitButton(f, "Проверить решение", () =>
     go("decision", { id: r.id, values: { ...values }, review: true }),
   );

@@ -688,3 +688,25 @@ a {
     monospace;
   overflow-wrap: anywhere;
 }
+
+#command-demo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#chat-command {
+  width: 8em;
+  margin: 0;
+  padding: 5px 8px;
+  font-size: 13px;
+}
+.rule-copy {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.rule-note {
+  font-size: 14px;
+  color: #c2cfc8;
+  margin: 0 0 10px;
+}

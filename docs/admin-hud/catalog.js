@@ -2,7 +2,7 @@
 const actions = {
   silence: {
     section: "player",
-    exampleArgs: '"Nord" 60 "Спам"',
+    exampleArgs: '"Nord" 60 "2.8 · Реклама или спам"',
     label: "Замутить",
     fields: ["duration", "reason"],
     result: "Мут выдан",
@@ -10,7 +10,7 @@ const actions = {
   },
   warn: {
     section: "player",
-    exampleArgs: '"Nord" 60 "Спам"',
+    exampleArgs: '"Nord" 60 "3.6 · Грифинг"',
     label: "Предупредить",
     fields: ["duration", "reason"],
     result: "Предупреждение выдано",
@@ -18,7 +18,7 @@ const actions = {
   },
   kick: {
     section: "player",
-    exampleArgs: '"Nord" "Спам"',
+    exampleArgs: '"Nord" "3.6 · Грифинг"',
     label: "Кикнуть",
     fields: ["reason"],
     result: "Игрок отключён",
@@ -26,7 +26,7 @@ const actions = {
   },
   ban: {
     section: "player",
-    exampleArgs: '"Nord" 60 "Спам"',
+    exampleArgs: '"Nord" 60 "3.6 · Грифинг"',
     label: "Забанить",
     fields: ["duration", "reason"],
     result: "Бан выдан",
@@ -58,7 +58,7 @@ const actions = {
   },
   addban: {
     section: "offline",
-    exampleArgs: '76561198101000004 60 "Спам"',
+    exampleArgs: '76561198101000004 60 "3.6 · Грифинг"',
     label: "Забанить",
     fields: ["duration", "reason"],
     result: "Бан выдан",
@@ -66,7 +66,7 @@ const actions = {
   },
   addsilence: {
     section: "offline",
-    exampleArgs: '76561198101000004 60 "Спам"',
+    exampleArgs: '76561198101000004 60 "2.8 · Реклама или спам"',
     label: "Замутить",
     fields: ["duration", "reason"],
     result: "Мут выдан",
@@ -472,35 +472,6 @@ const actions = {
     result: "Голос принят",
     perm: "voter",
   },
-};
-const reasons = {
-  Ban: [
-    "Читы",
-    "Нарушение правил голосового чата",
-    "Нарушение правил текстового чата",
-    "Неуважение к администрации",
-    "Другая причина",
-  ],
-  Mute: [
-    "Реклама",
-    "Спам",
-    "Злоупотребление камерой наблюдателя",
-    "Разжигание ненависти",
-    "Неуважение к администрации",
-    "Другая причина",
-  ],
-  Kick: [
-    "Нарушение правил голосового чата",
-    "Нарушение правил текстового чата",
-    "Неуважение к администрации",
-    "Другая причина",
-  ],
-  Warn: [
-    "Нарушение правил голосового чата",
-    "Нарушение правил текстового чата",
-    "Неуважение к администрации",
-    "Другая причина",
-  ],
 };
 const presets = {
   moon: "Лунная гравитация",
