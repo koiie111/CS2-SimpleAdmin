@@ -1,41 +1,69 @@
 .Canvas { width: 100%; height: 100%; z-index: 99999; }
-.Window, .Notice { visibility: collapse; background-color: #191e20fa; border: 1px solid #495452; border-radius: 12px; }
-.Window.visible, .Notice.visible, .Rows.visible, .Row.visible, .Nav.visible { visibility: visible; }
-.Window { width: 718px; horizontal-align: center; vertical-align: center; padding: 22px 26px 18px 26px; flow-children: down; }
+.Shade { width: 100%; height: 100%; visibility: collapse; background-color: #10171961; }
+.Window, .Notice { visibility: collapse; background-color: #191e20; border: 1px solid #59615e; border-radius: 16px; }
+.Shade.visible, .Window.visible, .Notice.visible, .Rows.visible, .Row.visible, .Nav.visible,
+.Context.visible, .PageNumber.visible, .Status.visible, .Detail.visible, .Badge.visible, .Summary.visible, .Progress.visible {
+    visibility: visible;
+}
+.Window { width: 718px; max-width: 94%; max-height: 92%; horizontal-align: center; vertical-align: center; padding: 25px 28px 17px 28px; flow-children: down; }
 .Header, .Footer { width: 100%; flow-children: right; }
-.Header { padding-bottom: 12px; border-bottom: 1px solid #354043; }
+.Header { padding-bottom: 20px; border-bottom: 1px solid #374041; }
+.Footer { padding-top: 12px; border-top: 1px solid #374041; }
 .HeadCopy, .Space { width: fill-parent-flow(1); }
 .HeadCopy { flow-children: down; vertical-align: center; }
 Label { font-family: Stratum2, Arial; font-size: 19px; color: #edf2eb; }
-.Context, .Detail, .Page { font-size: 15px; color: #b6c1ba; }
-.Heading { font-size: 29px; font-weight: bold; }
-.Close, .Nav { background-color: #242b2d; border: 1px solid #44504c; border-radius: 5px; vertical-align: center; }
-.Close { width: 38px; height: 38px; }
+.Context, .Detail, .Page { font-size: 16px; color: #b6c4be; }
+.Context { visibility: collapse; width: 100%; font-size: 14px; font-weight: bold; white-space: normal; }
+.Heading { width: 100%; font-size: 34px; font-weight: bold; white-space: nowrap; text-overflow: shrink min(22px) ellipsis; }
+.Close, .Nav { background-color: #242b2d; border: 1px solid #44504c; border-radius: 8px; vertical-align: center; }
+.Close { width: 38px; height: 38px; margin-left: 8px; }
 .Slash, .Backslash { width: 18px; height: 2px; horizontal-align: center; vertical-align: center; background-color: #eef4ed; }
-.Slash { transform: rotateZ(45deg); } .Backslash { transform: rotateZ(-45deg); }
-.Rows { width: 100%; flow-children: down; visibility: collapse; margin: 6px 0px; }
-.Row { width: 100%; flow-children: down; padding: 7px 12px; margin-top: 4px; background-color: #242b2d; border-radius: 5px; visibility: collapse; }
-.Row:hover, .Nav:hover, .Close:hover { background-color: #38443c; }
+.Slash { transform: rotateZ(45deg); }
+.Backslash { transform: rotateZ(-45deg); }
+.Content { width: 100%; max-height: 490px; flow-children: down; overflow: squish scroll; margin: 14px 0px; }
+.Rows, .Pair { width: 100%; flow-children: down; }
+.Rows { visibility: collapse; }
+.Row { width: 100%; flow-children: right; padding: 8px 12px; margin-bottom: 6px; background-color: #232a2c; border: 1px solid #374143; border-radius: 8px; visibility: collapse; }
+.Row:hover, .Nav:hover, .Close:hover { background-color: #30393a; border-color: #879b79; }
 .Row:hover .Name { color: #dcf8a0; }
-.Row.passive { background-color: #1d2426; }
-.Name, .Detail { width: 100%; }
-.Nav { visibility: collapse; padding: 4px 12px; }
-.Page { vertical-align: center; margin: 0px 8px; }
-.Window.compact { width: 395px; horizontal-align: right; margin-right: 35px; padding: 12px; }
-.compact .Heading {font-size: 22px;}
-.Notice { horizontal-align: right; vertical-align: top; margin: 120px 25px 0px 0px; max-width: 430px; padding: 12px 16px; border-left: 3px solid #dcf8a0; }
-
-.Pair { width: 100%; flow-children: down; }
-.Row { flow-children: right; }
+.Row.passive, .Row.passive:hover { background-color: #191e20; border-color: #374143; }
+.Row.passive:hover .Name { color: #edf2eb; }
+.Row.danger, .Primary.danger { background-color: #793b3b; border-color: #a56a63; }
 .RowCopy { width: fill-parent-flow(1); flow-children: down; vertical-align: center; }
-.Detail, .TileIcon { visibility: collapse; }
-.Detail.visible { visibility: visible; }
+.Name, .Detail { width: 100%; white-space: normal; }
+.Name { font-weight: bold; }
+.Detail, .Badge, .TileIcon, .Status, .PageNumber { visibility: collapse; }
+.Row.key-value .RowCopy { flow-children: right; }
+.Row.key-value .Name { width: 28%; color: #b6c4be; font-weight: normal; }
+.Row.key-value .Detail { width: fill-parent-flow(1); text-align: right; color: #edf2eb; font-weight: bold; font-size: 18px; }
+.Nav { visibility: collapse; min-height: 38px; padding: 5px 12px; }
+.Nav Label, .Page { vertical-align: center; }
+.Pager { min-width: 38px; }
+.Pager Label { horizontal-align: center; }
+.PageNumber { margin: 0px 8px; }
+.Status { flow-children: right; vertical-align: center; }
+.Online { width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background-color: #dcf8a0; vertical-align: center; }
+.Primary { background-color: #dcf8a0; border-color: #dcf8a0; margin-left: 8px; }
+.Primary Label { color: #191e20; font-size: 17px; font-weight: bold; }
+.Primary.danger Label { color: #edf2eb; }
+.Primary:hover { background-color: #efffc7; border-color: #efffc7; }
+.Primary.danger:hover { background-color: #904849; border-color: #c17d75; }
+.Window.compact { width: 395px; horizontal-align: right; margin-right: 35px; padding: 12px; }
+.compact .Heading { font-size: 22px; }
+.Notice { horizontal-align: right; vertical-align: top; margin: 120px 25px 0px 0px; max-width: 430px; padding: 12px 16px; border-left: 3px solid #dcf8a0; }
+.Notice Label { white-space: normal; }
+
 .home .Pair { flow-children: right; }
-.home .Row { width: 49%; height: 80px; margin-right: 1%; }
-.Crest, .home .TileIcon { width: 38px; height: 38px; margin-right: 10px; vertical-align: center; background-color: #303933; border-radius: 6px; background-position: center; background-repeat: no-repeat; background-size: 22px 22px; }
-.Crest { background-image: url("s2r://panorama/images/icons/ui/shield.vsvg"); wash-color: #dcf8a0; }
+.home .Row { width: 49%; height: 77px; margin-bottom: 10px; }
+.home .Row:first-child { margin-right: 2%; }
+.home .Row.wide { width: 100%; margin-right: 0px; }
+.Crest, .home .TileIcon { width: 38px; height: 38px; margin-right: 12px; vertical-align: center; background-color: #303933; border-radius: 8px; background-position: center; background-repeat: no-repeat; background-size: 22px 22px; }
+.Crest { width: 47px; height: 47px; border: 1px solid #687753; border-radius: 12px; background-image: url("s2r://panorama/images/icons/ui/shield.vsvg"); wash-color: #dcf8a0; }
 .home .TileIcon { visibility: visible; wash-color: #dcf8a0; }
-.Row.danger { background-color: #793b3b; }
+.home .Row.featured { background-color: #2b362b; border-color: #516444; }
+.home .Row.featured:hover { background-color: #374636; border-color: #879b79; }
+.home .Row.featured .TileIcon, .Badge { background-color: #3a4935; }
+.Badge { margin-left: 5px; padding: 2px 6px; border-radius: 5px; color: #dcf8a0; font-size: 16px; font-weight: bold; vertical-align: center; }
 .TileIcon.player { background-image: url("s2r://panorama/images/icons/ui/player.vsvg"); }
 .TileIcon.servers { background-image: url("s2r://panorama/images/icons/ui/servers.vsvg"); }
 .TileIcon.shield { background-image: url("s2r://panorama/images/icons/ui/shield.vsvg"); }
@@ -45,8 +73,28 @@ Label { font-family: Stratum2, Arial; font-size: 19px; color: #edf2eb; }
 .TileIcon.team_deathmatch { background-image: url("s2r://panorama/images/icons/ui/team_deathmatch.vsvg"); }
 .TileIcon.bookmark_outline { background-image: url("s2r://panorama/images/icons/ui/bookmark_outline.vsvg"); }
 
-.Summary { visibility: collapse; width: 100%; margin-top: 6px; padding: 8px 12px; background-color: #273026; color: #dcf8a0; border-radius: 6px; }
-.Summary.visible { visibility: visible; }
-
-.Inbox { margin-right: 8px; height: 38px; }
-.Inbox Label { vertical-align: center; color: #dcf8a0; font-size: 16px; }
+.Summary { visibility: collapse; width: 100%; flow-children: down; margin: 4px 0px 8px 0px; padding: 8px 12px; background-color: #273026; border: 1px solid #516444; border-radius: 8px; }
+.Progress { visibility: collapse; width: 100%; height: 4px; background-color: #46534b; margin: 5px 0px; }
+.ProgressFill { width: 100%; height: 100%; background-color: #dcf8a0; clip: rect(0%, 0%, 100%, 0%); }
+.ProgressFill.progress-5 { clip: rect(0%, 5%, 100%, 0%); }
+.ProgressFill.progress-10 { clip: rect(0%, 10%, 100%, 0%); }
+.ProgressFill.progress-15 { clip: rect(0%, 15%, 100%, 0%); }
+.ProgressFill.progress-20 { clip: rect(0%, 20%, 100%, 0%); }
+.ProgressFill.progress-25 { clip: rect(0%, 25%, 100%, 0%); }
+.ProgressFill.progress-30 { clip: rect(0%, 30%, 100%, 0%); }
+.ProgressFill.progress-35 { clip: rect(0%, 35%, 100%, 0%); }
+.ProgressFill.progress-40 { clip: rect(0%, 40%, 100%, 0%); }
+.ProgressFill.progress-45 { clip: rect(0%, 45%, 100%, 0%); }
+.ProgressFill.progress-50 { clip: rect(0%, 50%, 100%, 0%); }
+.ProgressFill.progress-55 { clip: rect(0%, 55%, 100%, 0%); }
+.ProgressFill.progress-60 { clip: rect(0%, 60%, 100%, 0%); }
+.ProgressFill.progress-65 { clip: rect(0%, 65%, 100%, 0%); }
+.ProgressFill.progress-70 { clip: rect(0%, 70%, 100%, 0%); }
+.ProgressFill.progress-75 { clip: rect(0%, 75%, 100%, 0%); }
+.ProgressFill.progress-80 { clip: rect(0%, 80%, 100%, 0%); }
+.ProgressFill.progress-85 { clip: rect(0%, 85%, 100%, 0%); }
+.ProgressFill.progress-90 { clip: rect(0%, 90%, 100%, 0%); }
+.ProgressFill.progress-95 { clip: rect(0%, 95%, 100%, 0%); }
+.ProgressFill.progress-100 { clip: rect(0%, 100%, 100%, 0%); }
+.Inbox { height: 38px; }
+.Inbox Label { color: #dcf8a0; font-size: 16px; }

@@ -9,6 +9,7 @@ internal sealed class HudSiteHomeData
     internal int Unread { get; private set; }
     internal int ChatUnread { get; private set; }
     internal string WeekSummary { get; private set; } = "";
+    internal int? WeekProgressPercent { get; private set; }
 
     private static bool Count(JsonElement data, string key, out int result)
     {
@@ -34,16 +35,18 @@ internal sealed class HudSiteHomeData
             changed = true;
         }
         string? summary = null;
+        int? progress = null;
         if (stats.TryGetProperty("motivation", out var motivation))
-            summary = Motivation(motivation);
+            summary = Motivation(motivation, out progress);
         else if (
             Count(stats, "closed_week", out var closed)
             && Count(stats, "active_count", out var active)
         )
             summary = $"Решений: {closed} · В работе: {active}"; // Compatibility while the companion API is upgraded.
-        if (summary != null && summary != WeekSummary)
+        if (summary != null && (summary != WeekSummary || progress != WeekProgressPercent))
         {
             WeekSummary = summary;
+            WeekProgressPercent = progress;
             changed = true;
         }
         return changed;
@@ -61,8 +64,9 @@ internal sealed class HudSiteHomeData
             ? value.ToString()
             : "";
 
-    private static string? Motivation(JsonElement data)
+    private static string? Motivation(JsonElement data, out int? progressPercent)
     {
+        progressPercent = null;
         if (Flag(data, "enabled") == false)
             return "Недельные цели отключены";
         if (Flag(data, "has_goals") == false)
@@ -77,6 +81,8 @@ internal sealed class HudSiteHomeData
             || Flag(data, "completed_all") == null
         )
             return null;
+        if (target > 0)
+            progressPercent = (int)(Math.Min(week, target) * 100L / target);
         var reward = amount > 0 ? $"Награда +{amount} ₽" : Text(data, "reward_label");
         if (string.IsNullOrWhiteSpace(reward))
             reward = "Награда по решению основателя";

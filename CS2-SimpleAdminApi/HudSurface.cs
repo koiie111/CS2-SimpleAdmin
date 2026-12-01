@@ -10,7 +10,14 @@ public sealed record HudRow(
     string Icon = "",
     bool Summary = false,
     bool Notifications = false
-);
+)
+{
+    public int? Badge { get; init; }
+    public int? ProgressPercent { get; init; }
+    public bool Featured { get; init; }
+    public bool KeyValue { get; init; }
+    public bool Primary { get; init; }
+}
 
 /// <summary>Optional native provider. All calls and callbacks are confined to the game thread.</summary>
 public interface IAdminHudSurface

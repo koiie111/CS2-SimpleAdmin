@@ -2,11 +2,11 @@
   "files": [
     {
       "source": "panorama/layout/custom_game/sa_admin.xml",
-      "source_sha256": "5d1ca7250b12f8d83cd7c8e44b5418d267a87318d8fc3ca99b19b01d7e363e14",
-      "source_lf_sha256": "66497f7aabd12b27fe97f9981602e586d6a1d64b00376f045a2cc94835687b3d",
+      "source_sha256": "c954f75584c668ce907f67f38a1eed67a8e98bde53dc4f43d270914811d42253",
+      "source_lf_sha256": "3151ad70ec48ead143dce303c77b2fd869ca8515d4fbf25cf839d0409341fb30",
       "compiled": "panorama/layout/custom_game/sa_admin.vxml_c",
-      "compiled_sha256": "1525fd1ea4401975458dc6ff18352ee71f6119d922e899752e5149580df57b0b",
-      "bytes": 3185
+      "compiled_sha256": "2124768b04ae59c8fd64256b795a1bde08588a24b9bd5dea2dcb9fbafe971488",
+      "bytes": 3829
     },
     {
       "source": "panorama/layout/custom_game/sa_notice.xml",
@@ -18,16 +18,16 @@
     },
     {
       "source": "panorama/styles/custom_game/sa_admin.css",
-      "source_sha256": "f6c495ea5a4d62b8c534925a09056c0deea9b51231c556ce99e90db12659f050",
-      "source_lf_sha256": "9b68f4c32c4a0193ba92acfc395002974e9602e0696cd41f0ecc3b14176e4d62",
+      "source_sha256": "16982862c271d28ade7f7205429641f897a87be747b5706cfef9367a8b3cb110",
+      "source_lf_sha256": "1a4e1287888aeb6dfa9906760460219a2f5f5cfc06c2d7b2c7d38afa89ab9fc9",
       "compiled": "panorama/styles/custom_game/sa_admin.vcss_c",
-      "compiled_sha256": "abd98fad773f47b66c734c9004a9c2f5d30d429412099fa234509834f1149e45",
-      "bytes": 8824
+      "compiled_sha256": "50ae8485db11ce5a3e1e76e640bd5341be0048149f14e2933ab0f8778ea19d39",
+      "bytes": 16849
     }
   ],
   "vpk": "resources/simpleadmin_hud/pak01.vpk",
-  "vpk_sha256": "4dbb419a93c46e74f082546b938a1e22c8bdb3b2424f44e76928297a69275ac0",
-  "vpk_bytes": 13713,
+  "vpk_sha256": "cfb68c36a70054b88aa96073f6a264621d4302de51221c74472970017771bc65",
+  "vpk_bytes": 22382,
   "roundtrip_verified": true,
   "retail_delivery_verified": false
 }

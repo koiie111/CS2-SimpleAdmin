@@ -27,8 +27,7 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
         public readonly ulong SteamId = player.SteamID;
         public readonly int? UserId = player.UserId;
         public string Title = "",
-            Context = "",
-            Summary = "";
+            Context = "";
         public IReadOnlyList<HudRow> Rows = [];
         public Action? Back,
             OnClose;
@@ -36,7 +35,10 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
             Bank,
             PageSize = 6;
         public bool Returning;
-        public HudRow? Inbox;
+        public HudRow? Inbox,
+            Primary,
+            Summary;
+        public int? DrawnProgressStep;
         public readonly Dictionary<(string Title, string Context), int> SavedPages = [];
         public long Version;
         public bool Compact,
@@ -147,7 +149,12 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
                         RuntimeHelpers.PrepareMethod(method.MethodHandle);
             }
             finally { managedPreparation.Add(managedStart, managedBefore); }
-            foreach (var screen in screens.Values) { screen.Classes.Clear(); screen.Text.Clear(); }
+            foreach (var screen in screens.Values)
+            {
+                screen.Classes.Clear();
+                screen.Text.Clear();
+                screen.DrawnProgressStep = null;
+            }
             Ready = true;
         }
         catch (Exception ex)
@@ -224,18 +231,19 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
             s.SavedPages.Remove((s.Title, s.Context));
         if (s.SavedPages.Count > 32)
             s.SavedPages.Remove(s.SavedPages.Keys.First());
+        var sameScreen = s.Title == title && s.Context == context;
         s.Title = title;
-        var summary = home ? rows.FirstOrDefault(r => r.Summary) : null;
-        s.Summary = summary == null ? "" : summary.Title + " · " + summary.Detail;
+        s.Summary = rows.FirstOrDefault(r => r.Summary);
         s.Inbox = home ? rows.FirstOrDefault(r => r.Notifications) : null;
-        s.Rows = home ? rows.Where(r => !r.Summary && !r.Notifications).ToList() : rows;
-        s.PageSize =
-            home ? MaxRows
-            : rows.Any(r => r.Detail.Length > 240 || r.Title.Length > 240) ? 2
-            : 6;
+        s.Primary = rows.FirstOrDefault(r => r.Primary && r.Select != null);
+        s.Rows = s.Summary == null && s.Inbox == null && s.Primary == null
+            ? rows
+            : rows.Where(r => !ReferenceEquals(r, s.Summary) && !ReferenceEquals(r, s.Inbox)
+                && !ReferenceEquals(r, s.Primary)).ToList();
+        s.PageSize = home || s.Primary != null ? MaxRows : 6;
         s.Context = context;
         s.Back = back;
-        s.Page = s.Returning
+        s.Page = (s.Returning || sameScreen)
             ? Math.Min(
                 s.SavedPages.GetValueOrDefault((title, context)),
                 Math.Max(0, (s.Rows.Count - 1) / s.PageSize)
@@ -297,12 +305,32 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
         Class("sa_inbox", "visible", s.Inbox != null);
         if (s.Inbox is { } inbox)
             Text("sa_inbox_text", inbox.Title);
-        Text("sa_context", s.Context);
+        Text("sa_context", s.Home ? "4ill · CS2" : s.Context);
+        Class("sa_context", "visible", s.Home || s.Context.Length > 0);
         Class("sa_panel", "compact", s.Compact);
         Class("sa_panel", "home", s.Home);
-        Class("sa_summary", "visible", s.Summary.Length > 0);
-        if (s.Summary.Length > 0)
-            Text("sa_summary", s.Summary);
+        Class("sa_shade", "visible", !s.Compact);
+        Class("sa_summary", "visible", s.Home && s.Summary != null);
+        Class("sa_card_summary", "visible", !s.Home && s.Summary != null);
+        if (s.Summary is { } summary)
+        {
+            var report = s.Home ? "sa_summary" : "sa_card_summary";
+            Text(report + "_title", summary.Title);
+            Text(report + "_detail", summary.Detail);
+            Class(report + "_detail", "visible", summary.Detail.Length > 0);
+        }
+        int? progressStep = s.Home && s.Summary?.ProgressPercent is int percent
+            ? Math.Clamp(percent, 0, 100) / 5 * 5
+            : null;
+        Class("sa_progress", "visible", progressStep.HasValue);
+        if (s.DrawnProgressStep != progressStep)
+        {
+            if (s.DrawnProgressStep is int previous)
+                Class("sa_progress_fill", "progress-" + previous, false);
+            if (progressStep is int current)
+                Class("sa_progress_fill", "progress-" + current, true);
+            s.DrawnProgressStep = progressStep;
+        }
         int start = s.Page * s.PageSize;
         for (int bank = 0; bank < 2; bank++)
         {
@@ -322,7 +350,13 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
                 Text(id + "_detail", row.Detail);
                 Class(id, "passive", row.Select == null);
                 Class(id, "danger", row.Danger);
+                Class(id, "featured", row.Featured);
+                Class(id, "key-value", row.KeyValue);
+                Class(id, "wide", s.Home && i % 2 == 0 && start + i + 1 == s.Rows.Count);
                 Class(id + "_detail", "visible", !string.IsNullOrEmpty(row.Detail));
+                Class(id + "_badge", "visible", row.Badge.HasValue);
+                if (row.Badge is int badge)
+                    Text(id + "_badge", badge.ToString());
                 if (s.Home)
                 {
                     var icon = string.IsNullOrEmpty(row.Icon) ? "info" : row.Icon;
@@ -340,12 +374,23 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
         Class("sa_back", "visible", s.Back != null);
         Class("sa_prev", "visible", s.Page > 0);
         Class("sa_next", "visible", start + s.PageSize < s.Rows.Count);
+        Class("sa_page", "visible", s.Rows.Count > s.PageSize);
         Text(
             "sa_page",
             s.Rows.Count > s.PageSize
                 ? $"{s.Page + 1} / {(s.Rows.Count + s.PageSize - 1) / s.PageSize}"
                 : ""
         );
+        Class("sa_status", "visible", s.Home);
+        if (s.Home)
+            Text("sa_status_text", s.Context);
+        Class("sa_return", "visible", s.Home);
+        Class("sa_primary", "visible", s.Primary != null);
+        if (s.Primary is { } primary)
+        {
+            Text("sa_primary_text", primary.Title);
+            Class("sa_primary", "danger", primary.Danger);
+        }
         Class("sa_panel", "visible", true);
         if (!menu.IsInputCaptureEnabled(p))
         {
@@ -385,6 +430,12 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
             case "sa_close":
                 Close(p.Slot);
                 return;
+            case "sa_return" when s.Home:
+                Close(p.Slot);
+                return;
+            case "sa_primary":
+                s.Primary?.Select?.Invoke();
+                return;
             case "sa_back":
                 if (s.Back != null)
                 {
@@ -418,12 +469,19 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
     {
         if (!screens.Remove(slot, out var s))
             return;
+        if (menu is { IsValid: true } && s.Matches(s.Player))
+        {
+            menu.SetInputCaptureEnabled(s.Player, false);
+            menu.SetHasClassForPlayer(s.Player, "sa_panel", "visible", false);
+            menu.SetHasClassForPlayer(s.Player, "sa_shade", "visible", false);
+            writes += 3;
+            if (s.DrawnProgressStep is int step)
+            {
+                menu.SetHasClassForPlayer(s.Player, "sa_progress_fill", "progress-" + step, false);
+                writes++;
+            }
+        }
         s.OnClose?.Invoke();
-        if (menu is not { IsValid: true } || !s.Matches(s.Player))
-            return;
-        menu.SetHasClassForPlayer(s.Player, "sa_panel", "visible", false);
-        menu.SetInputCaptureEnabled(s.Player, false);
-        writes += 2;
     }
 
     public void Notice(CCSPlayerController p, string message)

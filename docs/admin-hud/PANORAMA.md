@@ -5,7 +5,7 @@
 ## Подключение на отдельном стенде
 
 1. Возьмите ядро, FunCommands и shared/CS2-SimpleAdminApi из одного артефакта сборки. Ядро собирается с CounterStrikeSharp.API 1.0.369, отдельный модуль Panorama использует API 1.0.380 и требует соответствующую версию хоста. Он работает через нативный custom_hud_layout. Для режима Panorama нужна сборка MenuManagerApi в shared/MenuManagerApi/MenuManagerApi.dll. Она есть в optional для установки без старого MenuManager. Существующую совместимую shared-сборку используйте в единственном экземпляре.
-2. Установите optional/CS2-SimpleAdmin_Panorama в addons/counterstrikesharp/plugins/CS2-SimpleAdmin_Panorama на стенде. Скомпилированный [pak01.vpk](../../resources/simpleadmin_hud/pak01.vpk) должен быть доступен по игровому пути поиска и у сервера, и у клиента. Для изолированного dedicated проверен Game search path к каталогу с pak01.vpk. Доставку чистому игровому клиенту нужно проверить отдельно.
+2. Установите optional/CS2-SimpleAdmin_Panorama в addons/counterstrikesharp/plugins/CS2-SimpleAdmin_Panorama на стенде. Скомпилированные ресурсы из [pak01.vpk](../../resources/simpleadmin_hud/pak01.vpk) должны быть доступны и серверу, и клиенту. Для отдельной LAN-копии Windows распакуйте в каталог из Game search path папку `panorama` из VPK. Исходники можно также скомпилировать через `tools/build_hud.py` и скопировать папку `panorama` из `game/csgo_addons/simpleadmin_hud` внутри каталога сборки. Проверьте клиентский `console.log` на ошибки `Failed to load layout`. Автоматическую доставку ресурсов чистому клиенту проверяйте отдельно перед включением на сервере.
 3. В существующем CS2-SimpleAdmin.json установите MenuConfig.MenuType в panorama. Пример фрагмента конфигурации для автономной проверки:
 
 ```json

@@ -93,18 +93,18 @@ public static partial class GameHud
         };
         if (HudRoundMenu.Installed && Allowed(p, "css_admin", "@css/generic", true))
             rows.Add(new("Развлечения", () => FunHome(p), Icon: "team_deathmatch"));
+        SiteHud.AddMainRows(p, rows, () => Show(p));
         if (Allowed(p, "css_admin", "@css/generic", true))
             rows.Add(new("Администраторы", () => Administrators(p), Icon: "shield"));
         else
             rows.Add(new("Справка по командам", () => Help(p), Icon: "info"));
-        SiteHud.AddMainRows(p, rows, () => Show(p));
         if (!rows.Any(r => r.Title == "Правила"))
             rows.Add(new("Правила", () => Rules(p), Icon: "bookmark_outline"));
         Render(
             p,
             "Админ-панель",
             rows,
-            $"{Server.MapName} · {Utilities.GetPlayers().Count(x => x.IsValid && !x.IsHLTV)} игроков",
+            $"{Server.MapName.Replace("de_", "").ToUpperInvariant()} · {Utilities.GetPlayers().Count(x => x.IsValid && !x.IsBot && !x.IsHLTV)} онлайн",
             home: true
         );
         SiteHud.HomeShown(p);
@@ -159,7 +159,10 @@ public static partial class GameHud
                         Render(
                             p,
                             group.Key,
-                            group.Select(r => new HudRow("Пункт правил", null, r.Text)),
+                            group.Select(r => new HudRow(
+                                string.IsNullOrWhiteSpace(r.Number) ? "Пункт правил" : r.Number,
+                                Detail: r.Text
+                            )),
                             "Актуальные правила сайта",
                             () => Rules(p)
                         )
@@ -327,7 +330,10 @@ public static partial class GameHud
     {
         if (!Allowed(p, "css_admin", "@css/generic") || !t.IsValid)
             return;
-        var rows = new List<HudRow>();
+        var rows = new List<HudRow>
+        {
+            DetailRow("SteamID64", t.SteamID.ToString()),
+        };
         foreach (
             var (cmd, title, flag) in new[]
             {
@@ -360,13 +366,9 @@ public static partial class GameHud
                     TotalWarns = stats.TotalWarns,
                 };
             var summary = liveStats == null ? "" : HudSanctionText.Summary(liveStats);
-            if (summary.Length > 0)
-                rows.Insert(0, new(summary, Summary: true));
-            if (!string.IsNullOrEmpty(latestBlock))
-                rows.Insert(
-                    Math.Min(rows.Count, 1),
-                    new("Последняя блокировка", null, latestBlock)
-                );
+            if (summary.Length > 0 || !string.IsNullOrEmpty(latestBlock))
+                rows.Add(new(summary.Length > 0 ? summary : "Последняя блокировка",
+                    Detail: latestBlock ?? "", Summary: true));
             rows.Add(new("История наказаний", () => History(p, t)));
         }
         foreach (
@@ -393,7 +395,7 @@ public static partial class GameHud
             p,
             t.PlayerName,
             TargetRows(p, t, rows),
-            $"{t.SteamID} · #{t.UserId} · иммунитет {AdminManager.GetPlayerImmunity(t)}",
+            $"{TeamLabel(t.TeamNum)} · #{t.UserId} · иммунитет {AdminManager.GetPlayerImmunity(t)}",
             () => Players(p)
         );
         if (!blockLoaded && Allowed(p, "css_history", "@css/kick") && p.CanTarget(t))
@@ -446,11 +448,20 @@ public static partial class GameHud
                                         RuleReason(rule),
                                     }
                             ),
-                        () => Card(p, t),
+                        () =>
+                        {
+                            if (kind == "kick")
+                                Penalty(p, t, kind);
+                            else
+                                ShowDuration();
+                        },
                         false,
                         t,
                         rule,
-                        PenaltyLabel(kind, duration)
+                        PenaltyLabel(kind, duration),
+                        PenaltyDetails(t.PlayerName + " · #" + t.UserId,
+                            kind == "kick" ? null : duration, rule),
+                        completed: () => Card(p, t)
                     );
                 }
                 if (kind == "kick")
@@ -458,16 +469,18 @@ public static partial class GameHud
                     Select(0);
                     return;
                 }
-                Render(
+                void ShowDuration() => Render(
                     p,
                     "Срок по пункту " + rule.Id,
                     HudRules
                         .Times(rule)
                         .Where(d => DurationAllowed(p, kind, d))
-                        .Select(d => new HudRow(HudRules.DurationLabel(d), () => Select(d))),
-                    rule.Text,
+                        .Select(d => new HudRow(HudRules.DurationLabel(d), () => Select(d)))
+                        .Prepend(new HudRow(rule.Title, Detail: rule.Text)),
+                    t.PlayerName,
                     () => Penalty(p, t, kind)
                 );
+                ShowDuration();
             }))
             .ToList();
         if (rows.Count == 0)
@@ -924,7 +937,7 @@ public static partial class GameHud
                 .Where(rule => HudRules.Times(rule).Any(d => DurationAllowed(p, cmd, d)))
                 .Select(rule => new HudRow(rule.Id + " " + rule.Title, () =>
                 {
-                    Render(
+                    void ShowDuration() => Render(
                         p,
                         "Срок",
                         HudRules
@@ -947,14 +960,17 @@ public static partial class GameHud
                                                 RuleReason(rule)
                                             );
                                     },
-                                    () => OfflineCard(p, steam, name),
+                                    ShowDuration,
                                     policy: rule,
-                                    actionTitle: PenaltyLabel(cmd, d)
+                                    actionTitle: PenaltyLabel(cmd, d),
+                                    details: PenaltyDetails($"{name} · {steam}", d, rule),
+                                    completed: () => OfflineCard(p, steam, name)
                                 )
-                            )),
-                        rule.Text,
+                            )).Prepend(new HudRow(rule.Title, Detail: rule.Text)),
+                        name,
                         () => OfflinePenalty(p, steam, cmd, name)
                     );
+                    ShowDuration();
                 }))
                 .DefaultIfEmpty(new HudRow("Основания не настроены или устарели")),
             HudRules.SourceLabel,
@@ -1446,6 +1462,22 @@ public static partial class GameHud
             }));
     }
 
+    private static HudRow DetailRow(string title, string value) =>
+        new(title, Detail: value) { KeyValue = true };
+
+    private static List<HudRow> PenaltyDetails(string target, int? duration, HudRule rule)
+    {
+        var rows = new List<HudRow> { DetailRow("Цель", target) };
+        if (duration is int minutes)
+            rows.Add(DetailRow("Срок", HudRules.DurationLabel(minutes)));
+        rows.Add(DetailRow("Причина", $"{rule.Id} · {rule.Title}"));
+        if (duration.HasValue)
+            rows.Add(DetailRow("Область", "Все серверы 4ill"));
+        if (!string.IsNullOrWhiteSpace(rule.Text))
+            rows.Add(new("Текст правила", Detail: rule.Text));
+        return rows;
+    }
+
     private static void Confirm(
         CCSPlayerController p,
         string cmd,
@@ -1456,7 +1488,9 @@ public static partial class GameHud
         bool curator = false,
         CCSPlayerController? target = null,
         HudRule? policy = null,
-        string? actionTitle = null
+        string? actionTitle = null,
+        List<HudRow>? details = null,
+        Action? completed = null
     )
     {
         var session = Runtime.Sessions.Get(p.Slot);
@@ -1465,87 +1499,86 @@ public static partial class GameHud
         var confirmTitle = actionTitle
             ?? HudActions.All.FirstOrDefault(a => a.Key == cmd)?.Label
             ?? "Выполнить команду";
-        Render(
-            p,
-            confirmTitle,
-            new[]
-            {
-                new HudRow(
-                    confirmTitle,
-                    () =>
+        details ??=
+        [
+            DetailRow("Параметры",
+                target == null || detail == target.PlayerName ? detail : $"{target.PlayerName} · {detail}")
+        ];
+        var after = completed ?? back;
+        details.Add(
+            new HudRow(
+                confirmTitle,
+                () =>
+                {
+                    if (
+                        !Runtime.Sessions.IsCurrent(session)
+                        || !Allowed(p, "css_" + cmd, flag, curator)
+                        || target != null
+                            && (
+                                !target.IsValid
+                                || target.SteamID != targetId
+                                || !Runtime.Sessions.IsCurrent(targetSession)
+                                || !p.CanTarget(target)
+                            )
+                    )
+                    {
+                        AdminHud.Notice(
+                            p,
+                            "Права или подключение изменились. Откройте меню заново."
+                        );
+                        return;
+                    }
+                    void Execute()
                     {
                         if (
                             !Runtime.Sessions.IsCurrent(session)
                             || !Allowed(p, "css_" + cmd, flag, curator)
                             || target != null
                                 && (
-                                    !target.IsValid
-                                    || target.SteamID != targetId
-                                    || !Runtime.Sessions.IsCurrent(targetSession)
+                                    !Runtime.Sessions.IsCurrent(targetSession)
                                     || !p.CanTarget(target)
                                 )
                         )
+                            return;
+                        if (policy != null && !HudRules.IsCurrent(policy))
                         {
-                            AdminHud.Notice(
+                            Render(
                                 p,
-                                "Права или подключение изменились. Откройте меню заново."
+                                "Основание изменилось",
+                                new[] { new HudRow("Выбрать заново", back) },
+                                "Правило или сроки обновлены на сайте",
+                                back
                             );
                             return;
                         }
-                        void Execute()
-                        {
-                            if (
-                                !Runtime.Sessions.IsCurrent(session)
-                                || !Allowed(p, "css_" + cmd, flag, curator)
-                                || target != null
-                                    && (
-                                        !Runtime.Sessions.IsCurrent(targetSession)
-                                        || !p.CanTarget(target)
-                                    )
-                            )
-                                return;
-                            if (policy != null && !HudRules.IsCurrent(policy))
-                            {
-                                Render(
-                                    p,
-                                    "Основание изменилось",
-                                    new[] { new HudRow("Выбрать заново", back) },
-                                    "Правило или сроки обновлены на сайте",
-                                    back
-                                );
-                                return;
-                            }
-                            Render(
-                                p,
-                                "Команда передана",
-                                new[] { new HudRow("Вернуться", back) },
-                                "Результат сообщает штатный обработчик SimpleAdmin",
-                                back
-                            );
-                            run();
-                        }
-                        if (policy?.RuleId > 0)
-                            SiteHud.RefreshRules(p, Execute);
-                        else
-                            Execute();
-                    },
-                    Danger: cmd
-                        is "ban"
-                            or "kick"
-                            or "addban"
-                            or "rcon"
-                            or "rr"
-                            or "map"
-                            or "wsmap"
-                            or "deladmin"
-                            or "delgroup"
-                            or "pluginsmanager"
-                ),
-                new HudRow("Отмена", back),
-            },
-            target == null ? detail : $"{target.PlayerName} · {target.SteamID} · {detail}",
-            back
+                        Render(
+                            p,
+                            "Команда передана",
+                            new[] { new HudRow("Вернуться", after) },
+                            "Результат сообщает штатный обработчик SimpleAdmin",
+                            after
+                        );
+                        run();
+                    }
+                    if (policy?.RuleId > 0)
+                        SiteHud.RefreshRules(p, Execute);
+                    else
+                        Execute();
+                },
+                Danger: cmd
+                    is "ban"
+                        or "kick"
+                        or "addban"
+                        or "rcon"
+                        or "rr"
+                        or "map"
+                        or "wsmap"
+                        or "deladmin"
+                        or "delgroup"
+                        or "pluginsmanager"
+            ) { Primary = true }
         );
+        Render(p, "Подтверждение", details, confirmTitle, back);
     }
 
     private static void Send(CCSPlayerController p, string cmd, params string[] args)

@@ -168,30 +168,25 @@ internal static class SiteHud
                 Notifications: true
             )
         );
+        rows.Insert(1, new HudRow("Репорты", () => ReportsHome(player, back), Icon: "report_server")
+        {
+            Featured = true,
+            Badge = recipient.Home.Available >= 0 ? recipient.Home.Available : null,
+        });
         rows.AddRange([
-            new(
-                "Репорты",
-                () => ReportsHome(player, back),
-                (
-                    recipient.Home.Available >= 0
-                        ? $"Доступно: {recipient.Home.Available}"
-                        : "Доступно: обновляется…"
-                ) + " · мои проверки · решения",
-                Icon: "report_server"
-            ),
             new(
                 "Команда",
                 () => Team(player, back),
                 $"Чат: {recipient.Home.ChatUnread} · уведомления: {recipient.Home.Unread}",
                 Icon: "team_team"
             ),
-            new(
-                "Прогресс недели",
+            new HudRow(
+                "Репорты за неделю",
                 Detail: string.IsNullOrEmpty(recipient.Home.WeekSummary)
                     ? "Обновляется…"
                     : recipient.Home.WeekSummary,
                 Summary: true
-            ),
+            ) { ProgressPercent = recipient.Home.WeekProgressPercent },
         ]);
     }
 
@@ -301,15 +296,7 @@ internal static class SiteHud
         AdminHud.Show(
             player,
             title,
-            rows.Select(row => new HudRow(
-                row.Title,
-                row.Select == null ? null : Guard(row.Select),
-                row.Detail,
-                Icon: row.Icon,
-                Danger: row.Danger,
-                Summary: row.Summary,
-                Notifications: row.Notifications
-            )),
+            rows.Select(row => row with { Select = row.Select == null ? null : Guard(row.Select) }),
             context,
             back == null ? null : Guard(back)
         );
