@@ -247,6 +247,8 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
         if (Config.ResizeCommands.Count > 0)
             _sharedApi.UnregisterMenu("fun", "resize");
 
+        ResetCustomRounds();
+        _sharedApi.UnregisterMenu("fun", "customrounds");
         _sharedApi.OnSimpleAdminReady -= RegisterFunMenus;
     }
 
@@ -412,6 +414,9 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
                     "fun_menu_resize",
                     CreateSetResizeMenu, "@css/slay", "css_resize", Localizer!);
 
+            if (_roundModes.Count > 0)
+                _sharedApi.RegisterMenu("fun", "customrounds", "cr_menu", CustomRoundMenu, ProposePermission, "css_customround", Localizer!);
+
             _menusRegistered = true;
             Logger.LogInformation("Fun menus registered successfully!");
         }
@@ -424,5 +429,6 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
     public void OnConfigParsed(Config config)
     {
         Config = config;
+        ConfigureCustomRounds();
     }
 }

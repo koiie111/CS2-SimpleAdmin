@@ -20,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../Modules/CS2-SimpleAdmin_FunCommands/CS2-SimpleAdmin_FunCommands/CS2-SimpleAdmin_FunCommands.csproj" />
     <ProjectReference Include="../../Modules/CS2-SimpleAdmin_StealthModule/CS2-SimpleAdmin_StealthModule.csproj" />
     <ProjectReference Include="..\..\CS2-SimpleAdmin\CS2-SimpleAdmin.csproj" />
   </ItemGroup>
