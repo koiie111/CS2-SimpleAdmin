@@ -870,7 +870,7 @@ internal static class SiteHud
                     )
                 );
             if (Recipients.TryGetValue(p.Slot, out var recipient))
-                rows.Add(new($"Тосты: {(recipient.Toasts ? "вкл" : "выкл")}", () =>
+                rows.Add(new($"Уведомления: {(recipient.Toasts ? "вкл" : "выкл")}", () =>
                     {
                         recipient.Toasts = !recipient.Toasts;
                         Notifications(p, back);
