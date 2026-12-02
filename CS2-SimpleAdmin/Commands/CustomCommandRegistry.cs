@@ -8,6 +8,8 @@ namespace CS2_SimpleAdmin;
 /// </summary>
 internal static class CustomCommandRegistry
 {
+    internal static Action<CommandDefinition>? RegisterWithServer { get; set; }
+
     internal static readonly Dictionary<string, IList<CommandDefinition>> Definitions =
         new(StringComparer.InvariantCultureIgnoreCase);
 }

@@ -305,11 +305,7 @@ public partial class CS2_SimpleAdmin_FunCommands
                 {
                     target.SetSpeed(speed);
 
-                    // Track speed modification for timer
-                    if (speed == 1f)
-                        SpeedPlayers.Remove(target);
-                    else
-                        SpeedPlayers[target] = speed;
+                    TrackEffect(SpeedPlayers, target, speed);
 
                     LogAndShowActivity(admin, target, "fun_admin_speed_message", "css_speed", speed.ToString(CultureInfo.InvariantCulture));
                 }
@@ -362,11 +358,7 @@ public partial class CS2_SimpleAdmin_FunCommands
                 {
                     target.SetGravity(Convert.ToSingle(gravity, CultureInfo.InvariantCulture));
 
-                    // Track gravity modification for timer
-                    if (gravity == 1f)
-                        GravityPlayers.Remove(target);
-                    else
-                        GravityPlayers[target] = gravity;
+                    TrackEffect(GravityPlayers, target, gravity);
 
                     LogAndShowActivity(admin, target, "fun_admin_gravity_message", "css_gravity", gravity.ToString(CultureInfo.InvariantCulture));
                 }

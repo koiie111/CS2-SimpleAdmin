@@ -35,9 +35,7 @@ public partial class CS2_SimpleAdmin_FunCommands
         if (player == null || !player.IsValid) return HookResult.Continue;
 
         // Remove player from god mode, speed, and gravity tracking on death
-        GodPlayers.Remove(player.Slot);
-        SpeedPlayers.Remove(player);
-        GravityPlayers.Remove(player);
+        RemoveEffects(player);
 
         return HookResult.Continue;
     }
@@ -46,9 +44,7 @@ public partial class CS2_SimpleAdmin_FunCommands
     public HookResult OnRoundStart(EventRoundStart @event, GameEventInfo info)
     {
         // Clear all fun command modifications at round start
-        GodPlayers.Clear();
-        SpeedPlayers.Clear();
-        GravityPlayers.Clear();
+        ClearEffects();
 
         return HookResult.Continue;
     }
@@ -60,9 +56,7 @@ public partial class CS2_SimpleAdmin_FunCommands
         if (player == null || !player.IsValid) return HookResult.Continue;
 
         // Clean up player from all tracking when they disconnect
-        GodPlayers.Remove(player.Slot);
-        SpeedPlayers.Remove(player);
-        GravityPlayers.Remove(player);
+        RemoveEffects(player);
 
         return HookResult.Continue;
     }
