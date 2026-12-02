@@ -13,6 +13,7 @@ public sealed class HudSiteOptions
 
     // Configure the secret in the server environment, never in distributed plugin JSON.
     public string ApiKeyEnvironment { get; set; } = "FOURILL_ADMIN_HUD_API_KEY";
+    public bool UseApiKeyFile { get; set; }
     public int ServerId { get; set; }
     public int TimeoutSeconds { get; set; } = 12;
 }
@@ -28,10 +29,39 @@ internal sealed class HudSiteClient : IDisposable
     public HudSiteClient(HudSiteOptions options)
         : this(
             options,
-            Environment.GetEnvironmentVariable(options.ApiKeyEnvironment),
+            ReadApiKey(options, CS2_SimpleAdmin.ConfigDirectory),
             new HttpClientHandler(),
             Path.Combine(CS2_SimpleAdmin.ConfigDirectory, "hud-pending-operations.json")
         ) { }
+
+    internal static string? ReadApiKey(HudSiteOptions options, string configDirectory)
+    {
+        var environmentKey = Environment.GetEnvironmentVariable(options.ApiKeyEnvironment);
+        if (!string.IsNullOrWhiteSpace(environmentKey) || !options.UseApiKeyFile)
+            return environmentKey;
+
+        var path = Path.Combine(configDirectory, "hud-site.key");
+        try
+        {
+            var file = new FileInfo(path);
+            if (!file.Exists || file.LinkTarget != null || file.Length is < 1 or > 256)
+                return null;
+            if (OperatingSystem.IsLinux() &&
+                (File.GetUnixFileMode(path) & ~(UnixFileMode.UserRead | UnixFileMode.UserWrite)) != 0)
+                return null;
+
+            var key = File.ReadAllText(path).Trim();
+            return key.Length is > 0 and <= 256 && !key.Any(char.IsWhiteSpace) ? key : null;
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
 
     internal HudSiteClient(
         HudSiteOptions options,
@@ -48,7 +78,7 @@ internal sealed class HudSiteClient : IDisposable
             throw new ArgumentException("HUD API requires HTTPS");
 
         if (string.IsNullOrWhiteSpace(key))
-            throw new ArgumentException("HUD API key environment is missing");
+            throw new ArgumentException("HUD API credentials are unavailable");
         _http = new HttpClient(handler)
         {
             BaseAddress = uri,

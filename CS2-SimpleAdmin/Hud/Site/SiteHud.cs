@@ -56,7 +56,7 @@ internal static class SiteHud
         _nonemptyBatches;
 
     public static string Describe() =>
-        $"HUD site: enabled={_client != null} http_started={HudSiteClient.HttpStarted} dispatch={Interlocked.Read(ref _dispatches)} batches_nonempty={Interlocked.Read(ref _nonemptyBatches)}";
+        $"HUD site: enabled={_client != null && _runtime?.IsCurrent == true} http_started={HudSiteClient.HttpStarted} dispatch={Interlocked.Read(ref _dispatches)} batches_nonempty={Interlocked.Read(ref _nonemptyBatches)}";
 
     private static HudSiteSchedule _schedule = new();
     private static JsonElement _closeReasons;

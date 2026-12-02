@@ -4,6 +4,8 @@ Opt in with `HudSite.Enabled`, set the bound `HudSite.ServerId`, and provide the
 
 Companion website contract: 4ill.ru PR #36, `docs/api/admin-hud-v1.md`. Apply its SQL migration and grant the server key `admin-hud:read` and `admin-hud:write` with the matching active CS2 server binding before integration acceptance. No deployment or migration is performed by this plugin.
 
+On Linux, `HudSite.UseApiKeyFile` also permits a server-owned `hud-site.key` in the SimpleAdmin config directory with mode `0600`. The environment takes precedence.
+
 Lifecycle: `Initialize` after runtime/config initialization, `Track` after player authentication, `RefreshRecipients` after rights reload, `Untrack` on disconnect, `ResetMap` on map change, `Shutdown` on unload/reinitialization. HTTP work carries the captured runtime and connection session; UI requests also carry their screen version. A result from a closed/replaced screen, map, plugin lifetime or disconnected session cannot replace the current screen. The site validates the current website role on each request.
 
 Notification delivery uses a single batch for connected eligible admins every 15 seconds, with a cursor per connection and an initial watermark that suppresses historical toasts. `has_more` immediately drains the next batch; failures back off to 30/60/120 seconds. Empty responses and muted deliveries create no game dispatcher task. Cursors advance after presentation has been queued/applied. Multiple events are summarized into one toast per recipient; full messages remain in Notifications. Toast preferences last for the connection.

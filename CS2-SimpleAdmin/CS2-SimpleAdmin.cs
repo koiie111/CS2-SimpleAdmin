@@ -89,6 +89,7 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
 
         Menus.MenuManager.Instance.InitializeDefaultCategories();
         BasicMenu.Initialize();
+        if (Hud.AdminHud.Configured) Hud.Site.SiteHud.Initialize(Config.HudSite);
     }
 
     /// <summary>Game thread: starts the verified-connection flow for every human that is connected right now.</summary>
@@ -273,7 +274,6 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
         // server. Connect + migrations run in the background; commands report the state until it is ready.
         Time.Configure(config.DatabaseConfig.DatabaseType, config.Timezone);
         Runtime.Start(DatabaseProvider is SqliteDatabaseProvider);
-        if (Hud.AdminHud.Configured) Hud.Site.SiteHud.Initialize(config.HudSite);
         StartDatabaseInitialization();
 
         if (!Directory.Exists(ModuleDirectory + "/data"))

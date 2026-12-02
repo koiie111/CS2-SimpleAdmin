@@ -7,6 +7,33 @@ namespace CS2_SimpleAdmin.Tests;
 
 public sealed class HudSiteClientContractTests
 {
+    [Fact]
+    public void FileCredentialsRequireOptInAndPreferTheEnvironment()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        var variable = "HUD_TEST_" + Guid.NewGuid().ToString("N");
+        var options = new HudSiteOptions { ApiKeyEnvironment = variable };
+        try
+        {
+            var path = Path.Combine(directory.FullName, "hud-site.key");
+            File.WriteAllText(path, "synthetic-file-key\n");
+            if (OperatingSystem.IsLinux())
+                File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+
+            Assert.Null(HudSiteClient.ReadApiKey(options, directory.FullName));
+            options.UseApiKeyFile = true;
+            Assert.Equal("synthetic-file-key", HudSiteClient.ReadApiKey(options, directory.FullName));
+
+            Environment.SetEnvironmentVariable(variable, "synthetic-env-key");
+            Assert.Equal("synthetic-env-key", HudSiteClient.ReadApiKey(options, directory.FullName));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(variable, null);
+            directory.Delete(recursive: true);
+        }
+    }
+
     private sealed class Handler(Func<HttpRequestMessage, Task<HttpResponseMessage>> send)
         : HttpMessageHandler
     {
