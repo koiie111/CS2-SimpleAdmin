@@ -19,16 +19,12 @@ public partial class CS2_SimpleAdmin_FunCommands
         var targets = _sharedApi!.GetTarget(command);
         if (targets == null) return;
 
-        var playersToTarget = targets.Players.Where(player =>
-            player is { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }).ToList();
-
-        playersToTarget.ForEach(player =>
+        foreach (var player in targets.Players)
         {
-            if (caller!.CanTarget(player))
-            {
-                NoClip(caller, player);
-            }
-        });
+            if (player is not { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }) continue;
+
+            NoClip(caller, player);
+        }
     }
 
     [RequiresPermissions("@css/cheats")]
@@ -38,16 +34,12 @@ public partial class CS2_SimpleAdmin_FunCommands
         var targets = _sharedApi!.GetTarget(command);
         if (targets == null) return;
 
-        var playersToTarget = targets.Players.Where(player =>
-            player is { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }).ToList();
-
-        playersToTarget.ForEach(player =>
+        foreach (var player in targets.Players)
         {
-            if (caller!.CanTarget(player))
-            {
-                God(caller, player);
-            }
-        });
+            if (player is not { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }) continue;
+
+            God(caller, player);
+        }
     }
 
     [CommandHelper(1, "<#userid or name> [duration]")]
@@ -58,16 +50,12 @@ public partial class CS2_SimpleAdmin_FunCommands
         var targets = _sharedApi!.GetTarget(command);
         if (targets == null) return;
 
-        var playersToTarget = targets.Players.Where(player =>
-            player is { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }).ToList();
-
-        playersToTarget.ForEach(player =>
+        foreach (var player in targets.Players)
         {
-            if (caller!.CanTarget(player))
-            {
-                Freeze(caller, player, time);
-            }
-        });
+            if (player is not { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }) continue;
+
+            Freeze(caller, player, time);
+        }
     }
 
     [CommandHelper(1, "<#userid or name>")]
@@ -77,16 +65,12 @@ public partial class CS2_SimpleAdmin_FunCommands
         var targets = _sharedApi!.GetTarget(command);
         if (targets == null) return;
 
-        var playersToTarget = targets.Players.Where(player =>
-            player is { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }).ToList();
-
-        playersToTarget.ForEach(player =>
+        foreach (var player in targets.Players)
         {
-            if (caller!.CanTarget(player))
-            {
-                Unfreeze(caller, player);
-            }
-        });
+            if (player is not { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }) continue;
+
+            Unfreeze(caller, player);
+        }
     }
 
     [CommandHelper(2, "<#userid or name> <weapon>")]
@@ -99,17 +83,14 @@ public partial class CS2_SimpleAdmin_FunCommands
             var targets = _sharedApi!.GetTarget(command);
             if (targets == null) return;
 
-            var playersToTarget = targets.Players.Where(player =>
-                player is { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }).ToList();
-
-            playersToTarget.ForEach(player =>
+            foreach (var player in targets.Players)
             {
-                if (caller!.CanTarget(player))
-                {
-                    player.GiveNamedItem(weapon);
-                    LogAndShowActivity(caller, player, "fun_admin_give_message", "css_give", weapon.ToString());
-                }
-            });
+                if (player is not { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }) continue;
+                if (!caller.CanTarget(player)) continue;
+
+                player.GiveNamedItem(weapon);
+                LogAndShowActivity(caller, player, "fun_admin_give_message", "css_give", weapon.ToString());
+            }
         }
     }
 
@@ -120,17 +101,14 @@ public partial class CS2_SimpleAdmin_FunCommands
         var targets = _sharedApi!.GetTarget(command);
         if (targets == null) return;
 
-        var playersToTarget = targets.Players.Where(player =>
-            player is { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }).ToList();
-
-        playersToTarget.ForEach(player =>
+        foreach (var player in targets.Players)
         {
-            if (caller!.CanTarget(player))
-            {
-                player.RemoveWeapons();
-                LogAndShowActivity(caller, player, "fun_admin_strip_message", "css_strip");
-            }
-        });
+            if (player is not { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }) continue;
+            if (!caller.CanTarget(player)) continue;
+
+            player.RemoveWeapons();
+            LogAndShowActivity(caller, player, "fun_admin_strip_message", "css_strip");
+        }
     }
 
     [CommandHelper(2, "<#userid or name> <hp>")]
@@ -142,17 +120,14 @@ public partial class CS2_SimpleAdmin_FunCommands
             var targets = _sharedApi!.GetTarget(command);
             if (targets == null) return;
 
-            var playersToTarget = targets.Players.Where(player =>
-                player is { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }).ToList();
-
-            playersToTarget.ForEach(player =>
+            foreach (var player in targets.Players)
             {
-                if (caller!.CanTarget(player))
-                {
-                    player.SetHp(hp);
-                    LogAndShowActivity(caller, player, "fun_admin_hp_message", "css_hp", hp.ToString());
-                }
-            });
+                if (player is not { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }) continue;
+                if (!caller.CanTarget(player)) continue;
+
+                player.SetHp(hp);
+                LogAndShowActivity(caller, player, "fun_admin_hp_message", "css_hp", hp.ToString());
+            }
         }
     }
 
@@ -160,25 +135,20 @@ public partial class CS2_SimpleAdmin_FunCommands
     [RequiresPermissions("@css/slay")]
     private void OnSetSpeedCommand(CCSPlayerController? caller, CommandInfo command)
     {
-        if (float.TryParse(command.GetArg(2), NumberStyles.Float, CultureInfo.InvariantCulture, out var speed))
+        if (float.TryParse(command.GetArg(2), NumberStyles.Float, CultureInfo.InvariantCulture, out var speed) && float.IsFinite(speed))
         {
             var targets = _sharedApi!.GetTarget(command);
             if (targets == null) return;
 
-            var playersToTarget = targets.Players.Where(player =>
-                player is { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }).ToList();
-
-            playersToTarget.ForEach(player =>
+            foreach (var player in targets.Players)
             {
-                if (caller!.CanTarget(player))
-                {
-                    player.SetSpeed(speed);
+                if (player is not { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }) continue;
+                if (!caller.CanTarget(player)) continue;
 
-                    TrackEffect(SpeedPlayers, player, speed);
+                ApplyMovementEffect(player, speed, speed: true);
 
-                    LogAndShowActivity(caller, player, "fun_admin_speed_message", "css_speed", speed.ToString(CultureInfo.InvariantCulture));
-                }
-            });
+                LogAndShowActivity(caller, player, "fun_admin_speed_message", "css_speed", speed.ToString(CultureInfo.InvariantCulture));
+            }
         }
     }
 
@@ -186,25 +156,20 @@ public partial class CS2_SimpleAdmin_FunCommands
     [RequiresPermissions("@css/slay")]
     private void OnSetGravityCommand(CCSPlayerController? caller, CommandInfo command)
     {
-        if (float.TryParse(command.GetArg(2), NumberStyles.Float, CultureInfo.InvariantCulture, out var gravity))
+        if (float.TryParse(command.GetArg(2), NumberStyles.Float, CultureInfo.InvariantCulture, out var gravity) && float.IsFinite(gravity))
         {
             var targets = _sharedApi!.GetTarget(command);
             if (targets == null) return;
 
-            var playersToTarget = targets.Players.Where(player =>
-                player is { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }).ToList();
-
-            playersToTarget.ForEach(player =>
+            foreach (var player in targets.Players)
             {
-                if (caller!.CanTarget(player))
-                {
-                    player.SetGravity(gravity);
+                if (player is not { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }) continue;
+                if (!caller.CanTarget(player)) continue;
 
-                    TrackEffect(GravityPlayers, player, gravity);
+                ApplyMovementEffect(player, gravity, speed: false);
 
-                    LogAndShowActivity(caller, player, "fun_admin_gravity_message", "css_gravity", gravity.ToString(CultureInfo.InvariantCulture));
-                }
-            });
+                LogAndShowActivity(caller, player, "fun_admin_gravity_message", "css_gravity", gravity.ToString(CultureInfo.InvariantCulture));
+            }
         }
     }
 
@@ -217,17 +182,14 @@ public partial class CS2_SimpleAdmin_FunCommands
             var targets = _sharedApi!.GetTarget(command);
             if (targets == null) return;
 
-            var playersToTarget = targets.Players.Where(player =>
-                player is { IsValid: true, IsHLTV: false, Connected: PlayerConnectedState.PlayerConnected }).ToList();
-
-            playersToTarget.ForEach(player =>
+            foreach (var player in targets.Players)
             {
-                if (caller!.CanTarget(player))
-                {
-                    player.SetMoney(money);
-                    LogAndShowActivity(caller, player, "fun_admin_money_message", "css_money", money.ToString());
-                }
-            });
+                if (player is not { IsValid: true, IsHLTV: false, Connected: PlayerConnectedState.PlayerConnected }) continue;
+                if (!caller.CanTarget(player)) continue;
+
+                player.SetMoney(money);
+                LogAndShowActivity(caller, player, "fun_admin_money_message", "css_money", money.ToString());
+            }
         }
     }
 
@@ -240,16 +202,12 @@ public partial class CS2_SimpleAdmin_FunCommands
             var targets = _sharedApi!.GetTarget(command);
             if (targets == null) return;
 
-            var playersToTarget = targets.Players.Where(player =>
-                player is { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }).ToList();
-
-            playersToTarget.ForEach(player =>
+            foreach (var player in targets.Players)
             {
-                if (caller!.CanTarget(player))
-                {
-                    Resize(caller, player, size);
-                }
-            });
+                if (player is not { IsValid: true, IsHLTV: false, PlayerPawn.Value.LifeState: (int)LifeState_t.LIFE_ALIVE }) continue;
+
+                Resize(caller, player, size);
+            }
         }
     }
 
@@ -257,37 +215,31 @@ public partial class CS2_SimpleAdmin_FunCommands
     // HELPER METHOD FOR ACTIVITIES WITH INDIVIDUAL COMMAND LOGGING
     // =================================
 
-    private void LogAndShowActivity(CCSPlayerController? caller, CCSPlayerController target, string messageKey, string baseCommand, params string[] extraArgs)
+    private void LogAndShowActivity(CCSPlayerController? caller, CCSPlayerController target,
+        string messageKey, string baseCommand, string? argument = null, string? activityArgument = null)
     {
+        var targetName = target.PlayerName;
+        ShowActivity(caller, targetName, messageKey, activityArgument ?? argument);
+        LogActivityCommand(caller, target, targetName, baseCommand, argument);
+    }
+
+    private void ShowActivity(CCSPlayerController? caller, string targetName, string messageKey, string? argument = null)
+    {
+        if (caller != null && _sharedApi!.IsAdminSilent(caller)) return;
+
         var callerName = caller?.PlayerName ?? "Console";
+        object[] args = argument == null ? ["CALLER", targetName] : ["CALLER", targetName, argument];
+        if (Localizer != null)
+            _sharedApi!.ShowAdminActivityLocalized(Localizer, messageKey, callerName, false, args);
+        else
+            _sharedApi!.ShowAdminActivity(messageKey, callerName, false, args);
+    }
 
-        // Build activity args
-        var args = new List<object> { "CALLER", target.PlayerName };
-        args.AddRange(extraArgs);
-
-        // Show admin activity using module's own localizer with per-player language support
-        if (caller == null || !_sharedApi!.IsAdminSilent(caller))
-        {
-            // Use module's own translations with automatic per-player language support
-            if (Localizer != null)
-            {
-                // This will send the message in each player's configured language
-                _sharedApi!.ShowAdminActivityLocalized(Localizer, messageKey, callerName, false, args.ToArray());
-            }
-            else
-            {
-                // Fallback to old method if localizer is not available
-                _sharedApi!.ShowAdminActivity(messageKey, callerName, false, args.ToArray());
-            }
-        }
-
-        // Build and log command using API string method
-        var logCommand = $"{baseCommand} {(string.IsNullOrEmpty(target.PlayerName) ? target.SteamID.ToString() : target.PlayerName)}";
-        if (extraArgs.Length > 0)
-        {
-            logCommand += $" {string.Join(" ", extraArgs)}";
-        }
-
+    private void LogActivityCommand(CCSPlayerController? caller, CCSPlayerController target,
+        string targetName, string baseCommand, string? argument)
+    {
+        var logTarget = string.IsNullOrEmpty(targetName) ? target.SteamID.ToString() : targetName;
+        var logCommand = argument == null ? $"{baseCommand} {logTarget}" : $"{baseCommand} {logTarget} {argument}";
         _sharedApi!.LogCommand(caller, logCommand);
     }
 }

@@ -1,16 +1,11 @@
-﻿using CounterStrikeSharp.API;
 using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Core.Capabilities;
 using CounterStrikeSharp.API.Modules.Admin;
 using CounterStrikeSharp.API.Modules.Commands;
-using CounterStrikeSharp.API.Modules.Entities;
 using CounterStrikeSharp.API.Modules.Entities.Constants;
 using CounterStrikeSharp.API.Modules.Utils;
-using CounterStrikeSharp.API.Modules.Timers;
-using Timer = CounterStrikeSharp.API.Modules.Timers.Timer;
 using CS2_SimpleAdminApi;
 using Microsoft.Extensions.Logging;
-using System.Globalization;
 
 namespace CS2_SimpleAdmin_FunCommands;
 
@@ -60,23 +55,7 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
         return _weaponsCache;
     }
 
-    /// <summary>
-    /// Track players with god mode enabled
-    /// HashSet for O(1) lookup performance
-    /// </summary>
-    private static readonly HashSet<int> GodPlayers = [];
-
-    /// <summary>
-    /// Track players with modified speed
-    /// Dictionary for storing speed values per player
-    /// </summary>
-    private static readonly Dictionary<CCSPlayerController, float> SpeedPlayers = [];
-
-    /// <summary>
-    /// Track players with modified gravity
-    /// Dictionary for storing gravity values per player
-    /// </summary>
-    private static readonly Dictionary<CCSPlayerController, float> GravityPlayers = [];
+    private readonly Dictionary<int, uint> _godPlayers = [];
 
     /// <summary>
     /// BEST PRACTICE: Use capability system to get SimpleAdmin API
@@ -95,6 +74,12 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
     public override string ModuleVersion => "1.0.0";
     public override string ModuleAuthor => "Your Name";
     public override string ModuleDescription => "Fun commands extension for CS2-SimpleAdmin";
+
+    public override void Load(bool hotReload)
+    {
+        RegisterListener<Listeners.OnClientDisconnect>(OnClientDisconnect);
+        RegisterListener<Listeners.OnMapEnd>(OnMapEnd);
+    }
 
     /// <summary>
     /// BEST PRACTICE: Initialize plugin after all plugins are loaded
@@ -120,23 +105,26 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
         }
 
         // STEP 2: Register commands (can be done immediately)
+        RestoreReloadedMovement(hotReload);
         RegisterFunCommands();
 
         // STEP 3: Register menus (wait for SimpleAdmin to be ready)
         // BEST PRACTICE: Use event + fallback to handle both normal load and hot reload
         _sharedApi.OnSimpleAdminReady += RegisterFunMenus;
         RegisterFunMenus(); // Fallback for hot reload case
-        UpdateEffectsTimer();
     }
 
     public override void Unload(bool hotReload)
     {
-        StopEffectsTimer();
-        if (_effectsCallback is { } callback)
+        SaveReloadedMovement(hotReload);
+        ClearPlayerEffects(restoreMovement: true);
+        ClearFreezes(restoreMovement: true);
+        if (_movementCallback is { } callback)
         {
             FunctionReference.Remove(callback.Identifier);
-            _effectsCallback = null;
+            _movementCallback = null;
         }
+
         if (_sharedApi == null) return;
 
         // Unregister commands
@@ -259,6 +247,8 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
         if (Config.ResizeCommands.Count > 0)
             _sharedApi.UnregisterMenu("fun", "resize");
 
+        ResetCustomRounds();
+        _sharedApi.UnregisterMenu("fun", "customrounds");
         _sharedApi.OnSimpleAdminReady -= RegisterFunMenus;
     }
 
@@ -424,6 +414,9 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
                     "fun_menu_resize",
                     CreateSetResizeMenu, "@css/slay", "css_resize", Localizer!);
 
+            if (_roundModes.Count > 0)
+                _sharedApi.RegisterMenu("fun", "customrounds", "cr_menu", CustomRoundMenu, ProposePermission, "css_customround", Localizer!);
+
             _menusRegistered = true;
             Logger.LogInformation("Fun menus registered successfully!");
         }
@@ -436,106 +429,6 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
     public void OnConfigParsed(Config config)
     {
         Config = config;
-    }
-
-    private Timer? _effectsTimer;
-    private FunctionReference? _effectsCallback;
-
-    private void TrackEffect(Dictionary<CCSPlayerController, float> effects, CCSPlayerController player, float value)
-    {
-        if (value == 1f)
-            effects.Remove(player);
-        else
-            effects[player] = value;
-
-        UpdateEffectsTimer();
-    }
-
-    private void RemoveEffects(CCSPlayerController player)
-    {
-        GodPlayers.Remove(player.Slot);
-        SpeedPlayers.Remove(player);
-        GravityPlayers.Remove(player);
-        UpdateEffectsTimer();
-    }
-
-    private void ClearEffects()
-    {
-        GodPlayers.Clear();
-        SpeedPlayers.Clear();
-        GravityPlayers.Clear();
-        UpdateEffectsTimer();
-    }
-
-    private void UpdateEffectsTimer()
-    {
-        if (SpeedPlayers.Count > 0 || GravityPlayers.Count > 0)
-        {
-            if (_effectsTimer == null)
-            {
-                Action callback = MaintainEffects;
-                // AddTimer uses the same permanent FunctionReference. Kill only removes the native timer.
-                _effectsCallback ??= FunctionReference.Create(callback);
-                _effectsTimer = AddTimer(0.12f, callback, TimerFlags.REPEAT);
-            }
-            return;
-        }
-
-        StopEffectsTimer();
-    }
-
-    private void StopEffectsTimer()
-    {
-        if (_effectsTimer is not { } timer) return;
-        _effectsTimer = null;
-        // BasePlugin disposes everything still in Timers, so it must not see the timer we kill here.
-        Timers.Remove(timer);
-        timer.Kill();
-    }
-
-    /// <summary>
-    /// Maintains speed and gravity with a repeating timer to maintain speed and gravity modifications for players.
-    /// The engine can overwrite these pawn fields (e.g. velocity modifier after taking damage), so the values are
-    /// re-checked periodically, but written only when they differ: a matching value costs one field read instead
-    /// of a write per player every 0.12 s. Runs on the game thread; nothing here is moved to the background.
-    /// </summary>
-    private void MaintainEffects()
-    {
-        if (SpeedPlayers.Count > 0)
-        {
-            // Iterate through players with modified speed
-            foreach (var kvp in SpeedPlayers)
-            {
-                var player = kvp.Key;
-                // Early validation check - avoid accessing PlayerPawn if player is invalid
-                if (player.IsValid && player.Connected == PlayerConnectedState.PlayerConnected)
-                {
-                    var pawn = player.PlayerPawn?.Value;
-                    if (pawn != null && pawn.LifeState == (int)LifeState_t.LIFE_ALIVE &&
-                        Math.Abs(pawn.VelocityModifier - kvp.Value) > 0.0001f)
-                    {
-                        pawn.VelocityModifier = kvp.Value;
-                    }
-                }
-            }
-        }
-
-        if (GravityPlayers.Count > 0)
-        {
-            // Iterate through players with modified gravity
-            foreach (var kvp in GravityPlayers)
-            {
-                var player = kvp.Key;
-                if (player.IsValid && player.Connected == PlayerConnectedState.PlayerConnected)
-                {
-                    var pawn = player.PlayerPawn?.Value;
-                    if (pawn != null && pawn.LifeState == (int)LifeState_t.LIFE_ALIVE &&
-                        Math.Abs(pawn.ActualGravityScale - kvp.Value) > 0.0001f)
-                    {
-                        pawn.ActualGravityScale = kvp.Value;
-                    }
-                }
-            }
-        }
+        ConfigureCustomRounds();
     }
 }

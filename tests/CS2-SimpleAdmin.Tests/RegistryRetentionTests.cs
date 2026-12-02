@@ -63,29 +63,32 @@ public class RegistryRetentionTests
     }
 
     [Fact]
-    public void ReloadedCommandIsRegisteredWithTheRunningServer()
+    public void ReloadedModuleImmediatelyBindsItsNewCallback()
     {
         using var remover = new RemoverScope();
         var api = new ApiImpl();
         var name = Unique();
-        var original = new Owner();
-        var reloaded = new Owner();
-        var previous = CustomCommandRegistry.RegisterWithServer;
-        var installed = new List<CommandDefinition>();
+        var previousRegistrar = CustomCommandRegistry.RegisterWithServer;
+        var bound = new List<CommandDefinition>();
         try
         {
-            api.RegisterCommand(name, null, original.Handler);
-            CustomCommandRegistry.RegisterWithServer = installed.Add;
+            CustomCommandRegistry.RegisterWithServer = bound.Add;
+            var first = new Owner();
+            var reloaded = new Owner();
+            api.RegisterCommand(name, null, first.Handler);
             api.UnRegisterCommand(name);
             api.RegisterCommand(name, null, reloaded.Handler);
 
-            var definition = Assert.Single(installed);
-            Assert.Same(definition, Assert.Single(CustomCommandRegistry.Definitions[name]));
-            Assert.Same(reloaded, definition.Callback.Target);
+            Assert.Equal(2, bound.Count);
+            var active = Assert.Single(CustomCommandRegistry.Definitions[name]);
+            Assert.Same(bound[1], active);
+            active.Callback(null, null!);
+            Assert.Equal(1, reloaded.Calls);
+            Assert.Equal(0, first.Calls);
         }
         finally
         {
-            CustomCommandRegistry.RegisterWithServer = previous;
+            CustomCommandRegistry.RegisterWithServer = previousRegistrar;
             api.UnRegisterCommand(name);
         }
     }
