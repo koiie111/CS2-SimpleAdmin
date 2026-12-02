@@ -75,16 +75,12 @@ public class MenuManager
             RegisterCategory(categoryId, categoryId); // Auto-create category if it doesn't exist
         }
 
-        _menuCategories[categoryId].MenuFactories[menuId] = menuFactory;
-        _menuCategories[categoryId].MenuNames[menuId] = menuName;
-        if (permission != null)
-        {
-            _menuCategories[categoryId].MenuPermissions[menuId] = permission;
-        }
-        if (commandName != null)
-        {
-            _menuCategories[categoryId].MenuCommandNames[menuId] = commandName;
-        }
+        var category = _menuCategories[categoryId];
+        UnregisterMenu(categoryId, menuId);
+        category.MenuFactories[menuId] = menuFactory;
+        category.MenuNames[menuId] = menuName;
+        if (permission != null) category.MenuPermissions[menuId] = permission;
+        if (commandName != null) category.MenuCommandNames[menuId] = commandName;
     }
 
     /// <summary>
@@ -100,22 +96,8 @@ public class MenuManager
     /// <param name="moduleLocalizer">Module's IStringLocalizer for per-player translation.</param>
     public void RegisterMenu(string categoryId, string menuId, string menuNameKey, Func<CCSPlayerController, MenuBuilder> menuFactory, string? permission, string? commandName, Microsoft.Extensions.Localization.IStringLocalizer moduleLocalizer)
     {
-        if (!_menuCategories.ContainsKey(categoryId))
-        {
-            RegisterCategory(categoryId, categoryId); // Auto-create category if it doesn't exist
-        }
-
-        _menuCategories[categoryId].MenuFactories[menuId] = menuFactory;
-        _menuCategories[categoryId].MenuNames[menuId] = menuNameKey;  // Store the key
-        _menuCategories[categoryId].MenuLocalizers[menuId] = moduleLocalizer;  // Store localizer
-        if (permission != null)
-        {
-            _menuCategories[categoryId].MenuPermissions[menuId] = permission;
-        }
-        if (commandName != null)
-        {
-            _menuCategories[categoryId].MenuCommandNames[menuId] = commandName;
-        }
+        RegisterMenu(categoryId, menuId, menuNameKey, menuFactory, permission, commandName);
+        _menuCategories[categoryId].MenuLocalizers[menuId] = moduleLocalizer;
     }
 
     /// <summary>
@@ -151,20 +133,7 @@ public class MenuManager
             if (!AdminManager.PlayerHasPermissions(steamId, category.Permission))
                 continue;
 
-            // Get localized category name for this player
-            // If category has a module localizer, use it; otherwise use main plugin localizer
-            string localizedCategoryName;
-            using (new WithTemporaryCulture(player.GetLanguage()))
-            {
-                if (category.ModuleLocalizer != null)
-                {
-                    localizedCategoryName = category.ModuleLocalizer[category.Name] ?? category.Name;
-                }
-                else
-                {
-                    localizedCategoryName = localizer?[category.Name] ?? category.Name;
-                }
-            }
+            var localizedCategoryName = CategoryTitle(category, player);
 
             // Pass player to CreateCategoryMenu
             mainMenu.AddSubMenu(localizedCategoryName, () => CreateCategoryMenu(category, player),
@@ -172,6 +141,13 @@ public class MenuManager
         }
 
         return mainMenu;
+    }
+
+    internal static string CategoryTitle(MenuCategory category, CCSPlayerController player)
+    {
+        using var culture = new WithTemporaryCulture(player.GetLanguage());
+        var localizer = category.ModuleLocalizer ?? CS2_SimpleAdmin._localizer;
+        return localizer?[category.Name] ?? category.Name;
     }
 
     /// <summary>
@@ -184,22 +160,10 @@ public class MenuManager
     {
         var localizer = CS2_SimpleAdmin._localizer;
 
-        // Get localized category name for this player
-        // If category has a module localizer, use it; otherwise use main plugin localizer
-        string localizedCategoryName;
-        using (new WithTemporaryCulture(player.GetLanguage()))
-        {
-            if (category.ModuleLocalizer != null)
-            {
-                localizedCategoryName = category.ModuleLocalizer[category.Name] ?? category.Name;
-            }
-            else
-            {
-                localizedCategoryName = localizer?[category.Name] ?? category.Name;
-            }
-        }
-
-        var categoryMenu = new MenuBuilder(localizedCategoryName);
+        var categoryMenu = new MenuBuilder(CategoryTitle(category, player))
+            .Require(p => _menuCategories.TryGetValue(category.Id, out var current)
+                && ReferenceEquals(current, category)
+                && AdminManager.PlayerHasPermissions(p, category.Permission));
 
         foreach (var kvp in category.MenuFactories)
         {
@@ -209,40 +173,15 @@ public class MenuManager
             var permission = category.MenuPermissions.TryGetValue(menuId, out var perm) ? perm : null;
             var commandName = category.MenuCommandNames.TryGetValue(menuId, out var cmd) ? cmd : null;
 
-            // Check permissions with command override support
-            var steamId = new SteamID(player.SteamID);
-
-            // If commandName is provided, check for permission overrides
-            if (!string.IsNullOrEmpty(commandName))
+            bool Available(CCSPlayerController viewer)
             {
-                bool hasPermission;
-
-                // Check if command has overridden permissions
-                if (AdminManager.CommandIsOverriden(commandName))
-                {
-                    var overriddenPermission = AdminManager.GetPermissionOverrides(commandName);
-                    hasPermission = AdminManager.PlayerHasPermissions(steamId, overriddenPermission);
-                }
-                else if (!string.IsNullOrEmpty(permission))
-                {
-                    // Use default permission if no override exists
-                    hasPermission = AdminManager.PlayerHasPermissions(steamId, permission);
-                }
-                else
-                {
-                    // No permission required
-                    hasPermission = true;
-                }
-
-                if (!hasPermission)
-                    continue;
+                if (!category.MenuFactories.TryGetValue(menuId, out var current) || !ReferenceEquals(current, menuFactory))
+                    return false;
+                if (!string.IsNullOrEmpty(commandName) && AdminManager.CommandIsOverriden(commandName))
+                    return AdminManager.PlayerHasPermissions(viewer, AdminManager.GetPermissionOverrides(commandName));
+                return string.IsNullOrEmpty(permission) || AdminManager.PlayerHasPermissions(viewer, permission);
             }
-            // Fallback to standard permission check if no commandName provided
-            else if (!string.IsNullOrEmpty(permission))
-            {
-                if (!AdminManager.PlayerHasPermissions(steamId, permission))
-                    continue;
-            }
+            if (!Available(player)) continue;
 
             // Get localized menu name for this player
             // If menu has its own localizer, use it; otherwise use category or main plugin localizer
@@ -267,7 +206,7 @@ public class MenuManager
             }
 
             // Call the actual factory with player parameter
-            categoryMenu.AddSubMenu(localizedMenuName, () => menuFactory(player), permission: permission);
+            categoryMenu.AddRegisteredSubMenu(localizedMenuName, menuFactory, Available);
         }
 
         return categoryMenu.WithBackButton();

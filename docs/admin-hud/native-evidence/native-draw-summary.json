@@ -1,0 +1,48 @@
+{
+  "scenarios": [
+    {
+      "scenario": "zero-rows",
+      "viewers": 1,
+      "pages": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "calls": 1,
+      "p95_us": 332686.7,
+      "p99_us": 332686.7,
+      "allocated_bytes": 56296,
+      "native_writes": 23,
+      "capture_before_close": 1,
+      "capture_after_close": 0
+    },
+    {
+      "scenario": "one",
+      "viewers": 1,
+      "pages": 24,
+      "accepted": 24,
+      "rejected": 0,
+      "calls": 24,
+      "p95_us": 156.2,
+      "p99_us": 222.2,
+      "allocated_bytes": 85288,
+      "native_writes": 704,
+      "capture_before_close": 1,
+      "capture_after_close": 0
+    },
+    {
+      "scenario": "eight",
+      "viewers": 8,
+      "pages": 24,
+      "accepted": 192,
+      "rejected": 0,
+      "calls": 192,
+      "p95_us": 65.2,
+      "p99_us": 100.8,
+      "allocated_bytes": 556672,
+      "native_writes": 5632,
+      "capture_before_close": 8,
+      "capture_after_close": 0
+    }
+  ],
+  "source_log": "E:/tmp/simpleadmin-hud-native-qa-20261201/ab-Bbots8-out.log",
+  "client_render_verified": false
+}

@@ -42,6 +42,7 @@ public partial class CS2_SimpleAdmin
     {
         RegisterListener<Listeners.OnMapStart>(OnMapStart);
         RegisterListener<Listeners.OnMapEnd>(ResetHideTransitions);
+        RegisterListener<Listeners.OnMapEnd>(ResetPanorama);
         // RegisterListener<Listeners.OnClientConnect>(OnClientConnect);
         // RegisterListener<Listeners.OnClientConnect>(OnClientConnect);
         RegisterListener<Listeners.OnClientConnected>(OnClientConnected);
@@ -61,6 +62,7 @@ public partial class CS2_SimpleAdmin
     {
         RemoveListener<Listeners.OnMapStart>(OnMapStart);
         RemoveListener<Listeners.OnMapEnd>(ResetHideTransitions);
+        RemoveListener<Listeners.OnMapEnd>(ResetPanorama);
         RemoveListener<Listeners.OnClientConnect>(OnClientConnect);
         RemoveListener<Listeners.OnClientConnected>(OnClientConnected);
         RemoveListener<Listeners.OnClientDisconnectPost>(ClearDisconnectedSilentSlot);
@@ -113,8 +115,12 @@ public partial class CS2_SimpleAdmin
     }
 
     // The native disconnect still has the slot when player_disconnect has lost its controller.
+    private static void ResetPanorama() { Hud.AdminHud.Reset(keepLegacy: true); Hud.Site.SiteHud.ResetMap(); }
+
     internal static void ClearDisconnectedSilentSlot(int slot)
     {
+        Hud.AdminHud.Forget(slot);
+        Hud.Site.SiteHud.Untrack(slot);
         if (SilentPlayers.Remove(slot))
             PublishSilentSnapshot();
     }
@@ -304,6 +310,7 @@ public partial class CS2_SimpleAdmin
         var start = LatencyHistogram.Now();
         // Same connection as OnClientConnected → deduplicated by the session inside LoadPlayerData
         PlayerManager.LoadPlayerData(player, true);
+        if (Hud.AdminHud.Configured) Hud.Site.SiteHud.Track(player);
         PluginMetrics.ConnectHandler.RecordSince(start);
         return HookResult.Continue;
     }
@@ -385,8 +392,12 @@ public partial class CS2_SimpleAdmin
         if (player == null || !player.IsValid || player.IsBot)
             return HookResult.Continue;
 
+        if (Hud.AdminHud.Consume(player, info)) return HookResult.Stop;
+
         // Ordinal-ignore-case comparisons instead of a lower-cased copy of every command
         var command = info.GetArg(0);
+
+        if (command.StartsWith("css_", StringComparison.OrdinalIgnoreCase) && Hud.Game.GameHud.HandleBareCommand(player, info)) return HookResult.Stop;
 
         if (CommandLogFilter.ShouldLog(Config.OtherSettings.AdditionalCommandsToLog, command))
             Helper.LogCommand(player, info);
@@ -450,6 +461,18 @@ public partial class CS2_SimpleAdmin
                 // allow-listed command runs here once, as the player, with the usual permission and argument checks
                 player.ExecuteClientCommandFromServer(decision.Command!);
                 return HookResult.Stop;
+        }
+
+        if (Hud.AdminHud.Configured && (command.Equals("say", StringComparison.OrdinalIgnoreCase) || command.Equals("say_team", StringComparison.OrdinalIgnoreCase)))
+        {
+            foreach (var trigger in ChatTriggers.Current)
+            {
+                if (trigger.Length == 0 || !text.StartsWith(trigger, StringComparison.Ordinal)) continue;
+                var shortcut = text.AsSpan(trigger.Length).Trim();
+                if (shortcut.Length is > 0 and <= 48 && !shortcut.ContainsAny(" \t\r\n") &&
+                    Hud.Game.GameHud.HandleShortcut(player, "css_" + shortcut.ToString())) return HookResult.Stop;
+                break;
+            }
         }
 
         if (text.Length == 0 || text[0] != '@')

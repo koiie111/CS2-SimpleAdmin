@@ -1,0 +1,140 @@
+.Canvas { width: 100%; height: 100%; z-index: 99999; }
+.Shade { width: 100%; height: 100%; visibility: collapse; background-color: #10171961; }
+.Window, .Notice { visibility: collapse; background-color: #191e20; border: 1px solid #59615e; border-radius: 16px; }
+.Shade.visible, .Window.visible, .Notice.visible, .Rows.visible, .Row.visible, .Nav.visible,
+.Context.visible, .PageNumber.visible, .Status.visible, .Detail.visible, .Badge.visible, .Summary.visible, .Progress.visible,
+.Toolbar.visible, .Identity.visible, .ActionGroup.visible, .Chevron.visible, .Trailing.visible,
+.Initials.visible, .InboxDot.visible {
+    visibility: visible;
+}
+.Window { width: 718px; max-width: 94%; max-height: 92%; horizontal-align: center; vertical-align: center; padding: 25px 28px 17px 28px; flow-children: down; ui-scale: 170%; box-shadow: #080c0e80 0px 14px 40px 0px; }
+.Header, .Footer { width: 100%; flow-children: right; }
+.Header { padding-bottom: 20px; border-bottom: 1px solid #374041; }
+.Footer { padding-top: 12px; border-top: 1px solid #374041; }
+.HeadCopy, .Space { width: fill-parent-flow(1); }
+.HeadCopy { flow-children: down; vertical-align: center; }
+Label { font-family: "Segoe UI", Arial; font-size: 17px; color: #f1f5f2; }
+.Context, .Detail, .Page { font-size: 16px; color: #b6c4be; }
+.Context { visibility: collapse; width: 100%; font-size: 11px; font-weight: bold; white-space: normal; text-transform: uppercase; letter-spacing: 1px; }
+.Heading { width: 100%; font-size: 31px; font-weight: bold; white-space: nowrap; text-overflow: shrink min(22px) ellipsis; }
+.Close, .Nav { background-color: #242b2d; border: 1px solid #44504c; border-radius: 8px; vertical-align: center; }
+.Close { width: 38px; height: 38px; margin-left: 8px; }
+.Slash, .Backslash { width: 18px; height: 2px; horizontal-align: center; vertical-align: center; background-color: #eef4ed; }
+.Slash { transform: rotateZ(45deg); }
+.Backslash { transform: rotateZ(-45deg); }
+.Content { width: 100%; max-height: 346px; flow-children: down; overflow: squish scroll; margin: 14px 0px; }
+.Rows, .Pair { width: 100%; flow-children: down; }
+.Rows { visibility: collapse; }
+.Row { width: 100%; flow-children: right; padding: 8px 12px; margin-bottom: 6px; background-color: #232a2c; border: 1px solid #374143; border-radius: 8px; visibility: collapse; }
+.Row:hover, .Nav:hover, .Close:hover { background-color: #30393a; border-color: #879b79; }
+.Row:hover .Name { color: #dcf8a0; }
+.Row.passive, .Row.passive:hover { background-color: #191e20; border-color: #374143; }
+.Row.passive:hover .Name { color: #edf2eb; }
+.Row.danger, .Primary.danger { background-color: #793b3b; border-color: #a56a63; }
+.RowCopy { width: fill-parent-flow(1); flow-children: down; vertical-align: center; }
+.Name, .Detail { width: 100%; white-space: normal; }
+.Name { font-weight: bold; }
+.Detail, .Badge, .TileIcon, .Status, .PageNumber { visibility: collapse; }
+.Row.key-value .RowCopy { flow-children: right; }
+.Row.key-value { border: 0px solid #191e20; border-bottom: 1px solid #374143; border-radius: 0px; margin-bottom: 0px; padding: 8px 0px; }
+.Row.key-value .Name { width: 28%; color: #b6c4be; font-weight: normal; }
+.Row.key-value .Detail { width: fill-parent-flow(1); text-align: right; color: #edf2eb; font-weight: bold; font-size: 18px; }
+.Nav { visibility: collapse; min-height: 38px; padding: 5px 12px; }
+.Nav Label, .Page { vertical-align: center; }
+.Pager { min-width: 38px; }
+.Pager Label { horizontal-align: center; }
+.PageNumber { margin: 0px 8px; }
+.Status { flow-children: right; vertical-align: center; }
+.Online { width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background-color: #dcf8a0; vertical-align: center; }
+.Primary { background-color: #dcf8a0; border-color: #dcf8a0; margin-left: 8px; }
+.Primary Label { color: #191e20; font-size: 17px; font-weight: bold; }
+.Primary.danger Label { color: #edf2eb; }
+.Primary:hover { background-color: #efffc7; border-color: #efffc7; }
+.Primary.danger:hover { background-color: #904849; border-color: #c17d75; }
+.Window.compact { width: 395px; horizontal-align: right; margin-right: 35px; padding: 12px; }
+.compact .Heading { font-size: 22px; }
+.Notice { horizontal-align: center; vertical-align: top; margin-top: 85px; max-width: 430px; padding: 11px 16px; flow-children: right; border: 1px solid #647957; border-radius: 8px; background-color: #202a24; ui-scale: 170%; }
+.Notice Label { white-space: normal; font-size: 15px; font-weight: bold; }
+.NoticeGlyph { width: 18px; height: 18px; margin-right: 7px; vertical-align: center; }
+.Notice .Bell { border-color: #dcf8a0; }
+.Notice .BellRim, .Notice .BellClapper { background-color: #dcf8a0; }
+
+.home .Pair { flow-children: right; }
+.home .Row { width: 49%; height: 69px; margin-bottom: 9px; }
+.home .Row:first-child { margin-right: 2%; }
+.home .Row.wide { width: 100%; margin-right: 0px; }
+.Crest, .IconWell { width: 34px; height: 34px; margin-right: 11px; vertical-align: center; background-color: #30393a; border-radius: 8px; }
+.Crest { width: 47px; height: 47px; border: 1px solid #687753; border-radius: 12px; background-image: url("s2r://panorama/images/icons/ui/shield.vsvg"); wash-color: #dcf8a0; }
+.Crest, .TileIcon { background-position: center; background-repeat: no-repeat; background-size: 22px 22px; }
+.IconWell { visibility: collapse; }
+.home .IconWell { visibility: visible; }
+.home .TileIcon { width: 100%; height: 100%; visibility: visible; wash-color: #c4cfca; }
+.home .Row.featured { background-color: #2b362b; border-color: #516444; }
+.home .Row.featured:hover { background-color: #374636; border-color: #879b79; }
+.home .Row.featured .IconWell, .Badge { background-color: #3a4935; }
+.home .Row.featured .TileIcon { wash-color: #dcf8a0; }
+.Badge { margin-left: 5px; padding: 2px 6px; border-radius: 5px; color: #dcf8a0; font-size: 16px; font-weight: bold; vertical-align: center; }
+.TileIcon.player { background-image: url("s2r://panorama/images/icons/ui/player.vsvg"); }
+.TileIcon.servers { background-image: url("s2r://panorama/images/icons/ui/servers.vsvg"); }
+.TileIcon.shield { background-image: url("s2r://panorama/images/icons/ui/shield.vsvg"); }
+.TileIcon.info { background-image: url("s2r://panorama/images/icons/ui/info.vsvg"); }
+.TileIcon.report_server { background-image: url("s2r://panorama/images/icons/ui/report_server.vsvg"); }
+.TileIcon.team_team { background-image: url("s2r://panorama/images/icons/ui/team_team.vsvg"); }
+.TileIcon.team_deathmatch { background-image: url("s2r://panorama/images/icons/ui/team_deathmatch.vsvg"); }
+.TileIcon.bookmark_outline { background-image: url("s2r://panorama/images/icons/ui/bookmark_outline.vsvg"); }
+
+.Summary { visibility: collapse; width: 100%; flow-children: down; margin: 4px 0px 8px 0px; padding: 8px 12px; background-color: #273026; border: 1px solid #516444; border-radius: 8px; }
+.SummaryHeader { width: 100%; flow-children: right; }
+.SummaryTitle { width: fill-parent-flow(1); font-weight: bold; font-size: 15px; }
+.SummaryHeader .SummaryTotal { color: #dcf8a0; font-weight: bold; font-size: 15px; }
+.Progress { visibility: collapse; width: 100%; height: 4px; background-color: #46534b; margin: 5px 0px; }
+.ProgressFill { width: 100%; height: 100%; background-color: #dcf8a0; clip: rect(0%, 0%, 100%, 0%); }
+.ProgressFill.progress-5 { clip: rect(0%, 5%, 100%, 0%); }
+.ProgressFill.progress-10 { clip: rect(0%, 10%, 100%, 0%); }
+.ProgressFill.progress-15 { clip: rect(0%, 15%, 100%, 0%); }
+.ProgressFill.progress-20 { clip: rect(0%, 20%, 100%, 0%); }
+.ProgressFill.progress-25 { clip: rect(0%, 25%, 100%, 0%); }
+.ProgressFill.progress-30 { clip: rect(0%, 30%, 100%, 0%); }
+.ProgressFill.progress-35 { clip: rect(0%, 35%, 100%, 0%); }
+.ProgressFill.progress-40 { clip: rect(0%, 40%, 100%, 0%); }
+.ProgressFill.progress-45 { clip: rect(0%, 45%, 100%, 0%); }
+.ProgressFill.progress-50 { clip: rect(0%, 50%, 100%, 0%); }
+.ProgressFill.progress-55 { clip: rect(0%, 55%, 100%, 0%); }
+.ProgressFill.progress-60 { clip: rect(0%, 60%, 100%, 0%); }
+.ProgressFill.progress-65 { clip: rect(0%, 65%, 100%, 0%); }
+.ProgressFill.progress-70 { clip: rect(0%, 70%, 100%, 0%); }
+.ProgressFill.progress-75 { clip: rect(0%, 75%, 100%, 0%); }
+.ProgressFill.progress-80 { clip: rect(0%, 80%, 100%, 0%); }
+.ProgressFill.progress-85 { clip: rect(0%, 85%, 100%, 0%); }
+.ProgressFill.progress-90 { clip: rect(0%, 90%, 100%, 0%); }
+.ProgressFill.progress-95 { clip: rect(0%, 95%, 100%, 0%); }
+.ProgressFill.progress-100 { clip: rect(0%, 100%, 100%, 0%); }
+.Inbox { height: 38px; width: 38px; padding: 0px; }
+.Bell, .BellRim, .BellClapper { horizontal-align: center; vertical-align: center; }
+.Bell { width: 12px; height: 12px; y: -2px; border: 1px solid #edf2eb; border-bottom: 0px solid #edf2eb; border-radius: 8px 8px 0px 0px; }
+.BellRim { width: 16px; height: 1px; y: 4px; background-color: #edf2eb; }
+.BellClapper { width: 4px; height: 2px; y: 7px; background-color: #edf2eb; border-radius: 2px; }
+.InboxDot { visibility: collapse; horizontal-align: right; width: 5px; height: 5px; margin: 6px; border-radius: 50%; background-color: #dcf8a0; }
+.Chevron, .Trailing { visibility: collapse; color: #aab8b6; vertical-align: center; margin-left: 8px; }
+.Chevron { font-size: 22px; }
+.Trailing { font-size: 13px; }
+
+.Toolbar, .ActionLine, .Identity { width: 100%; flow-children: right; }
+.Toolbar { visibility: collapse; margin-bottom: 9px; }
+.Tool, .Chip { margin-right: 6px; min-height: 32px; }
+.Tool Label, .Chip Label { font-size: 13px; font-weight: bold; }
+.Tool.selected { background-color: #384433; border-color: #647957; }
+.Tool.selected Label { color: #dcf8a0; }
+.Search { width: 100%; margin-bottom: 9px; background-color: #202729; }
+.Search Label { color: #aab8b6; font-size: 15px; }
+.Identity { visibility: collapse; border-bottom: 1px solid #374143; padding: 9px 0px; margin-bottom: 6px; }
+.IdentityKey, .IdentityValue { font-size: 15px; }
+.IdentityKey { width: fill-parent-flow(1); color: #b6c4be; }
+.IdentityValue { font-weight: bold; }
+.ActionGroup { visibility: collapse; width: 100%; flow-children: down; margin: 5px 0px; }
+.ActionHeading { color: #b6c4be; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+.Chip { margin-bottom: 5px; padding: 4px 11px; }
+.Chip Label { white-space: nowrap; }
+.Initials { visibility: collapse; width: 34px; height: 34px; text-align: center; vertical-align: center; padding-top: 6px; margin-right: 11px; background-color: #34443c; color: #dcf8a0; border-radius: 7px; font-size: 16px; font-weight: bold; }
+.player-row { min-height: 59px; }
+.player-row .Name { white-space: nowrap; text-overflow: shrink min(13px) ellipsis; }

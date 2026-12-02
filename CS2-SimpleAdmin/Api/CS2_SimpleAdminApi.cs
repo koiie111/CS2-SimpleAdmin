@@ -14,6 +14,19 @@ namespace CS2_SimpleAdmin.Api;
 public class CS2_SimpleAdminApi : ICS2_SimpleAdminApi
 {
     public event Action? OnSimpleAdminReady;
+    public bool UsesPanoramaHud => Hud.AdminHud.Configured;
+    public bool CuratorRoundAccess(CCSPlayerController player) => Hud.Game.GameHud.Allowed(player,"css_customround","@fun/customround",true);
+    public long OpenRoundBallot(CCSPlayerController player,string title,string yes,string no,Action<bool> cast)
+    {
+        if(Hud.AdminHud.InLegacy(player) || Hud.AdminHud.Surface is not {Ready:true} surface || surface.Version(player)>=0) return -1;
+        void Choose(bool answer) {surface.Close(player.Slot); cast(answer);}
+        if(!surface.Show(player,title,[new(yes,()=>Choose(true)),new(no,()=>Choose(false))],"Голосование",null,true)) return -1;
+        return surface.Version(player);
+    }
+    public void CloseRoundBallot(CCSPlayerController player,long version)
+    {
+        if(Hud.AdminHud.Surface is {} surface && surface.Version(player)==version) surface.Close(player.Slot);
+    }
     public void OnSimpleAdminReadyEvent() => OnSimpleAdminReady?.Invoke();
 
     public PlayerInfo GetPlayerInfo(CCSPlayerController player)

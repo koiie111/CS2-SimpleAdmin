@@ -11,6 +11,11 @@ public interface ICS2_SimpleAdminApi
     public static readonly PluginCapability<ICS2_SimpleAdminApi?> PluginCapability = new("simpleadmin:api");
     
     public event Action? OnSimpleAdminReady;
+    bool UsesPanoramaHud => false;
+    bool CuratorRoundAccess(CCSPlayerController player) => false;
+    long OpenRoundBallot(CCSPlayerController player,string title,string yes,string no,Action<bool> cast) => -1;
+    void CloseRoundBallot(CCSPlayerController player,long version) { }
+
 
     /// <summary>
     /// Gets player information associated with the specified player controller.

@@ -1,0 +1,13 @@
+<root>
+  <styles><include src="s2r://panorama/styles/custom_game/sa_admin.vcss_c" /></styles>
+  <Panel class="Canvas" hittest="false">
+    <Panel id="sa_notice" class="Notice" hittest="false">
+      <Panel class="NoticeGlyph" hittest="false">
+        <Panel class="Bell" hittest="false" />
+        <Panel class="BellRim" hittest="false" />
+        <Panel class="BellClapper" hittest="false" />
+      </Panel>
+      <Label id="sa_message" text="{s:text}" hittest="false" />
+    </Panel>
+  </Panel>
+</root>

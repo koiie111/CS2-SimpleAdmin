@@ -184,7 +184,7 @@ public partial class CS2_SimpleAdmin_FunCommands
 
             foreach (var player in targets.Players)
             {
-                if (player is not { IsValid: true, IsHLTV: false, Connected: PlayerConnectedState.PlayerConnected }) continue;
+                if (player is not { IsValid: true, IsHLTV: false, Connected: PlayerConnectedState.Connected }) continue;
                 if (!caller.CanTarget(player)) continue;
 
                 player.SetMoney(money);

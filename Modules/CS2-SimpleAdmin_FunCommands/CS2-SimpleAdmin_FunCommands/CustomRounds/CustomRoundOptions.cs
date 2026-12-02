@@ -23,6 +23,7 @@ public sealed class CustomRoundPreset
 {
     // Use Name for custom display text. Built-in IDs have localized names.
     public string Name { get; set; } = "";
+    public string Description { get; set; } = "";
     public string? Weapon { get; set; }
     public Dictionary<string, double> Rules { get; set; } = new();
 

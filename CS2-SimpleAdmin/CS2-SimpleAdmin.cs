@@ -84,6 +84,7 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
         PlayerManager.CheckPlayersTimer();
         
         // Diagnostics: queue sizes, handler/apply latency percentiles, DB/HTTP counters (@css/root)
+        AddCommand("css_admin_legacy", "Open the admin HUD in chat for this connection", Hud.AdminHud.OpenLegacy);
         AddCommand("css_sa_perf", "CS2-SimpleAdmin performance counters ([reset])", OnPerfCommand);
 
         Menus.MenuManager.Instance.InitializeDefaultCategories();
@@ -127,7 +128,7 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
     {
         try
         {
-            MenuApi = MenuCapability.Get();
+            MenuApi = Hud.AdminHud.Configured ? null : MenuCapability.Get();
         }
         catch (Exception ex)
         {
@@ -165,6 +166,7 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
         Helper.ApplyLegacyOtherSettings(config);
 
         Config = config;
+        Hud.Site.SiteHud.Shutdown();
         AllowedForeignChatCommands = ChatGate.PrepareForeign(config.OtherSettings.GagAllowedChatCommands);
 
         bool missing = false;
@@ -172,7 +174,8 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
         var pluginsPath = Path.Combine(cssPath, "plugins");
         var sharedPath = Path.Combine(cssPath, "shared");
 
-        foreach (var plugin in _requiredPlugins)
+        bool nativeMenus = string.Equals(config.MenuConfigs.MenuType, "panorama", StringComparison.OrdinalIgnoreCase);
+        foreach (var plugin in _requiredPlugins.Where(_ => !nativeMenus))
         {
             var pluginDirPath = Path.Combine(pluginsPath, plugin);
             var pluginDllPath = Path.Combine(pluginDirPath, $"{plugin}.dll");
@@ -194,7 +197,7 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
             }
         }
 
-        foreach (var shared in _requiredShared)
+        foreach (var shared in _requiredShared.Where(name => !nativeMenus || name is "CS2-SimpleAdminApi" or "MenuManagerApi"))
         {
             var sharedDirPath = Path.Combine(sharedPath, shared);
             var sharedDllPath = Path.Combine(sharedDirPath, $"{shared}.dll");
@@ -270,6 +273,7 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
         // server. Connect + migrations run in the background; commands report the state until it is ready.
         Time.Configure(config.DatabaseConfig.DatabaseType, config.Timezone);
         Runtime.Start(DatabaseProvider is SqliteDatabaseProvider);
+        if (Hud.AdminHud.Configured) Hud.Site.SiteHud.Initialize(config.HudSite);
         StartDatabaseInitialization();
 
         if (!Directory.Exists(ModuleDirectory + "/data"))
@@ -317,6 +321,8 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
 
     public override void Unload(bool hotReload)
     {
+        Hud.AdminHud.Reset();
+        Hud.Site.SiteHud.Shutdown();
         CustomCommandRegistry.RegisterWithServer = null;
         // Cancel and invalidate background work first; never wait for it here (game thread).
         _ = _chatExport?.Stop();

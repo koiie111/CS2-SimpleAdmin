@@ -278,6 +278,7 @@ public partial class CS2_SimpleAdmin
         await context.PostAsync(() =>
         {
             if (prepared.AdminsWritten) AdminManager.LoadAdminData(adminsPath);
+            if (Hud.AdminHud.Configured) Hud.Site.SiteHud.RefreshRecipients();
             _logger?.LogInformation("Loaded admins!");
         }).ConfigureAwait(false);
     }
@@ -291,11 +292,14 @@ public partial class CS2_SimpleAdmin
         if (command.GetArg(1).Equals("reset", StringComparison.OrdinalIgnoreCase))
         {
             PluginMetrics.ResetHistograms();
+            Hud.AdminHud.Surface?.ResetMetrics();
             command.ReplyToCommand("[CS2-SimpleAdmin] perf histograms reset");
             return;
         }
 
         var text = Runtime.Describe() + PluginMetrics.Describe(() => CacheManager?.Describe() ?? "cache: none\n");
+        if(Hud.AdminHud.Surface is {} surface) text += surface.Describe();
+        if(Hud.AdminHud.Configured) text += Hud.Site.SiteHud.Describe() + "\n";
         foreach (var line in text.Split('\n'))
             if (line.Length > 0) command.ReplyToCommand(line);
     }

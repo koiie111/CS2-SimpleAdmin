@@ -82,7 +82,7 @@ public partial class CS2_SimpleAdmin_FunCommands
         foreach (var (id, effect) in _movementEffects)
         {
             var player = effect.Player;
-            if (!player.IsValid || player.Connected != PlayerConnectedState.PlayerConnected)
+            if (!player.IsValid || player.Connected != PlayerConnectedState.Connected)
             {
                 // Dictionary.Remove is allowed during enumeration on .NET 8.
                 _movementEffects.Remove(id);

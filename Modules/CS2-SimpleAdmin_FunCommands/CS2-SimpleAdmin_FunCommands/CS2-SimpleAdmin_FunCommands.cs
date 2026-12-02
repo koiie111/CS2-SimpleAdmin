@@ -77,6 +77,7 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
 
     public override void Load(bool hotReload)
     {
+        global::CS2_SimpleAdmin.Hud.HudProviders.Rounds = this;
         RegisterListener<Listeners.OnClientDisconnect>(OnClientDisconnect);
         RegisterListener<Listeners.OnMapEnd>(OnMapEnd);
     }
@@ -116,6 +117,7 @@ public partial class CS2_SimpleAdmin_FunCommands : BasePlugin, IPluginConfig<Con
 
     public override void Unload(bool hotReload)
     {
+        if(ReferenceEquals(global::CS2_SimpleAdmin.Hud.HudProviders.Rounds,this)) global::CS2_SimpleAdmin.Hud.HudProviders.Rounds=null;
         SaveReloadedMovement(hotReload);
         ClearPlayerEffects(restoreMovement: true);
         ClearFreezes(restoreMovement: true);

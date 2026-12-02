@@ -19,9 +19,10 @@ public partial class CS2_SimpleAdmin
     /// <param name="caller">The player issuing the ban command, or null for console.</param>
     /// <param name="command">The command information including arguments.</param>
     [RequiresPermissions("@css/ban")]
-    [CommandHelper(minArgs: 1, usage: "<#userid or name> [time in minutes/0 perm] [reason]", whoCanExecute: CommandUsage.CLIENT_AND_SERVER)]
+    [CommandHelper(minArgs: 0, usage: "<#userid or name> [time in minutes/0 perm] [reason]", whoCanExecute: CommandUsage.CLIENT_AND_SERVER)]
     public void OnBanCommand(CCSPlayerController? caller, CommandInfo command)
     {
+        if (command.ArgCount < 2 && caller is { IsValid: true } && Hud.AdminHud.Configured) { Hud.Game.GameHud.Players(caller, "ban"); return; }
         var callerName = caller == null ? _localizer?["sa_console"] ?? "Консоль" : caller.PlayerName;
         if (command.ArgCount < 2)
             return;
@@ -370,9 +371,10 @@ public partial class CS2_SimpleAdmin
     /// <param name="caller">The player issuing the warn command.</param>
     /// <param name="command">The command containing target, time, and reason parameters.</param>
     [RequiresPermissions("@css/kick")]
-    [CommandHelper(minArgs: 1, usage: "<#userid or name> [time in minutes/0 perm] [reason]", whoCanExecute: CommandUsage.CLIENT_AND_SERVER)]
+    [CommandHelper(minArgs: 0, usage: "<#userid or name> [time in minutes/0 perm] [reason]", whoCanExecute: CommandUsage.CLIENT_AND_SERVER)]
     public void OnWarnCommand(CCSPlayerController? caller, CommandInfo command)
     {
+        if (command.ArgCount < 2 && caller is { IsValid: true } && Hud.AdminHud.Configured) { Hud.Game.GameHud.Players(caller, "warn"); return; }
         if (DatabaseProvider == null)
             return;
         var callerName = caller == null ? _localizer?["sa_console"] ?? "Консоль" : caller.PlayerName;

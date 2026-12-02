@@ -17,3 +17,6 @@ tests/**/bin/
 tests/**/obj/
 bench/**/bin/
 bench/**/obj/
+
+# Python caches for the resource build and native QA tools
+__pycache__/
