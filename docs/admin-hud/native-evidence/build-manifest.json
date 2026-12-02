@@ -18,15 +18,15 @@
     },
     {
       "source": "panorama/styles/custom_game/sa_admin.css",
-      "source_sha256": "616954ea31164d0d7f8d51ded0434fc39bd3afd944003b3ba89481f8dd12ac95",
-      "source_lf_sha256": "616954ea31164d0d7f8d51ded0434fc39bd3afd944003b3ba89481f8dd12ac95",
+      "source_sha256": "0c2236461e1310c7e2e572573332aecf3478164da317ffcb70e4a55102a7aebb",
+      "source_lf_sha256": "b3e5f97a422e535ee3ad7d80aa218704521883e3ccc09f40f510d8b3677dd2da",
       "compiled": "panorama/styles/custom_game/sa_admin.vcss_c",
-      "compiled_sha256": "f2812daa41d30d54db3631dafa76e3927fc8522d2a5e7bd60cce1d66c54e1e5e",
+      "compiled_sha256": "e83c5f4183475289a2385433c1189540ad1034aad824c64fff5baa041f14fb20",
       "bytes": 23345
     }
   ],
   "vpk": "resources/simpleadmin_hud/pak01.vpk",
-  "vpk_sha256": "a6414ef3b11d6f198690b63a560ffbf1848ef55f146f6b996cd56f89d4ee35d5",
+  "vpk_sha256": "f419d981d42370cdd8f873cdb9baf8fce8690269a83e9edf826f348bcbc47336",
   "vpk_bytes": 30961,
   "roundtrip_verified": true,
   "retail_delivery_verified": false

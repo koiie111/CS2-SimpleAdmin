@@ -7,7 +7,7 @@
 .Initials.visible, .InboxDot.visible {
     visibility: visible;
 }
-.Window { width: 718px; max-width: 94%; max-height: 92%; horizontal-align: center; vertical-align: center; padding: 25px 28px 17px 28px; flow-children: down; ui-scale: 170%; box-shadow: #080c0e80 0px 14px 40px 0px; }
+.Window { width: 718px; max-width: 94%; max-height: 92%; horizontal-align: center; vertical-align: center; padding: 25px 28px 17px 28px; flow-children: down; ui-scale: 145%; box-shadow: #080c0e80 0px 14px 40px 0px; }
 .Header, .Footer { width: 100%; flow-children: right; }
 .Header { padding-bottom: 20px; border-bottom: 1px solid #374041; }
 .Footer { padding-top: 12px; border-top: 1px solid #374041; }
@@ -60,7 +60,7 @@ Label { font-family: "Segoe UI", Arial; font-size: 17px; color: #f1f5f2; }
 .Notice .BellRim, .Notice .BellClapper { background-color: #dcf8a0; }
 
 .home .Pair { flow-children: right; }
-.home .Row { width: 49%; height: 69px; margin-bottom: 9px; }
+.home .Row { width: 49%; height: 56px; margin-bottom: 8px; }
 .home .Row:first-child { margin-right: 2%; }
 .home .Row.wide { width: 100%; margin-right: 0px; }
 .Crest, .IconWell { width: 34px; height: 34px; margin-right: 11px; vertical-align: center; background-color: #30393a; border-radius: 8px; }
