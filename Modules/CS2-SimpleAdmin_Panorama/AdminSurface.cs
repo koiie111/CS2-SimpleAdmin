@@ -19,6 +19,8 @@ namespace SimpleAdmin.Panorama;
 public sealed class AdminSurface : BasePlugin, IAdminHudSurface
 {
     private const int MaxRows = 8;
+    // The player picker shares its scroll area with the toolbar and search field.
+    private const int PlayerRowsPerPage = 4;
     private const int MaxToolbar = 4;
     private const int MaxGroupActions = 6;
     private const string MenuLayout = "panorama/layout/custom_game/sa_admin.vxml_c";
@@ -257,7 +259,8 @@ public sealed class AdminSurface : BasePlugin, IAdminHudSurface
                 && !ReferenceEquals(r, s.Identity) && !s.Toolbar.Contains(r)
                 && !(r.Group is { } group && s.Groups[group].Contains(r))).ToList()
             : rows;
-        s.PageSize = home || s.Primary != null ? MaxRows : 6;
+        s.PageSize = s.Search != null ? PlayerRowsPerPage
+            : home || s.Primary != null ? MaxRows : 6;
         s.Context = context;
         s.Back = back;
         s.Page = (s.Returning || sameScreen)
