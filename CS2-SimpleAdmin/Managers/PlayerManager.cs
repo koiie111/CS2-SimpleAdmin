@@ -539,18 +539,55 @@ internal class PlayerManager
         return new HistoryPage(total, page, pageSize, rows);
     }
 
-    internal static async Task<int> CountPriorViolations(ulong steamId, string type, CancellationToken ct)
+    internal static async Task<int> CountPriorViolations(ulong steamId, string type, int maximum, CancellationToken ct)
     {
         var provider = CS2_SimpleAdmin.DatabaseProvider ?? throw new InvalidOperationException("no database");
         await using var connection = await provider.CreateConnectionAsync(ct).ConfigureAwait(false);
-        var sql = type switch
+        if (type == "bans")
         {
-            Database.SharedQueries.AllMutesFilter => Database.SharedQueries.MuteViolationCount,
-            "bans" => provider.GetPenaltyHistoryCountQuery(type),
-            _ => throw new ArgumentOutOfRangeException(nameof(type))
-        };
-        return await connection.ExecuteScalarAsync<int>(new CommandDefinition(
-            sql, new { PlayerSteamID = steamId }, cancellationToken: ct)).ConfigureAwait(false);
+            var bans = await connection.ExecuteScalarAsync<int>(new CommandDefinition(
+                provider.GetPenaltyHistoryCountQuery(type), new { PlayerSteamID = steamId }, cancellationToken: ct));
+            return Math.Min(bans, maximum);
+        }
+        if (type != Database.SharedQueries.AllMutesFilter)
+            throw new ArgumentOutOfRangeException(nameof(type));
+
+        // Even if every row is paired, this many rows reach the last recommendation tier.
+        var rowLimit = checked(2 * maximum);
+        var rows = (await connection.QueryAsync<MuteIssuance>(new CommandDefinition("""
+            SELECT type, created, admin_steamid AS Admin, server_id AS ServerId, reason, duration
+            FROM sa_mutes WHERE player_steamid = @steamId LIMIT @rowLimit
+            """, new { steamId, rowLimit }, cancellationToken: ct))).AsList();
+        if (rows.Count == rowLimit)
+            return maximum;
+
+        var violations = rows.Count;
+        var unmatched = new List<MuteIssuance>();
+        foreach (var row in rows.Where(r => r.Type is "MUTE" or "GAG").OrderBy(r => r.Created))
+        {
+            // Match the oldest eligible opposite channel once, including across minute boundaries.
+            int match = unmatched.FindIndex(r => r.Type != row.Type && r.Admin == row.Admin
+                && r.ServerId == row.ServerId && r.Reason == row.Reason && r.Duration == row.Duration
+                && row.Created - r.Created <= TimeSpan.FromSeconds(30));
+            if (match < 0)
+                unmatched.Add(row);
+            else
+            {
+                unmatched.RemoveAt(match);
+                violations--;
+            }
+        }
+        return Math.Min(violations, maximum);
+    }
+
+    private sealed class MuteIssuance
+    {
+        public string Type { get; set; } = "";
+        public DateTime Created { get; set; }
+        public string Admin { get; set; } = "";
+        public int? ServerId { get; set; }
+        public string Reason { get; set; } = "";
+        public int Duration { get; set; }
     }
 
     /// <summary>

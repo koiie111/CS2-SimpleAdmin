@@ -283,7 +283,7 @@ public class DatabaseIntegrationTests
         menu.Single(row => row.Title == "Муты голоса и чата").Select!();
         var first = await PlayerManager.GetPenaltyHistoryPage(steam, filter, page, 2, default);
         Assert.Equal(4, first.Total);
-        Assert.Equal(3, await PlayerManager.CountPriorViolations(steam, filter!, default));
+        Assert.Equal(3, await PlayerManager.CountPriorViolations(steam, filter!, 4, default));
         GameHud.HistoryRows(first, Open, filter).Single(row => row.Title == "Следующая страница").Select!();
         var second = await PlayerManager.GetPenaltyHistoryPage(steam, filter, page, 2, default);
         Assert.Equal(2, second.Page);
@@ -318,19 +318,59 @@ public class DatabaseIntegrationTests
             INSERT INTO sa_mutes (player_steamid, admin_steamid, admin_name, reason, duration, created, type)
             VALUES (@steam, 0, 'Console', 'Flood', 60, @at, @type)
             """, new { steam, at, type });
-        Task<int> Count() => PlayerManager.CountPriorViolations(steam, filter, default);
+        Task<int> Count() => PlayerManager.CountPriorViolations(steam, filter, 4, default);
 
         Assert.Equal(0, await Count());
         await Add("MUTE", created);
         await Add("GAG", created);
         Assert.Equal(1440, HudRules.RecommendedDuration(rule, await Count()));
         Assert.Equal(2, (await PlayerManager.GetPenaltyHistoryPage(steam, filter, 1, 8, default)).Total);
-        Assert.Equal(0, await PlayerManager.CountPriorViolations(steam, "bans", default));
+        Assert.Equal(0, await PlayerManager.CountPriorViolations(steam, "bans", 4, default));
 
         await Add("GAG", created.AddHours(2));
         Assert.Equal(10080, HudRules.RecommendedDuration(rule, await Count()));
         await Add("MUTE", created);
         Assert.Equal(3, await Count());
+    }
+
+    [Theory, MemberData(nameof(Engines))]
+    public async Task SeparateMuteAndGagCommandsPairOnlyWithinTheSameIncident(string engine)
+    {
+        await using var db = await TestDatabases.CreateAsync(engine);
+        Config(sqlite: db.IsSqlite);
+        CS2_SimpleAdmin.DatabaseProvider = db.Provider;
+        await using var connection = await db.OpenAsync();
+        var start = new DateTime(2026, 1, 1, 12, 0, 58);
+        ulong steam = 76561198000000050;
+        Task Add(string type, int seconds, string admin = "1", int server = 1,
+            string reason = "Flood", int duration = 60) => connection.ExecuteAsync("""
+            INSERT INTO sa_mutes (player_steamid, admin_steamid, admin_name, server_id, reason, duration, created, type)
+            VALUES (@steam, @admin, 'Admin', @server, @reason, @duration, @created, @type)
+            """, new { steam, admin, server, reason, duration, created = start.AddSeconds(seconds), type });
+        Task<int> Count() => PlayerManager.CountPriorViolations(steam, Database.SharedQueries.AllMutesFilter, 4, default);
+
+        foreach (var (first, second) in new[] { ("MUTE", "GAG"), ("GAG", "MUTE") })
+        {
+            steam++;
+            await Add(first, 0);
+            await Add(second, 5);
+            Assert.Equal(1440, HudRules.RecommendedDuration(new HudRule("2.7", "", ""), await Count()));
+            await Add(second, 10);
+            Assert.Equal(2, await Count()); // one command cannot be paired twice
+        }
+
+        foreach (var (delay, admin, server, reason, duration, expected) in new[]
+        {
+            (30, "1", 1, "Flood", 60, 1), (31, "1", 1, "Flood", 60, 2),
+            (5, "2", 1, "Flood", 60, 2), (5, "1", 2, "Flood", 60, 2),
+            (5, "1", 1, "Spam", 60, 2), (5, "1", 1, "Flood", 1440, 2)
+        })
+        {
+            steam++;
+            await Add("MUTE", 0);
+            await Add("GAG", delay, admin, server, reason, duration);
+            Assert.Equal(expected, await Count());
+        }
     }
 
     [Theory, MemberData(nameof(Engines))]

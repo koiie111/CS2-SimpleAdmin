@@ -10,20 +10,6 @@ internal static class SharedQueries
 {
     internal const string AllMutesFilter = "all-mutes";
 
-    // The website stores one combined punishment as matching MUTE and GAG rows.
-    // Pair one of each per issuance; repeated rows of the same type still count.
-    public const string MuteViolationCount = """
-        SELECT COALESCE(SUM(total - CASE WHEN mutes < gags THEN mutes ELSE gags END), 0)
-        FROM (
-            SELECT COUNT(*) AS total,
-                   COUNT(CASE WHEN type = 'MUTE' THEN 1 END) AS mutes,
-                   COUNT(CASE WHEN type = 'GAG' THEN 1 END) AS gags
-            FROM sa_mutes
-            WHERE player_steamid = @PlayerSteamID
-            GROUP BY created, admin_steamid, server_id, reason, duration
-        ) AS issuances
-        """;
-
     /// <summary>Historic totals for one player (all rows, any status) in one round trip.</summary>
     public static string PlayerPenaltyStats() =>
         $"""

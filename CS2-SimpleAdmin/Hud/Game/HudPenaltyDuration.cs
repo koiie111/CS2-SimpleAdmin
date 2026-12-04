@@ -61,7 +61,7 @@ public static partial class GameHud
                 int? priorCount = null;
                 try
                 {
-                    priorCount = await PlayerManager.CountPriorViolations(steam, filter, ct);
+                    priorCount = await PlayerManager.CountPriorViolations(steam, filter, HudRules.Durations.Length - 1, ct);
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
