@@ -21,27 +21,33 @@ public static partial class GameHud
 
         var actor = Runtime.Sessions.Get(player.Slot);
         var targetSession = target == null ? null : Runtime.Sessions.Get(target.Slot);
-        var filter = command is "ban" or "addban" ? "bans" : SharedQueries.AllMutesFilter;
+        var filter = command switch
+        {
+            "ban" or "addban" => "bans",
+            "silence" or "addsilence" => SharedQueries.AllMutesFilter,
+            _ => null
+        };
         var title = "Срок по пункту " + rule.Id;
 
         void ShowChoices(int? priorCount)
         {
-            var recommended = HudRules.RecommendedDuration(rule, priorCount);
             var choices = HudRules.Times(rule).Where(d => DurationAllowed(player, command, d)).ToArray();
-            var recommendation = recommended is int duration
-                ? HudRules.DurationLabel(duration) + (choices.Contains(duration) ? "" : " · недоступно по правам")
-                : "История недоступна";
-            var rows = new List<HudRow>
+            var rows = new List<HudRow>();
+            if (filter != null)
             {
-                DetailRow("Рекомендуемый срок", recommendation),
-                new(rule.Title, Detail: rule.Text)
-            };
+                var recommended = HudRules.RecommendedDuration(rule, priorCount);
+                var recommendation = recommended is int duration
+                    ? HudRules.DurationLabel(duration) + (choices.Contains(duration) ? "" : " · недоступно по правам")
+                    : "История недоступна";
+                rows.Add(DetailRow("Рекомендуемый срок", recommendation));
+            }
+            rows.Add(new(rule.Title, Detail: rule.Text));
             rows.AddRange(choices.Select(d => new HudRow(HudRules.DurationLabel(d), () => select(d))));
             Render(player, title, rows, name, back);
         }
 
         // A fixed term comes from the rule itself and needs no history lookup.
-        if (HudRules.Times(rule).Count() == 1)
+        if (filter == null || HudRules.Times(rule).Count() == 1)
         {
             ShowChoices(null);
             return;
