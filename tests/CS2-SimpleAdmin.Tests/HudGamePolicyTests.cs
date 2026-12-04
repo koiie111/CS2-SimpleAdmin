@@ -6,6 +6,30 @@ namespace CS2_SimpleAdmin.Tests;
 
 public class HudGamePolicyTests
 {
+    [Theory]
+    [InlineData(0, 60)]
+    [InlineData(1, 1440)]
+    [InlineData(2, 10080)]
+    [InlineData(3, 43200)]
+    [InlineData(4, 0)]
+    [InlineData(20, 0)]
+    public void RecommendedDurationEscalatesWithPriorViolations(int previous, int expected)
+    {
+        Assert.Equal(expected, HudRules.RecommendedDuration(new HudRule("2.2", "", ""), previous));
+    }
+
+    [Fact]
+    public void RecommendedDurationHonorsRuleLimitsAndUnavailableHistory()
+    {
+        Assert.Equal(10080, HudRules.RecommendedDuration(
+            new HudRule("2.3", "", "", AllowedDurations: [0, 43200, 10080]), 0));
+        Assert.Equal(0, HudRules.RecommendedDuration(
+            new HudRule("3.3", "", "", PermanentOnly: true), null));
+        Assert.Equal(60, HudRules.RecommendedDuration(
+            new HudRule("3.12", "", "", Maximum: 60), 10));
+        Assert.Null(HudRules.RecommendedDuration(new HudRule("2.2", "", ""), null));
+    }
+
     [Fact]
     public void ApprovedEscalationAndSpecificRuleLimitsArePreserved()
     {

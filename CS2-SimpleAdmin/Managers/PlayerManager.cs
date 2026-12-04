@@ -528,9 +528,7 @@ internal class PlayerManager
         var provider = CS2_SimpleAdmin.DatabaseProvider ?? throw new InvalidOperationException("no database");
         var muteType = Database.SharedQueries.Parts(type).MuteType;
         await using var connection = await provider.CreateConnectionAsync(ct).ConfigureAwait(false);
-        var total = Convert.ToInt32(await connection.ExecuteScalarAsync<object>(new CommandDefinition(
-            provider.GetPenaltyHistoryCountQuery(type),
-            new { PlayerSteamID = steamId, muteType }, cancellationToken: ct)).ConfigureAwait(false));
+        var total = await CountPenaltyHistory(connection, provider, steamId, type, ct).ConfigureAwait(false);
         page = Math.Max(1, page);
         var rows = (await connection.QueryAsync<PenaltyHistoryRow>(new CommandDefinition(
             provider.GetPenaltyHistoryPageQuery(type),
@@ -538,6 +536,20 @@ internal class PlayerManager
             cancellationToken: ct)).ConfigureAwait(false)).AsList();
         return new HistoryPage(total, page, pageSize, rows);
     }
+
+    internal static async Task<int> CountPenaltyHistory(ulong steamId, string type, CancellationToken ct)
+    {
+        var provider = CS2_SimpleAdmin.DatabaseProvider ?? throw new InvalidOperationException("no database");
+        await using var connection = await provider.CreateConnectionAsync(ct).ConfigureAwait(false);
+        return await CountPenaltyHistory(connection, provider, steamId, type, ct).ConfigureAwait(false);
+    }
+
+    private static Task<int> CountPenaltyHistory(System.Data.Common.DbConnection connection,
+        Database.IDatabaseProvider provider, ulong steamId, string? type, CancellationToken ct) =>
+        connection.ExecuteScalarAsync<int>(new CommandDefinition(
+            provider.GetPenaltyHistoryCountQuery(type),
+            new { PlayerSteamID = steamId, muteType = Database.SharedQueries.Parts(type).MuteType },
+            cancellationToken: ct));
 
     /// <summary>
     /// Dapper gives DateTime on MySQL but can give a string on SQLite; accept both.

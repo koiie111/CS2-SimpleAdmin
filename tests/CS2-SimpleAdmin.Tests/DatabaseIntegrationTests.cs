@@ -1,3 +1,4 @@
+using CS2_SimpleAdmin.Hud.Game;
 using CS2_SimpleAdmin.Managers;
 using CS2_SimpleAdmin.Models;
 using Dapper;
@@ -252,6 +253,54 @@ public class DatabaseIntegrationTests
         var gags = await PlayerManager.GetPenaltyHistoryPage(steam, "gags", 1, 100, CancellationToken.None);
         Assert.Equal(20, gags.Total);
         Assert.All(gags.Rows, r => Assert.Equal("GAG", r.Type));
+    }
+
+    [Theory, MemberData(nameof(Engines))]
+    public async Task HudHistoryIncludesEveryCommunicationTypeAndKeepsBansSeparate(string engine)
+    {
+        await using var db = await TestDatabases.CreateAsync(engine);
+        Config(sqlite: db.IsSqlite);
+        CS2_SimpleAdmin.DatabaseProvider = db.Provider;
+        const ulong steam = 76561198000000041;
+        const ulong other = 76561198000000042;
+        var created = new DateTime(2026, 1, 1, 12, 0, 0);
+        await using var connection = await db.OpenAsync();
+        const string insertMute = """
+            INSERT INTO sa_mutes
+                (player_steamid, player_name, admin_steamid, admin_name, reason, duration, created, type)
+            VALUES (@steam, 'p', 0, 'Console', 'reason', 60, @created, @type)
+            """;
+        foreach (var type in new[] { "MUTE", "GAG", "SILENCE", "" })
+            await connection.ExecuteAsync(insertMute, new { steam, created, type });
+        await connection.ExecuteAsync(insertMute, new { steam = other, created, type = "MUTE" });
+        await InsertBan(db, steam, null);
+
+        string? filter = null;
+        int page = 1;
+        void Open(string? selected, int number) => (filter, page) = (selected, number);
+        var all = await PlayerManager.GetPenaltyHistoryPage(steam, null, 1, 8, default);
+        var menu = GameHud.HistoryRows(all, Open, null);
+        menu.Single(row => row.Title == "Муты голоса и чата").Select!();
+        var first = await PlayerManager.GetPenaltyHistoryPage(steam, filter, page, 2, default);
+        Assert.Equal(4, first.Total);
+        Assert.Equal(4, await PlayerManager.CountPenaltyHistory(steam, filter!, default));
+        GameHud.HistoryRows(first, Open, filter).Single(row => row.Title == "Следующая страница").Select!();
+        var second = await PlayerManager.GetPenaltyHistoryPage(steam, filter, page, 2, default);
+        Assert.Equal(2, second.Page);
+        Assert.Equal(new[] { "", "GAG", "MUTE", "SILENCE" }, first.Rows.Concat(second.Rows).Select(r => r.Type).OrderBy(type => type, StringComparer.Ordinal));
+        Assert.Contains(menu, row => row.Title.StartsWith("Мут · тип не указан") && row.Detail.Contains("reason · Console"));
+
+        menu.Single(row => row.Title == "Баны").Select!();
+        var bans = await PlayerManager.GetPenaltyHistoryPage(steam, filter, page, 8, default);
+        Assert.Equal("BAN", Assert.Single(bans.Rows).Type);
+        var empty = await PlayerManager.GetPenaltyHistoryPage(other, filter, page, 8, default);
+        Assert.Equal("Записей нет", GameHud.HistoryRows(empty, Open, filter)[0].Title);
+        var exact = await PlayerManager.GetPenaltyHistoryPage(steam, "silences", 1, 8, default);
+        Assert.Equal("SILENCE", Assert.Single(exact.Rows).Type);
+
+        var stats = await connection.QuerySingleAsync<PlayerPenaltyStats>(
+            db.Provider.GetPlayerPenaltyStatsQuery(), new { PlayerSteamID = steam });
+        Assert.Equal("4 мута · 1 бан", HudSanctionText.Summary(stats));
     }
 
     [Theory, MemberData(nameof(Engines))]
