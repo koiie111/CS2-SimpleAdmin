@@ -568,7 +568,7 @@ internal class PlayerManager
             // Match the oldest eligible opposite channel once, including across minute boundaries.
             int match = unmatched.FindIndex(r => r.Type != row.Type && r.Admin == row.Admin
                 && r.ServerId == row.ServerId && r.Reason == row.Reason && r.Duration == row.Duration
-                && row.Created - r.Created <= TimeSpan.FromSeconds(30));
+                && row.Created - r.Created <= TimeSpan.FromMinutes(5));
             if (match < 0)
                 unmatched.Add(row);
             else

@@ -361,7 +361,7 @@ public class DatabaseIntegrationTests
 
         foreach (var (delay, admin, server, reason, duration, expected) in new[]
         {
-            (30, "1", 1, "Flood", 60, 1), (31, "1", 1, "Flood", 60, 2),
+            (300, "1", 1, "Flood", 60, 1), (301, "1", 1, "Flood", 60, 2),
             (5, "2", 1, "Flood", 60, 2), (5, "1", 2, "Flood", 60, 2),
             (5, "1", 1, "Spam", 60, 2), (5, "1", 1, "Flood", 1440, 2)
         })
