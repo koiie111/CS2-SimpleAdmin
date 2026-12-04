@@ -8,6 +8,8 @@ namespace CS2_SimpleAdmin.Database;
 /// </summary>
 internal static class SharedQueries
 {
+    internal const string AllMutesFilter = "all-mutes";
+
     /// <summary>Historic totals for one player (all rows, any status) in one round trip.</summary>
     public static string PlayerPenaltyStats() =>
         $"""
@@ -16,6 +18,7 @@ internal static class SharedQueries
              (SELECT COUNT(*) FROM sa_mutes WHERE player_steamid = @PlayerSteamID AND type = 'MUTE') AS TotalMutes,
              (SELECT COUNT(*) FROM sa_mutes WHERE player_steamid = @PlayerSteamID AND type = 'GAG') AS TotalGags,
              (SELECT COUNT(*) FROM sa_mutes WHERE player_steamid = @PlayerSteamID AND type = 'SILENCE') AS TotalSilences,
+             (SELECT COUNT(*) FROM sa_mutes WHERE player_steamid = @PlayerSteamID AND type = '') AS TotalUnspecifiedMutes,
              (SELECT COUNT(*) FROM sa_warns WHERE player_steamid = @PlayerSteamID) AS TotalWarns
          """;
 
@@ -95,6 +98,7 @@ internal static class SharedQueries
         null => (true, null, true, true),
         "bans" => (true, null, false, false),
         "gags" => (false, "GAG", false, false),
+        AllMutesFilter => (false, null, true, false),
         "mutes" => (false, "MUTE", false, false),
         "silences" => (false, "SILENCE", false, false),
         "warns" => (false, null, false, true),
