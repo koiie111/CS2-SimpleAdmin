@@ -56,7 +56,7 @@ public static partial class GameHud
                     summary =
                         row == null
                             ? null
-                            : $"{row.Type} · {HudRules.DurationLabel(row.Duration)} · {row.Status} · {row.Created} · {row.Admin_Name} · {row.Reason}";
+                            : $"{HudSanctionText.HistoryType(row.Type)} · {HudRules.DurationLabel(row.Duration)} · {row.Status} · {row.Created} · {row.Admin_Name} · {row.Reason}";
                 }
                 catch (OperationCanceledException)
                 {

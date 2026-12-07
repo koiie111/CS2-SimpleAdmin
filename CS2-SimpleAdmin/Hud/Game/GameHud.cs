@@ -478,16 +478,9 @@ public static partial class GameHud
                     Select(0);
                     return;
                 }
-                void ShowDuration() => Render(
-                    p,
-                    "Срок по пункту " + rule.Id,
-                    HudRules
-                        .Times(rule)
-                        .Where(d => DurationAllowed(p, kind, d))
-                        .Select(d => new HudRow(HudRules.DurationLabel(d), () => Select(d)))
-                        .Prepend(new HudRow(rule.Title, Detail: rule.Text)),
-                    t.PlayerName,
-                    () => Penalty(p, t, kind)
+                void ShowDuration() => ShowPenaltyDuration(
+                    p, t.SteamID, t.PlayerName, kind, flag, rule, Select,
+                    () => Penalty(p, t, kind), t
                 );
                 ShowDuration();
             }))
@@ -611,32 +604,8 @@ public static partial class GameHud
                         || !p.CanTarget(t)
                     )
                         return;
-                    var rows = result
-                        .Rows.Select(r => new HudRow(
-                            $"{r.Type} · {r.Status} · {HudRules.DurationLabel(r.Duration)}",
-                            null,
-                            $"{r.Reason} · {r.Admin_Name} · {r.Created}"
-                        ))
-                        .ToList();
-                    if (rows.Count == 0)
-                        rows.Add(new("Записей нет"));
-                    if (result.Page > 1)
-                        rows.Add(
-                            new("Предыдущая страница", () => History(p, t, filter, result.Page - 1))
-                        );
-                    if (result.Page < result.Pages)
-                        rows.Add(
-                            new("Следующая страница", () => History(p, t, filter, result.Page + 1))
-                        );
-                    foreach (
-                        var (key, title) in new[]
-                        {
-                            ("bans", "Баны"),
-                            ("silences", "Муты голоса и чата"),
-                            ("warns", "Предупреждения"),
-                        }
-                    )
-                        rows.Add(new(title, () => History(p, t, key)));
+                    var rows = HistoryRows(result, (nextFilter, nextPage) =>
+                        History(p, t, nextFilter, nextPage), filter);
                     Render(
                         p,
                         "История наказаний",
@@ -647,6 +616,27 @@ public static partial class GameHud
                 });
             }))
             AdminHud.Notice(p, "Сервер занят. Повторите позже.");
+    }
+
+    internal static List<HudRow> HistoryRows(
+        PlayerManager.HistoryPage result, Action<string?, int> open, string? filter)
+    {
+        var rows = result.Rows.Select(row => new HudRow(
+            $"{HudSanctionText.HistoryType(row.Type)} · {row.Status} · {HudRules.DurationLabel(row.Duration)}",
+            Detail: $"{row.Reason} · {row.Admin_Name} · {row.Created}"
+        )).ToList();
+        if (rows.Count == 0)
+            rows.Add(new("Записей нет"));
+        if (result.Page > 1)
+            rows.Add(new("Предыдущая страница", () => open(filter, result.Page - 1)));
+        if (result.Page < result.Pages)
+            rows.Add(new("Следующая страница", () => open(filter, result.Page + 1)));
+
+        rows.Add(new("Все наказания", () => open(null, 1)));
+        rows.Add(new("Баны", () => open("bans", 1)));
+        rows.Add(new("Муты голоса и чата", () => open(Database.SharedQueries.AllMutesFilter, 1)));
+        rows.Add(new("Предупреждения", () => open("warns", 1)));
+        return rows;
     }
 
     private static void Team(CCSPlayerController p, CCSPlayerController t)
@@ -873,7 +863,8 @@ public static partial class GameHud
             },
             true
         );
-        rows.Add(new("История наказаний", () => OfflineHistory(p, steam, name)));
+        if (Allowed(p, "css_history", "@css/kick"))
+            rows.Add(new("История наказаний", () => OfflineHistory(p, steam, name)));
         Render(p, name, rows, steam.ToString(), () => Offline(p));
     }
 
@@ -881,6 +872,7 @@ public static partial class GameHud
         CCSPlayerController p,
         ulong steam,
         string name,
+        string? filter = null,
         int page = 1
     )
     {
@@ -894,7 +886,7 @@ public static partial class GameHud
         var version = AdminHud.Version(p);
         if (!Runtime.TryQueueDb("hud-offline-history", async ct =>
             {
-                var result = await PlayerManager.GetPenaltyHistoryPage(steam, null, page, 8, ct);
+                var result = await PlayerManager.GetPenaltyHistoryPage(steam, filter, page, 8, ct);
                 await Runtime.OnGameThread(() =>
                 {
                     if (
@@ -905,32 +897,13 @@ public static partial class GameHud
                         || !p.CanTarget(new SteamID(steam))
                     )
                         return;
-                    var rows = result
-                        .Rows.Select(r => new HudRow(
-                            $"{r.Type} · {r.Status} · {HudRules.DurationLabel(r.Duration)}",
-                            null,
-                            $"{r.Reason} · {r.Admin_Name} · {r.Created}"
-                        ))
-                        .ToList();
-                    if (rows.Count == 0)
-                        rows.Add(new("Записей нет"));
-                    if (result.Page > 1)
-                        rows.Add(
-                            new("Предыдущая страница", () =>
-                                OfflineHistory(p, steam, name, result.Page - 1)
-                            )
-                        );
-                    if (result.Page < result.Pages)
-                        rows.Add(
-                            new("Следующая страница", () =>
-                                OfflineHistory(p, steam, name, result.Page + 1)
-                            )
-                        );
+                    var rows = HistoryRows(result, (nextFilter, nextPage) =>
+                        OfflineHistory(p, steam, name, nextFilter, nextPage), filter);
                     Render(
                         p,
                         "История наказаний",
                         rows,
-                        $"{name} · {steam} · всего {result.Total}",
+                        $"{name} · всего {result.Total} · страница {result.Page}/{result.Pages}",
                         () => OfflineCard(p, steam, name)
                     );
                 });
@@ -951,37 +924,30 @@ public static partial class GameHud
                 .Where(rule => HudRules.Times(rule).Any(d => DurationAllowed(p, cmd, d)))
                 .Select(rule => new HudRow(rule.Id + " " + rule.Title, () =>
                 {
-                    void ShowDuration() => Render(
-                        p,
-                        "Срок",
-                        HudRules
-                            .Times(rule)
-                            .Where(d => DurationAllowed(p, cmd, d))
-                            .Select(d => new HudRow(HudRules.DurationLabel(d), () =>
-                                Confirm(
-                                    p,
-                                    cmd,
-                                    flag,
-                                    $"{name} · {HudRules.DurationLabel(d)} · {rule.Id}",
-                                    () =>
-                                    {
-                                        if (p.CanTarget(new SteamID(steam)))
-                                            Send(
-                                                p,
-                                                cmd,
-                                                steam.ToString(),
-                                                d.ToString(),
-                                                RuleReason(rule)
-                                            );
-                                    },
-                                    ShowDuration,
-                                    policy: rule,
-                                    actionTitle: PenaltyLabel(cmd, d),
-                                    details: PenaltyDetails($"{name} · {steam}", d, rule),
-                                    completed: () => OfflineCard(p, steam, name)
-                                )
-                            )).Prepend(new HudRow(rule.Title, Detail: rule.Text)),
-                        name,
+                    void ShowDuration() => ShowPenaltyDuration(
+                        p, steam, name, cmd, flag, rule,
+                        d => Confirm(
+                            p,
+                            cmd,
+                            flag,
+                            $"{name} · {HudRules.DurationLabel(d)} · {rule.Id}",
+                            () =>
+                            {
+                                if (p.CanTarget(new SteamID(steam)))
+                                    Send(
+                                        p,
+                                        cmd,
+                                        steam.ToString(),
+                                        d.ToString(),
+                                        RuleReason(rule)
+                                    );
+                            },
+                            ShowDuration,
+                            policy: rule,
+                            actionTitle: PenaltyLabel(cmd, d),
+                            details: PenaltyDetails($"{name} · {steam}", d, rule),
+                            completed: () => OfflineCard(p, steam, name)
+                        ),
                         () => OfflinePenalty(p, steam, cmd, name)
                     );
                     ShowDuration();

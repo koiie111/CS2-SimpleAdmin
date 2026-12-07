@@ -7,6 +7,7 @@ public sealed class PlayerPenaltyStats
     public long TotalMutes { get; init; }
     public long TotalGags { get; init; }
     public long TotalSilences { get; init; }
+    public long TotalUnspecifiedMutes { get; init; }
     public long TotalWarns { get; init; }
 }
 

@@ -4,10 +4,13 @@ namespace CS2_SimpleAdmin.Hud.Game;
 
 internal static class HudSanctionText
 {
+    public static string HistoryType(string type) =>
+        string.IsNullOrEmpty(type) ? "Мут · тип не указан" : type;
+
     public static string Summary(PlayerPenaltyStats stats)
     {
         var parts = new List<string>();
-        Add(stats.TotalMutes + stats.TotalGags + stats.TotalSilences, "мут", "мута", "мутов");
+        Add(stats.TotalMutes + stats.TotalGags + stats.TotalSilences + stats.TotalUnspecifiedMutes, "мут", "мута", "мутов");
         Add(stats.TotalBans, "бан", "бана", "банов");
         Add(stats.TotalWarns, "предупреждение", "предупреждения", "предупреждений");
         return string.Join(" · ", parts);

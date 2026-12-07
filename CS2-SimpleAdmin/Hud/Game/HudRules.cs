@@ -375,6 +375,26 @@ internal static class HudRules
             )
             .ToArray();
 
+    // Rules 2.1 and 4.13 escalate by prior violations. The selected rule can
+    // impose its own minimum, maximum, or fixed term.
+    internal static int? RecommendedDuration(HudRule rule, int? priorCount)
+    {
+        static int Rank(int duration) => duration == 0 ? int.MaxValue : duration;
+
+        var allowed = Times(rule).Distinct().OrderBy(Rank).ToArray();
+        if (allowed.Length == 1)
+            return allowed[0];
+        if (allowed.Length == 0 || priorCount == null)
+            return null;
+
+        var next = Rank(Durations[Math.Clamp(priorCount.Value, 0, Durations.Length - 1)]);
+        foreach (var duration in allowed)
+            if (Rank(duration) >= next)
+                return duration;
+
+        return allowed[^1];
+    }
+
     public static string DurationLabel(int minutes) =>
         minutes switch
         {
