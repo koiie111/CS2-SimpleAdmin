@@ -1,0 +1,22 @@
+{
+  "Enabled": true,
+  "Allowed": 2,
+  "WindowSeconds": 5,
+  "CooldownSeconds": 10,
+  "PublicChat": true,
+  "TeamChat": true,
+  "SharedChannels": true,
+  "IgnoreCase": true,
+  "CollapseWhitespace": true,
+  "TrimPunctuation": true,
+  "ConsecutiveOnly": false,
+  "BlockAllText": true,
+  "ExtendOnAttempt": false,
+  "ExemptCommands": true,
+  "ExtraCommands": [],
+  "ExemptSteamIds": [],
+  "ExemptPermissions": [],
+  "Notify": true,
+  "Remind": true,
+  "Message": " {lightred}[Антифлуд] {default}Подождите ещё {0} сек. перед отправкой сообщения."
+}

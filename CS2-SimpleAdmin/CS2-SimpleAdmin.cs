@@ -85,6 +85,7 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
         
         // Diagnostics: queue sizes, handler/apply latency percentiles, DB/HTTP counters (@css/root)
         AddCommand("css_admin_legacy", "Open the admin HUD in chat for this connection", Hud.AdminHud.OpenLegacy);
+        AddCommand("css_sa_antiflood", "Настройки антифлуда [reload]", OnFloodCommand);
         AddCommand("css_sa_perf", "CS2-SimpleAdmin performance counters ([reset])", OnPerfCommand);
 
         Menus.MenuManager.Instance.InitializeDefaultCategories();
@@ -138,7 +139,11 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
         }
 
         RegisterEvents();
-        AddTimer(0.5f, RegisterCommands.InitializeCommands);
+        AddTimer(0.5f, () =>
+        {
+            RegisterCommands.InitializeCommands();
+            if (_floodRevision == 0) QueueFloodProfile(true);
+        });
         // Admins are reloaded by ServerManager once ServerId is known (or on its failure paths).
         // Loading the plugin mid-map (css_plugins load) fires no map start, so kick server loading off ourselves.
         AddTimer(5.0f, () =>
@@ -327,6 +332,8 @@ public partial class CS2_SimpleAdmin : BasePlugin, IPluginConfig<CS2_SimpleAdmin
         // Cancel and invalidate background work first; never wait for it here (game thread).
         _ = _chatExport?.Stop();
         _chatExport = null;
+        _flood.Clear();
+        _floodRevision = 0;
         Runtime.Stop();
         PeriodicMaintenance.Reset();
         CacheManager?.Dispose();

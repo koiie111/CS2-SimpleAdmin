@@ -48,6 +48,7 @@
   </ItemGroup>
   
   <ItemGroup>
+    <None Update="antiflood.example.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="admin_help.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
