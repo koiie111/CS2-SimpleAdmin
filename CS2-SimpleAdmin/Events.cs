@@ -43,6 +43,8 @@ public partial class CS2_SimpleAdmin
         RegisterListener<Listeners.OnMapStart>(OnMapStart);
         RegisterListener<Listeners.OnMapEnd>(ResetHideTransitions);
         RegisterListener<Listeners.OnMapEnd>(ResetPanorama);
+        RegisterListener<Listeners.OnMapEnd>(_flood.Clear);
+        RegisterListener<Listeners.OnClientDisconnectPost>(_flood.Forget);
         // RegisterListener<Listeners.OnClientConnect>(OnClientConnect);
         // RegisterListener<Listeners.OnClientConnect>(OnClientConnect);
         RegisterListener<Listeners.OnClientConnected>(OnClientConnected);
@@ -63,6 +65,8 @@ public partial class CS2_SimpleAdmin
         RemoveListener<Listeners.OnMapStart>(OnMapStart);
         RemoveListener<Listeners.OnMapEnd>(ResetHideTransitions);
         RemoveListener<Listeners.OnMapEnd>(ResetPanorama);
+        RemoveListener<Listeners.OnMapEnd>(_flood.Clear);
+        RemoveListener<Listeners.OnClientDisconnectPost>(_flood.Forget);
         RemoveListener<Listeners.OnClientConnect>(OnClientConnect);
         RemoveListener<Listeners.OnClientConnected>(OnClientConnected);
         RemoveListener<Listeners.OnClientDisconnectPost>(ClearDisconnectedSilentSlot);
@@ -237,6 +241,7 @@ public partial class CS2_SimpleAdmin
 
     private void OnClientConnected(int playerslot)
     {
+        _flood.Forget(playerslot);
 #if DEBUG
         Logger.LogCritical("[OnClientConnected]");
 #endif
@@ -474,6 +479,9 @@ public partial class CS2_SimpleAdmin
                 break;
             }
         }
+
+        // The global Pre listener can stop both the VIP renderer and the public export.
+        if (RejectFlood(player, info, command, text)) return HookResult.Stop;
 
         if (text.Length == 0 || text[0] != '@')
         {

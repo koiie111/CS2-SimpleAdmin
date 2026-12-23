@@ -86,6 +86,7 @@ internal static class PluginMetrics
 {
     // Game-thread handlers
     public static readonly LatencyHistogram CommandListener = new("game.command_listener");
+    public static readonly LatencyHistogram ChatFloodCheck = new("game.chat_antiflood");
     public static readonly LatencyHistogram ChatPenaltyCheck = new("game.chat_penalty_check");
     public static readonly LatencyHistogram ConnectHandler = new("game.connect_handler");
     public static readonly LatencyHistogram PeriodicTimer = new("game.periodic_timer");
@@ -123,7 +124,7 @@ internal static class PluginMetrics
 
     private static readonly LatencyHistogram[] All =
     [
-        CommandListener, ChatPenaltyCheck, ConnectHandler, PeriodicTimer, RenameTimer, DispatcherPump, DispatcherItem,
+        CommandListener, ChatPenaltyCheck, ChatFloodCheck, ConnectHandler, PeriodicTimer, RenameTimer, DispatcherPump, DispatcherItem,
         ConnectLoad, PeriodicPass, CacheRefresh, CacheFullBuild, DbQueueWait, ApplyLatency
     ];
 

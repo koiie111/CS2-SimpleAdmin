@@ -11,6 +11,12 @@ using CS2_SimpleAdminApi;
 // Synthetic micro/meso benchmarks: same machine, same data, original algorithm (copied from f544af7) vs new.
 // They measure CPU/allocation of the plugin's own code paths, NOT CS2 frame time (see report).
 
+if (args.Contains("--chat-flood"))
+{
+    ChatFloodBench.Run();
+    return;
+}
+
 if (args.Contains("--stealth-only"))
 {
     StealthBench.Run(Console.WriteLine);
